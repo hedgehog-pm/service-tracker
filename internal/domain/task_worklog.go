@@ -9,6 +9,7 @@ type TaskWorklogFields struct {
 }
 
 type TaskWorklog struct {
+	UserID *int
 	ID     int
 	TaskID int
 	TaskWorklogFields

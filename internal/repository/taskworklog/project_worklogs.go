@@ -25,6 +25,7 @@ func (r *Postgres) ListProjectWorklogs(
 		params.Search,
 		params.Limit,
 		params.Offset,
+		params.UserID,
 	)
 
 	var page projectworklogs.Page[projectworklogs.Entry]
@@ -60,6 +61,7 @@ func (r *Postgres) ListProjectWorklogs(
 
 			return projectworklogs.Entry{
 				ID:               row.ID.V,
+				UserID:           userIDToPointer(row.UserID),
 				TaskID:           row.TaskID.V,
 				TaskKey:          row.TaskKey.V,
 				TaskTitle:        row.TaskTitle.V,
@@ -84,6 +86,7 @@ func (r *Postgres) ListProjectWorklogsByTask(
 		params.Search,
 		params.Limit,
 		params.Offset,
+		params.UserID,
 	)
 
 	var page projectworklogs.Page[projectworklogs.TaskTotal]

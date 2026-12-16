@@ -13,6 +13,7 @@ func worklogToDomain(row bobgen.GetTaskWorklogRow) domain.TaskWorklog {
 	return domain.TaskWorklog{
 		ID:               row.ID,
 		TaskID:           row.TaskID,
+		UserID:           userIDToPointer(row.UserID),
 		StartedAt:        row.StartedAt,
 		TimeSpentSeconds: row.TimeSpentSeconds,
 		Comment:          commentToPointer(row.Comment),
@@ -31,4 +32,12 @@ func commentToPointer(comment sql.Null[string]) *string {
 	}
 
 	return &comment.V
+}
+
+func userIDToPointer(value sql.Null[int]) *int {
+	if !value.Valid {
+		return nil
+	}
+
+	return &value.V
 }

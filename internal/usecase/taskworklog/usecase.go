@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
+	"github.com/hedgehog-pm/service-tracker/internal/usercontext"
 )
 
 // Usecase ведёт журнал выполненной работы по задачам.
@@ -24,16 +25,22 @@ func (u *Usecase) Get(ctx context.Context, projectID, taskID, worklogID int) (do
 
 // List возвращает страницу записей и сумму времени по всей задаче.
 // Сумма учитывает и записи за пределами страницы.
-func (u *Usecase) List(ctx context.Context, projectID, taskID, limit, offset int) ([]domain.TaskWorklog, int64, error) {
-	return u.worklogs.ListTaskWorklogs(ctx, projectID, taskID, limit, offset)
+func (u *Usecase) List(ctx context.Context, projectID, taskID int, userID *int, limit, offset int) ([]domain.TaskWorklog, int64, error) {
+	return u.worklogs.ListTaskWorklogs(ctx, projectID, taskID, userID, limit, offset)
 }
 
 // Create добавляет запись с серверным временем создания.
 // Дата выполненной работы берётся из fields.StartedAt и может отличаться от времени создания.
 func (u *Usecase) Create(ctx context.Context, projectID, taskID int, fields domain.TaskWorklogFields) (domain.TaskWorklog, error) {
+	userID, err := usercontext.UserID(ctx)
+	if err != nil {
+		return domain.TaskWorklog{}, err
+	}
+
 	now := time.Now().UTC()
 
 	return u.worklogs.InsertTaskWorklog(ctx, projectID, domain.TaskWorklog{
+		UserID:            &userID,
 		TaskID:            taskID,
 		TaskWorklogFields: fields,
 		CreatedAt:         now,

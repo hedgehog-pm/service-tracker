@@ -35,8 +35,8 @@ func (r *Postgres) GetTaskWorklog(ctx context.Context, projectID, taskID, worklo
 	return worklogToDomain(row), nil
 }
 
-func (r *Postgres) ListTaskWorklogs(ctx context.Context, projectID, taskID, limit, offset int) ([]domain.TaskWorklog, int64, error) {
-	q := bobgen.ListTaskWorklogs(projectID, taskID, offset, limit)
+func (r *Postgres) ListTaskWorklogs(ctx context.Context, projectID, taskID int, userID *int, limit, offset int) ([]domain.TaskWorklog, int64, error) {
+	q := bobgen.ListTaskWorklogs(projectID, taskID, offset, limit, userID)
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
@@ -62,6 +62,7 @@ func (r *Postgres) ListTaskWorklogs(ctx context.Context, projectID, taskID, limi
 		return domain.TaskWorklog{
 			ID:               row.ID.V,
 			TaskID:           row.TaskID.V,
+			UserID:           userIDToPointer(row.UserID),
 			StartedAt:        row.StartedAt.V,
 			TimeSpentSeconds: row.TimeSpentSeconds.V,
 			Comment:          commentToPointer(row.Comment),
@@ -82,6 +83,7 @@ func (r *Postgres) InsertTaskWorklog(ctx context.Context, projectID int, worklog
 		worklog.UpdatedAt,
 		projectID,
 		worklog.TaskID,
+		sql.Null[int]{V: lo.FromPtr(worklog.UserID), Valid: worklog.UserID != nil},
 	)
 
 	query, args, err := bob.Build(ctx, q)

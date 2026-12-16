@@ -1,7 +1,7 @@
 -- +goose Up
 CREATE TABLE projects (
     id          INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    key         TEXT NOT NULL UNIQUE,
+    key         TEXT NOT NULL,
     name        TEXT NOT NULL,
     next_number INT NOT NULL
 );

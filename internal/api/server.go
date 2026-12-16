@@ -15,6 +15,7 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/tasktypes"
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/taskworklogs"
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/transitions"
+	"github.com/hedgehog-pm/service-tracker/internal/generated/api/workspaces"
 )
 
 func NewServer(
@@ -27,6 +28,7 @@ func NewServer(
 	taskTypeHandler tasktypes.StrictServerInterface,
 	priorityHandler priorities.StrictServerInterface,
 	boardHandler boards.StrictServerInterface,
+	workspaceHandler workspaces.StrictServerInterface,
 ) (*echo.Echo, error) {
 	projectSpec, err := projects.GetSpec()
 	if err != nil {
@@ -68,11 +70,6 @@ func NewServer(
 		return nil, fmt.Errorf("load priorities OpenAPI contract: %w", err)
 	}
 
-	boardSpec, err := boards.GetSpec()
-	if err != nil {
-		return nil, fmt.Errorf("load boards OpenAPI contract: %w", err)
-	}
-
 	server := echo.New()
 	server.HTTPErrorHandler = HTTPErrorHandler
 	projects.RegisterHandlers(
@@ -109,10 +106,41 @@ func NewServer(
 		priorities.NewStrictHandler(priorityHandler, nil),
 	)
 
-	boards.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(boardSpec)),
-		boards.NewStrictHandler(boardHandler, nil),
-	)
+	if err := registerBoards(server, boardHandler); err != nil {
+		return nil, err
+	}
+
+	if err := registerWorkspaces(server, workspaceHandler); err != nil {
+		return nil, err
+	}
 
 	return server, nil
+}
+
+func registerBoards(server *echo.Echo, handler boards.StrictServerInterface) error {
+	boardSpec, err := boards.GetSpec()
+	if err != nil {
+		return fmt.Errorf("load boards OpenAPI contract: %w", err)
+	}
+
+	boards.RegisterHandlers(
+		server.Group("", echomiddleware.OapiRequestValidator(boardSpec)),
+		boards.NewStrictHandler(handler, nil),
+	)
+
+	return nil
+}
+
+func registerWorkspaces(server *echo.Echo, handler workspaces.StrictServerInterface) error {
+	workspaceSpec, err := workspaces.GetSpec()
+	if err != nil {
+		return fmt.Errorf("load workspaces OpenAPI contract: %w", err)
+	}
+
+	workspaces.RegisterHandlers(
+		server.Group("", echomiddleware.OapiRequestValidator(workspaceSpec)),
+		workspaces.NewStrictHandler(handler, nil),
+	)
+
+	return nil
 }

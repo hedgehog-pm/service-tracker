@@ -20,3 +20,4 @@ psql:
     - internal/generated/bob/priority
     - internal/generated/bob/board
     - internal/generated/bob/taskworklog
+    - internal/generated/bob/workspace

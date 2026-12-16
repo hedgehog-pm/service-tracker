@@ -16,10 +16,16 @@ components:
       additionalProperties: false
       required:
       - id
+      - workspace_id
       - key
       - name
       properties:
         id:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+        workspace_id:
           type: integer
           format: int32
           x-go-type: int
@@ -108,9 +114,15 @@ components:
       type: object
       additionalProperties: false
       required:
+      - workspace_id
       - key
       - name
       properties:
+        workspace_id:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
         key:
           type: string
           pattern: "^[A-Z][A-Z0-9]+$"

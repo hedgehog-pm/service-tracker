@@ -23,6 +23,7 @@ import (
 	taskrepository "github.com/hedgehog-pm/service-tracker/internal/repository/task"
 	taskworklogrepository "github.com/hedgehog-pm/service-tracker/internal/repository/taskworklog"
 	workflowrepository "github.com/hedgehog-pm/service-tracker/internal/repository/workflow"
+	workspacerepository "github.com/hedgehog-pm/service-tracker/internal/repository/workspace"
 	"github.com/hedgehog-pm/service-tracker/internal/storage/postgres"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/board"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createboardcolumn"
@@ -47,6 +48,7 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/transitiontask"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/updateboardcolumn"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/updatetask"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/workspace"
 )
 
 func main() {
@@ -124,6 +126,9 @@ func run(ctx context.Context) error {
 		moveboardtask.New(tasks, tasks, boards, projects, workflows, transactor),
 	)
 
+	workspaces := workspacerepository.NewPostgres(db)
+	workspaceHandler := api.NewWorkspaceHandler(workspace.New(workspaces))
+
 	server, err := api.NewServer(
 		projectHandler,
 		statusHandler,
@@ -134,6 +139,7 @@ func run(ctx context.Context) error {
 		taskTypeHandler,
 		priorityHandler,
 		boardHandler,
+		workspaceHandler,
 	)
 	if err != nil {
 		return err

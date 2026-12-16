@@ -14,8 +14,9 @@ func TestBoardTaskFlow(t *testing.T) {
 		API()
 
 	project := api.CreateProject(t, projects.CreateProject{
-		Key:  "FLOW",
-		Name: "Board task flow",
+		WorkspaceID: api.CreateWorkspace(t, "Test workspace"),
+		Key:         "FLOW",
+		Name:        "Board task flow",
 	})
 
 	columns := project.ExpectOnlyBoard(t).ExpectLayout(t, "Основная",
@@ -79,8 +80,9 @@ func TestProjectGetsBoardForWorkflowScheme(t *testing.T) {
 		API()
 
 	project := api.CreateProject(t, projects.CreateProject{
-		Key:  "REVIEW",
-		Name: "Project with review",
+		WorkspaceID: api.CreateWorkspace(t, "Test workspace"),
+		Key:         "REVIEW",
+		Name:        "Project with review",
 	})
 	project.ExpectOnlyBoard(t).ExpectLayout(t, "Доска с проверкой",
 		ColumnSpec{

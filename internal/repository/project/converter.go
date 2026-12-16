@@ -8,6 +8,7 @@ import (
 func projectToDomain(row bobgen.GetProjectRow) domain.Project {
 	return domain.Project{
 		ID:               row.ID,
+		WorkspaceID:      row.WorkspaceID,
 		Key:              row.Key,
 		Name:             row.Name,
 		NextNumber:       row.NextNumber,

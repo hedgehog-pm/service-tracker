@@ -4,6 +4,7 @@
 -- InsertProject
 INSERT INTO
   projects (
+    workspace_id,
     key,
     name,
     next_number,
@@ -11,9 +12,10 @@ INSERT INTO
     priority_scheme_id
   )
 VALUES
-  ($1, $2, $3, $4, $5)
+  ($1, $2, $3, $4, $5, $6)
 RETURNING
   id,
+  workspace_id,
   key,
   name,
   next_number,
@@ -23,6 +25,7 @@ RETURNING
 -- GetProject
 SELECT
   id,
+  workspace_id,
   key,
   name,
   next_number,
@@ -36,6 +39,7 @@ WHERE
 -- ListProjects
 SELECT
   id,
+  workspace_id,
   key,
   name,
   next_number,
@@ -59,6 +63,7 @@ WHERE
   id = $2
 RETURNING
   id,
+  workspace_id,
   key,
   name,
   next_number,

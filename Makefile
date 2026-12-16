@@ -27,15 +27,16 @@ generate: generate-sql generate-api
 generate-sql:
 	@test -n "$$PSQL_DSN" || (echo 'PSQL_DSN must point to a migrated PostgreSQL database'; exit 1)
 	@set -eu; \
-		trap 'rm -f internal/generated/bob/task/queries.sql internal/generated/bob/project/queries.sql internal/generated/bob/status/queries.sql internal/generated/bob/module/queries.sql internal/generated/bob/workflow/queries.sql internal/generated/bob/priority/queries.sql internal/generated/bob/board/queries.sql internal/generated/bob/taskworklog/queries.sql' EXIT; \
-		for part in task project status module workflow priority board taskworklog; do \
+		trap 'rm -f internal/generated/bob/task/queries.sql internal/generated/bob/project/queries.sql internal/generated/bob/status/queries.sql internal/generated/bob/module/queries.sql internal/generated/bob/workflow/queries.sql internal/generated/bob/priority/queries.sql internal/generated/bob/board/queries.sql internal/generated/bob/taskworklog/queries.sql internal/generated/bob/workspace/queries.sql' EXIT; \
+		for part in task project status module workflow priority board taskworklog workspace; do \
 			mkdir -p internal/generated/bob/$$part; \
 			cp internal/repository/$$part/queries.sql internal/generated/bob/$$part/queries.sql; \
 		done; \
 		go tool bobgen-psql -c bobgen.yaml
 
 generate-api:
-	@for part in common projects statuses modules tasks transitions task-types priorities boards task-worklogs; do \
+	mkdir -p internal/generated/api/workspaces
+	@for part in common projects statuses modules tasks transitions task-types priorities boards task-worklogs workspaces; do \
 		go tool oapi-codegen -config api/server/$$part/oapi-codegen.yaml api/server/$$part/openapi.yaml || exit $$?; \
 	done
 

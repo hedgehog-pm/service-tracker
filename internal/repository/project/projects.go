@@ -20,6 +20,7 @@ func (r *Postgres) InsertProject(
 	value domain.Project,
 ) (domain.Project, error) {
 	q := bobgen.InsertProject([]bobgen.InsertProject_Rows{{
+		WorkspaceID:      value.WorkspaceID,
 		Key:              value.Key,
 		Name:             value.Name,
 		NextNumber:       value.NextNumber,

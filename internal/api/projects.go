@@ -37,7 +37,11 @@ func (h *ProjectHandler) CreateProject(
 ) (generated.CreateProjectResponseObject, error) {
 	body := request.Body
 
-	value, err := h.createProject.Do(ctx, body.Key, body.Name)
+	value, err := h.createProject.Do(ctx, createproject.Params{
+		WorkspaceID: body.WorkspaceID,
+		Key:         body.Key,
+		Name:        body.Name,
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -138,8 +142,9 @@ func (h *ProjectHandler) DeleteProject(
 
 func projectToAPI(value domain.Project) generated.Project {
 	return generated.Project{
-		ID:   value.ID,
-		Key:  value.Key,
-		Name: value.Name,
+		ID:          value.ID,
+		WorkspaceID: value.WorkspaceID,
+		Key:         value.Key,
+		Name:        value.Name,
 	}
 }

@@ -3,6 +3,10 @@ info:
   title: Tracker API
   version: 0.2.0
 paths:
+  /workspaces:
+    $ref: ./workspaces/openapi.yaml#/x-paths/collection
+  /workspaces/{workspace_id}:
+    $ref: ./workspaces/openapi.yaml#/x-paths/item
   /projects:
     $ref: ./projects/openapi.yaml#/x-paths/collection
   /projects/{project_id}:

@@ -16,6 +16,7 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/tasks"
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/tasktypes"
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/transitions"
+	"github.com/hedgehog-pm/service-tracker/internal/generated/api/workspaces"
 )
 
 type Project struct {
@@ -42,6 +43,17 @@ type ColumnSpec struct {
 type MoveOptions struct {
 	Before     *tasks.Task
 	Transition string
+}
+
+func (c *Client) CreateWorkspace(t testing.TB, name string) int {
+	t.Helper()
+
+	response, err := request[workspaces.Workspace](t.Context(), c, http.MethodPost, "/workspaces", workspaces.CreateWorkspace{
+		Name: name,
+	})
+	created := requireResponse(t, http.StatusCreated, response, err)
+
+	return created.ID
 }
 
 func (c *Client) CreateProject(t testing.TB, body projects.CreateProject) Project {

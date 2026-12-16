@@ -34,8 +34,9 @@ func TestProjectStatistics(t *testing.T) {
 
 func checkProjectSummary(t *testing.T, api *Client) {
 	project := api.CreateProject(t, projects.CreateProject{
-		Key:  "STAT",
-		Name: "Project summary",
+		WorkspaceID: api.CreateWorkspace(t, "Test workspace"),
+		Key:         "STAT",
+		Name:        "Project summary",
 	})
 
 	response, err := project.Summary(t.Context())
@@ -112,8 +113,9 @@ func checkProjectSummary(t *testing.T, api *Client) {
 
 func checkModuleProgress(t *testing.T, api *Client) {
 	project := api.CreateProject(t, projects.CreateProject{
-		Key:  "MOD",
-		Name: "Module progress",
+		WorkspaceID: api.CreateWorkspace(t, "Test workspace"),
+		Key:         "MOD",
+		Name:        "Module progress",
 	})
 	active := project.AddModule(t, "Active module")
 	empty := project.AddModule(t, "Empty module")
@@ -146,9 +148,11 @@ func checkModuleProgress(t *testing.T, api *Client) {
 
 func checkProjectWorklogs(t *testing.T, api *Client) {
 	ctx := t.Context()
+	workspaceID := api.CreateWorkspace(t, "Test workspace")
 	project := api.CreateProject(t, projects.CreateProject{
-		Key:  "TIME",
-		Name: "Project worklogs",
+		WorkspaceID: workspaceID,
+		Key:         "TIME",
+		Name:        "Project worklogs",
 	})
 	importTask := project.AddTask(t, TaskSpec{
 		Title:           "Import 100%",
@@ -164,8 +168,9 @@ func checkProjectWorklogs(t *testing.T, api *Client) {
 	retryTask.AddWorklog(t, to, 2*time.Minute)
 
 	other := api.CreateProject(t, projects.CreateProject{
-		Key:  "OTHER",
-		Name: "Other project",
+		WorkspaceID: workspaceID,
+		Key:         "OTHER",
+		Name:        "Other project",
 	})
 	other.AddTask(t, TaskSpec{Title: importTask.Title}).AddWorklog(t, from, 2*time.Hour)
 

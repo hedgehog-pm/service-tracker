@@ -70,16 +70,6 @@ func NewServer(
 		return nil, fmt.Errorf("load priorities OpenAPI contract: %w", err)
 	}
 
-	boardSpec, err := boards.GetSpec()
-	if err != nil {
-		return nil, fmt.Errorf("load boards OpenAPI contract: %w", err)
-	}
-
-	workspaceSpec, err := workspaces.GetSpec()
-	if err != nil {
-		return nil, fmt.Errorf("load workspaces OpenAPI contract: %w", err)
-	}
-
 	server := echo.New()
 	server.HTTPErrorHandler = HTTPErrorHandler
 	projects.RegisterHandlers(
@@ -116,15 +106,41 @@ func NewServer(
 		priorities.NewStrictHandler(priorityHandler, nil),
 	)
 
+	if err := registerBoards(server, boardHandler); err != nil {
+		return nil, err
+	}
+
+	if err := registerWorkspaces(server, workspaceHandler); err != nil {
+		return nil, err
+	}
+
+	return server, nil
+}
+
+func registerBoards(server *echo.Echo, handler boards.StrictServerInterface) error {
+	boardSpec, err := boards.GetSpec()
+	if err != nil {
+		return fmt.Errorf("load boards OpenAPI contract: %w", err)
+	}
+
 	boards.RegisterHandlers(
 		server.Group("", echomiddleware.OapiRequestValidator(boardSpec)),
-		boards.NewStrictHandler(boardHandler, nil),
+		boards.NewStrictHandler(handler, nil),
 	)
+
+	return nil
+}
+
+func registerWorkspaces(server *echo.Echo, handler workspaces.StrictServerInterface) error {
+	workspaceSpec, err := workspaces.GetSpec()
+	if err != nil {
+		return fmt.Errorf("load workspaces OpenAPI contract: %w", err)
+	}
 
 	workspaces.RegisterHandlers(
 		server.Group("", echomiddleware.OapiRequestValidator(workspaceSpec)),
-		workspaces.NewStrictHandler(workspaceHandler, nil),
+		workspaces.NewStrictHandler(handler, nil),
 	)
 
-	return server, nil
+	return nil
 }

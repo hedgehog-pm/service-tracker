@@ -2,6 +2,12 @@ openapi: 3.0.3
 info:
   title: Tracker API
   version: 0.2.0
+security:
+- UserID: []
+components:
+  securitySchemes:
+    UserID:
+      $ref: ./common/openapi.yaml#/components/securitySchemes/UserID
 paths:
   /workspaces:
     $ref: ./workspaces/openapi.yaml#/x-paths/collection

@@ -70,75 +70,90 @@ func NewServer(
 		return nil, fmt.Errorf("load priorities OpenAPI contract: %w", err)
 	}
 
+	validation, userMiddleware, err := newUserMiddleware()
+	if err != nil {
+		return nil, err
+	}
+
 	server := echo.New()
 	server.HTTPErrorHandler = HTTPErrorHandler
 	projects.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(projectSpec)),
+		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(projectSpec, validation), userMiddleware),
 		projects.NewStrictHandler(projectHandler, nil),
 	)
 	statuses.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(statusSpec)),
+		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(statusSpec, validation), userMiddleware),
 		statuses.NewStrictHandler(statusHandler, nil),
 	)
 	modules.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(moduleSpec)),
+		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(moduleSpec, validation), userMiddleware),
 		modules.NewStrictHandler(moduleHandler, nil),
 	)
 	tasks.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(taskSpec)),
+		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(taskSpec, validation), userMiddleware),
 		tasks.NewStrictHandler(taskHandler, nil),
 	)
 	taskworklogs.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(worklogSpec)),
+		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(worklogSpec, validation), userMiddleware),
 		taskworklogs.NewStrictHandler(taskWorklogHandler, nil),
 	)
 
 	transitions.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(transitionsSpec)),
+		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(transitionsSpec, validation), userMiddleware),
 		transitions.NewStrictHandler(transitionHandler, nil),
 	)
 	tasktypes.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(tasktypesSpec)),
+		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(tasktypesSpec, validation), userMiddleware),
 		tasktypes.NewStrictHandler(taskTypeHandler, nil),
 	)
 	priorities.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(prioritiesSpec)),
+		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(prioritiesSpec, validation), userMiddleware),
 		priorities.NewStrictHandler(priorityHandler, nil),
 	)
 
-	if err := registerBoards(server, boardHandler); err != nil {
+	if err := registerBoards(server, boardHandler, validation, userMiddleware); err != nil {
 		return nil, err
 	}
 
-	if err := registerWorkspaces(server, workspaceHandler); err != nil {
+	if err := registerWorkspaces(server, workspaceHandler, validation, userMiddleware); err != nil {
 		return nil, err
 	}
 
 	return server, nil
 }
 
-func registerBoards(server *echo.Echo, handler boards.StrictServerInterface) error {
+func registerBoards(
+	server *echo.Echo,
+	handler boards.StrictServerInterface,
+	validation *echomiddleware.Options,
+	userMiddleware echo.MiddlewareFunc,
+) error {
 	boardSpec, err := boards.GetSpec()
 	if err != nil {
 		return fmt.Errorf("load boards OpenAPI contract: %w", err)
 	}
 
 	boards.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(boardSpec)),
+		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(boardSpec, validation), userMiddleware),
 		boards.NewStrictHandler(handler, nil),
 	)
 
 	return nil
 }
 
-func registerWorkspaces(server *echo.Echo, handler workspaces.StrictServerInterface) error {
+func registerWorkspaces(
+	server *echo.Echo,
+	handler workspaces.StrictServerInterface,
+	validation *echomiddleware.Options,
+	userMiddleware echo.MiddlewareFunc,
+) error {
 	workspaceSpec, err := workspaces.GetSpec()
 	if err != nil {
 		return fmt.Errorf("load workspaces OpenAPI contract: %w", err)
 	}
 
 	workspaces.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(workspaceSpec)),
+		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(workspaceSpec, validation), userMiddleware),
 		workspaces.NewStrictHandler(handler, nil),
 	)
 

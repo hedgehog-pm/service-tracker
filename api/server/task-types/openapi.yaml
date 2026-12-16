@@ -2,10 +2,15 @@ openapi: 3.0.3
 info:
   title: Tracker task types
   version: 0.2.0
+security:
+- UserID: []
 paths:
   /projects/{project_id}/task-types:
     $ref: '#/x-paths/collection'
 components:
+  securitySchemes:
+    UserID:
+      $ref: ../common/openapi.yaml#/components/securitySchemes/UserID
   schemas:
     TaskType:
       type: object
@@ -50,6 +55,8 @@ x-paths:
       parameters:
       - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
       responses:
+        '401':
+          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ""
           content:

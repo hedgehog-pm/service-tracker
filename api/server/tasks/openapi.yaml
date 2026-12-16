@@ -2,12 +2,17 @@ openapi: 3.0.3
 info:
   title: Tracker tasks
   version: 0.2.0
+security:
+- UserID: []
 paths:
   /projects/{project_id}/tasks:
     $ref: "#/x-paths/collection"
   /projects/{project_id}/tasks/{task_id}:
     $ref: "#/x-paths/item"
 components:
+  securitySchemes:
+    UserID:
+      $ref: ../common/openapi.yaml#/components/securitySchemes/UserID
   schemas:
     Task:
       type: object
@@ -229,6 +234,8 @@ x-paths:
           x-go-type: int
           minimum: 1
       responses:
+        '401':
+          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ""
           content:
@@ -253,6 +260,8 @@ x-paths:
             schema:
               $ref: "#/components/schemas/CreateTask"
       responses:
+        '401':
+          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '201':
           description: ""
           content:
@@ -300,6 +309,8 @@ x-paths:
           x-go-type: int
           minimum: 1
       responses:
+        '401':
+          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ""
           content:
@@ -341,6 +352,8 @@ x-paths:
             schema:
               $ref: "#/components/schemas/UpdateTask"
       responses:
+        '401':
+          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ""
           content:
@@ -378,6 +391,8 @@ x-paths:
           x-go-type: int
           minimum: 1
       responses:
+        '401':
+          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '204':
           description: ""
         '400':

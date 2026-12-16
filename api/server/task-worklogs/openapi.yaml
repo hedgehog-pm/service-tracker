@@ -2,6 +2,8 @@ openapi: 3.0.3
 info:
   title: Tracker task worklogs
   version: 0.2.0
+security:
+- UserID: []
 paths:
   /projects/{project_id}/tasks/{task_id}/worklogs:
     $ref: '#/x-paths/collection'
@@ -12,6 +14,9 @@ paths:
   /projects/{project_id}/worklogs/by-task:
     $ref: '#/x-paths/project-by-task'
 components:
+  securitySchemes:
+    UserID:
+      $ref: ../common/openapi.yaml#/components/securitySchemes/UserID
   schemas:
     TaskWorklog:
       type: object
@@ -291,6 +296,8 @@ x-paths:
       - $ref: '#/components/parameters/WorklogTo'
       - $ref: '#/components/parameters/WorklogQuery'
       responses:
+        '401':
+          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ''
           content:
@@ -317,6 +324,8 @@ x-paths:
       - $ref: '#/components/parameters/WorklogTo'
       - $ref: '#/components/parameters/WorklogQuery'
       responses:
+        '401':
+          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ''
           content:
@@ -341,6 +350,8 @@ x-paths:
       - $ref: ../common/openapi.yaml#/components/parameters/Limit
       - $ref: ../common/openapi.yaml#/components/parameters/Offset
       responses:
+        '401':
+          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ''
           content:
@@ -372,6 +383,8 @@ x-paths:
               time_spent_seconds: 7200
               comment: Исправление фильтра товаров
       responses:
+        '401':
+          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '201':
           description: ''
           content:
@@ -395,6 +408,8 @@ x-paths:
       - $ref: ../common/openapi.yaml#/components/parameters/TaskID
       - $ref: '#/components/parameters/WorklogID'
       responses:
+        '401':
+          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ''
           content:
@@ -427,6 +442,8 @@ x-paths:
               time_spent_seconds: 5400
               comment: null
       responses:
+        '401':
+          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ''
           content:
@@ -449,6 +466,8 @@ x-paths:
       - $ref: ../common/openapi.yaml#/components/parameters/TaskID
       - $ref: '#/components/parameters/WorklogID'
       responses:
+        '401':
+          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '204':
           description: ''
         '400':

@@ -23,9 +23,10 @@ import (
 //go:embed queries.bob.sql
 var formattedQueries_queries string
 
-var insertProjectSQL = formattedQueries_queries[151:381]
+var insertProjectSQL = formattedQueries_queries[151:419]
 
 type InsertProject_Rows = struct {
+	WorkspaceID      int
 	Key              string
 	Name             string
 	NextNumber       int
@@ -42,43 +43,50 @@ func InsertProject(Rows []InsertProject_Rows) *InsertProjectQuery {
 		expressions := make([]bob.Expression, len(Rows))
 		for i, child := range Rows {
 			expressions[i] = bob.ExpressionFunc(func(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
-				args := make([]any, 0, 5)
-				w.WriteString(insertProjectSQL[121:122])
+				args := make([]any, 0, 6)
+				w.WriteString(insertProjectSQL[139:140])
+				WorkspaceIDArgs, err := bob.Express(ctx, w, d, start+len(args), psql.Arg(child.WorkspaceID))
+				if err != nil {
+					return nil, err
+				}
+				args = append(args, WorkspaceIDArgs...)
+
+				w.WriteString(insertProjectSQL[142:144])
 				KeyArgs, err := bob.Express(ctx, w, d, start+len(args), psql.Arg(child.Key))
 				if err != nil {
 					return nil, err
 				}
 				args = append(args, KeyArgs...)
 
-				w.WriteString(insertProjectSQL[124:126])
+				w.WriteString(insertProjectSQL[146:148])
 				NameArgs, err := bob.Express(ctx, w, d, start+len(args), psql.Arg(child.Name))
 				if err != nil {
 					return nil, err
 				}
 				args = append(args, NameArgs...)
 
-				w.WriteString(insertProjectSQL[128:130])
+				w.WriteString(insertProjectSQL[150:152])
 				NextNumberArgs, err := bob.Express(ctx, w, d, start+len(args), psql.Arg(child.NextNumber))
 				if err != nil {
 					return nil, err
 				}
 				args = append(args, NextNumberArgs...)
 
-				w.WriteString(insertProjectSQL[132:134])
+				w.WriteString(insertProjectSQL[154:156])
 				WorkflowSchemeIDArgs, err := bob.Express(ctx, w, d, start+len(args), psql.Arg(child.WorkflowSchemeID))
 				if err != nil {
 					return nil, err
 				}
 				args = append(args, WorkflowSchemeIDArgs...)
 
-				w.WriteString(insertProjectSQL[136:138])
+				w.WriteString(insertProjectSQL[158:160])
 				PrioritySchemeIDArgs, err := bob.Express(ctx, w, d, start+len(args), psql.Arg(child.PrioritySchemeID))
 				if err != nil {
 					return nil, err
 				}
 				args = append(args, PrioritySchemeIDArgs...)
 
-				w.WriteString(insertProjectSQL[140:141])
+				w.WriteString(insertProjectSQL[162:163])
 				return args, nil
 			})
 		}
@@ -98,11 +106,12 @@ func InsertProject(Rows []InsertProject_Rows) *InsertProjectQuery {
 				return func(row *scan.Row) (any, error) {
 						var t InsertProjectRow
 						row.ScheduleScanByIndex(0, &t.ID)
-						row.ScheduleScanByIndex(1, &t.Key)
-						row.ScheduleScanByIndex(2, &t.Name)
-						row.ScheduleScanByIndex(3, &t.NextNumber)
-						row.ScheduleScanByIndex(4, &t.WorkflowSchemeID)
-						row.ScheduleScanByIndex(5, &t.PrioritySchemeID)
+						row.ScheduleScanByIndex(1, &t.WorkspaceID)
+						row.ScheduleScanByIndex(2, &t.Key)
+						row.ScheduleScanByIndex(3, &t.Name)
+						row.ScheduleScanByIndex(4, &t.NextNumber)
+						row.ScheduleScanByIndex(5, &t.WorkflowSchemeID)
+						row.ScheduleScanByIndex(6, &t.PrioritySchemeID)
 						return &t, nil
 					}, func(v any) (InsertProjectRow, error) {
 						return *v.(*InsertProjectRow), nil
@@ -110,14 +119,14 @@ func InsertProject(Rows []InsertProject_Rows) *InsertProjectQuery {
 			},
 		},
 		Mod: bob.ModFunc[*dialect.InsertQuery](func(q *dialect.InsertQuery) {
-			q.TableRef.Columns = []string{"key", "name", "next_number", "workflow_scheme_id", "priority_scheme_id"}
+			q.TableRef.Columns = []string{"workspace_id", "key", "name", "next_number", "workflow_scheme_id", "priority_scheme_id"}
 			q.TableRef.Expression = expressionTypArgs.subExpr(14, 22)
 			q.Query = bob.BaseQuery[bob.Expression]{
-				Expression: expressionTypArgs.subExpr(112, 141),
+				Expression: expressionTypArgs.subExpr(130, 163),
 				Dialect:    dialect.Dialect,
 				QueryType:  bob.QueryTypeSelect,
 			}
-			q.AppendReturning(expressionTypArgs.subExpr(154, 230))
+			q.AppendReturning(expressionTypArgs.subExpr(176, 268))
 		}),
 		Build: psql.Insert,
 	}
@@ -125,6 +134,7 @@ func InsertProject(Rows []InsertProject_Rows) *InsertProjectQuery {
 
 type InsertProjectRow = struct {
 	ID               int    `db:"id"`
+	WorkspaceID      int    `db:"workspace_id"`
 	Key              string `db:"key"`
 	Name             string `db:"name"`
 	NextNumber       int    `db:"next_number"`
@@ -142,8 +152,8 @@ func (o insertProject) args() iter.Seq[orm.ArgWithPosition] {
 	return func(yield func(arg orm.ArgWithPosition) bool) {
 		if !yield(orm.ArgWithPosition{
 			Name:       "rows",
-			Start:      121,
-			Stop:       141,
+			Start:      139,
+			Stop:       163,
 			Expression: o.Rows,
 		}) {
 			return
@@ -163,7 +173,7 @@ func (o insertProject) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Di
 	return o.subExpr(0, len(insertProjectSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var getProjectSQL = formattedQueries_queries[398:515]
+var getProjectSQL = formattedQueries_queries[436:569]
 
 type GetProjectQuery = orm.ModQuery[*dialect.SelectQuery, getProject, GetProjectRow, []GetProjectRow, getProjectTransformer]
 
@@ -185,11 +195,12 @@ func GetProject(ID int) *GetProjectQuery {
 				return func(row *scan.Row) (any, error) {
 						var t GetProjectRow
 						row.ScheduleScanByIndex(0, &t.ID)
-						row.ScheduleScanByIndex(1, &t.Key)
-						row.ScheduleScanByIndex(2, &t.Name)
-						row.ScheduleScanByIndex(3, &t.NextNumber)
-						row.ScheduleScanByIndex(4, &t.WorkflowSchemeID)
-						row.ScheduleScanByIndex(5, &t.PrioritySchemeID)
+						row.ScheduleScanByIndex(1, &t.WorkspaceID)
+						row.ScheduleScanByIndex(2, &t.Key)
+						row.ScheduleScanByIndex(3, &t.Name)
+						row.ScheduleScanByIndex(4, &t.NextNumber)
+						row.ScheduleScanByIndex(5, &t.WorkflowSchemeID)
+						row.ScheduleScanByIndex(6, &t.PrioritySchemeID)
 						return &t, nil
 					}, func(v any) (GetProjectRow, error) {
 						return *v.(*GetProjectRow), nil
@@ -197,9 +208,9 @@ func GetProject(ID int) *GetProjectQuery {
 			},
 		},
 		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
-			q.AppendSelect(expressionTypArgs.subExpr(9, 85))
-			q.SetTable(expressionTypArgs.subExpr(93, 101))
-			q.AppendWhere(expressionTypArgs.subExpr(110, 117))
+			q.AppendSelect(expressionTypArgs.subExpr(9, 101))
+			q.SetTable(expressionTypArgs.subExpr(109, 117))
+			q.AppendWhere(expressionTypArgs.subExpr(126, 133))
 		}),
 		Build: psql.Select,
 	}
@@ -207,6 +218,7 @@ func GetProject(ID int) *GetProjectQuery {
 
 type GetProjectRow = struct {
 	ID               int    `db:"id"`
+	WorkspaceID      int    `db:"workspace_id"`
 	Key              string `db:"key"`
 	Name             string `db:"name"`
 	NextNumber       int    `db:"next_number"`
@@ -224,8 +236,8 @@ func (o getProject) args() iter.Seq[orm.ArgWithPosition] {
 	return func(yield func(arg orm.ArgWithPosition) bool) {
 		if !yield(orm.ArgWithPosition{
 			Name:       "id",
-			Start:      115,
-			Stop:       117,
+			Start:      131,
+			Stop:       133,
 			Expression: o.ID,
 		}) {
 			return
@@ -245,7 +257,7 @@ func (o getProject) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Diale
 	return o.subExpr(0, len(getProjectSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var listProjectsSQL = formattedQueries_queries[534:676]
+var listProjectsSQL = formattedQueries_queries[588:746]
 
 type ListProjectsQuery = orm.ModQuery[*dialect.SelectQuery, listProjects, ListProjectsRow, []ListProjectsRow, listProjectsTransformer]
 
@@ -268,11 +280,12 @@ func ListProjects(Offset int, Limit int) *ListProjectsQuery {
 				return func(row *scan.Row) (any, error) {
 						var t ListProjectsRow
 						row.ScheduleScanByIndex(0, &t.ID)
-						row.ScheduleScanByIndex(1, &t.Key)
-						row.ScheduleScanByIndex(2, &t.Name)
-						row.ScheduleScanByIndex(3, &t.NextNumber)
-						row.ScheduleScanByIndex(4, &t.WorkflowSchemeID)
-						row.ScheduleScanByIndex(5, &t.PrioritySchemeID)
+						row.ScheduleScanByIndex(1, &t.WorkspaceID)
+						row.ScheduleScanByIndex(2, &t.Key)
+						row.ScheduleScanByIndex(3, &t.Name)
+						row.ScheduleScanByIndex(4, &t.NextNumber)
+						row.ScheduleScanByIndex(5, &t.WorkflowSchemeID)
+						row.ScheduleScanByIndex(6, &t.PrioritySchemeID)
 						return &t, nil
 					}, func(v any) (ListProjectsRow, error) {
 						return *v.(*ListProjectsRow), nil
@@ -280,11 +293,11 @@ func ListProjects(Offset int, Limit int) *ListProjectsQuery {
 			},
 		},
 		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
-			q.AppendSelect(expressionTypArgs.subExpr(9, 85))
-			q.SetTable(expressionTypArgs.subExpr(93, 101))
-			q.AppendOrder(expressionTypArgs.subExpr(113, 119))
-			q.SetOffset(expressionTypArgs.subExpr(129, 131))
-			q.SetLimit(expressionTypArgs.subExpr(140, 142))
+			q.AppendSelect(expressionTypArgs.subExpr(9, 101))
+			q.SetTable(expressionTypArgs.subExpr(109, 117))
+			q.AppendOrder(expressionTypArgs.subExpr(129, 135))
+			q.SetOffset(expressionTypArgs.subExpr(145, 147))
+			q.SetLimit(expressionTypArgs.subExpr(156, 158))
 		}),
 		Build: psql.Select,
 	}
@@ -292,6 +305,7 @@ func ListProjects(Offset int, Limit int) *ListProjectsQuery {
 
 type ListProjectsRow = struct {
 	ID               int    `db:"id"`
+	WorkspaceID      int    `db:"workspace_id"`
 	Key              string `db:"key"`
 	Name             string `db:"name"`
 	NextNumber       int    `db:"next_number"`
@@ -310,8 +324,8 @@ func (o listProjects) args() iter.Seq[orm.ArgWithPosition] {
 	return func(yield func(arg orm.ArgWithPosition) bool) {
 		if !yield(orm.ArgWithPosition{
 			Name:       "offset",
-			Start:      129,
-			Stop:       131,
+			Start:      145,
+			Stop:       147,
 			Expression: o.Offset,
 		}) {
 			return
@@ -319,8 +333,8 @@ func (o listProjects) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "limit",
-			Start:      140,
-			Stop:       142,
+			Start:      156,
+			Stop:       158,
 			Expression: o.Limit,
 		}) {
 			return
@@ -340,7 +354,7 @@ func (o listProjects) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dia
 	return o.subExpr(0, len(listProjectsSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var updateProjectSQL = formattedQueries_queries[696:834]
+var updateProjectSQL = formattedQueries_queries[766:920]
 
 type UpdateProjectQuery = orm.ModQuery[*dialect.UpdateQuery, updateProject, UpdateProjectRow, []UpdateProjectRow, updateProjectTransformer]
 
@@ -363,11 +377,12 @@ func UpdateProject(Name string, ID int) *UpdateProjectQuery {
 				return func(row *scan.Row) (any, error) {
 						var t UpdateProjectRow
 						row.ScheduleScanByIndex(0, &t.ID)
-						row.ScheduleScanByIndex(1, &t.Key)
-						row.ScheduleScanByIndex(2, &t.Name)
-						row.ScheduleScanByIndex(3, &t.NextNumber)
-						row.ScheduleScanByIndex(4, &t.WorkflowSchemeID)
-						row.ScheduleScanByIndex(5, &t.PrioritySchemeID)
+						row.ScheduleScanByIndex(1, &t.WorkspaceID)
+						row.ScheduleScanByIndex(2, &t.Key)
+						row.ScheduleScanByIndex(3, &t.Name)
+						row.ScheduleScanByIndex(4, &t.NextNumber)
+						row.ScheduleScanByIndex(5, &t.WorkflowSchemeID)
+						row.ScheduleScanByIndex(6, &t.PrioritySchemeID)
 						return &t, nil
 					}, func(v any) (UpdateProjectRow, error) {
 						return *v.(*UpdateProjectRow), nil
@@ -378,7 +393,7 @@ func UpdateProject(Name string, ID int) *UpdateProjectQuery {
 			q.Table.Expression = expressionTypArgs.subExpr(9, 17)
 			q.AppendSet(expressionTypArgs.subExpr(24, 33))
 			q.AppendWhere(expressionTypArgs.subExpr(42, 49))
-			q.AppendReturning(expressionTypArgs.subExpr(62, 138))
+			q.AppendReturning(expressionTypArgs.subExpr(62, 154))
 		}),
 		Build: psql.Update,
 	}
@@ -386,6 +401,7 @@ func UpdateProject(Name string, ID int) *UpdateProjectQuery {
 
 type UpdateProjectRow = struct {
 	ID               int    `db:"id"`
+	WorkspaceID      int    `db:"workspace_id"`
 	Key              string `db:"key"`
 	Name             string `db:"name"`
 	NextNumber       int    `db:"next_number"`
@@ -434,7 +450,7 @@ func (o updateProject) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Di
 	return o.subExpr(0, len(updateProjectSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var deleteProjectSQL = formattedQueries_queries[854:892]
+var deleteProjectSQL = formattedQueries_queries[940:978]
 
 type DeleteProjectQuery = orm.ModExecQuery[*dialect.DeleteQuery, deleteProject]
 
@@ -488,7 +504,7 @@ func (o deleteProject) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Di
 	return o.subExpr(0, len(deleteProjectSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var reserveTaskNumberSQL = formattedQueries_queries[916:1030]
+var reserveTaskNumberSQL = formattedQueries_queries[1002:1116]
 
 type ReserveTaskNumberQuery = orm.ModQuery[*dialect.UpdateQuery, reserveTaskNumber, ReserveTaskNumberRow, []ReserveTaskNumberRow, reserveTaskNumberTransformer]
 
@@ -563,7 +579,7 @@ func (o reserveTaskNumber) WriteSQL(ctx context.Context, w io.StringWriter, d bo
 	return o.subExpr(0, len(reserveTaskNumberSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var lockProjectSQL = formattedQueries_queries[1048:1109]
+var lockProjectSQL = formattedQueries_queries[1134:1195]
 
 type LockProjectQuery = orm.ModQuery[*dialect.SelectQuery, lockProject, int, []int, lockProjectTransformer]
 
@@ -628,7 +644,7 @@ func (o lockProject) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dial
 	return o.subExpr(0, len(lockProjectSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var getProjectSummarySQL = formattedQueries_queries[1133:2560]
+var getProjectSummarySQL = formattedQueries_queries[1219:2646]
 
 type GetProjectSummaryQuery = orm.ModQuery[*dialect.SelectQuery, getProjectSummary, GetProjectSummaryRow, []GetProjectSummaryRow, getProjectSummaryTransformer]
 

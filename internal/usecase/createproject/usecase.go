@@ -6,6 +6,12 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 )
 
+type Params struct {
+	WorkspaceID int
+	Key         string
+	Name        string
+}
+
 // Usecase создания проекта.
 //
 //   - [domain.Project.WorkflowSchemeID] берётся из схемы workflow по умолчанию.
@@ -36,8 +42,13 @@ func New(
 	}
 }
 
-func (u *Usecase) Do(ctx context.Context, workspaceID int, key, name string) (domain.Project, error) {
-	project := domain.NewProject(workspaceID, key, name)
+func (u *Usecase) Do(ctx context.Context, params Params) (domain.Project, error) {
+	project := domain.Project{
+		WorkspaceID: params.WorkspaceID,
+		Key:         params.Key,
+		Name:        params.Name,
+		NextNumber:  1,
+	}
 	if err := project.Validate(); err != nil {
 		return domain.Project{}, err
 	}

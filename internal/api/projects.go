@@ -37,7 +37,11 @@ func (h *ProjectHandler) CreateProject(
 ) (generated.CreateProjectResponseObject, error) {
 	body := request.Body
 
-	value, err := h.createProject.Do(ctx, body.WorkspaceID, body.Key, body.Name)
+	value, err := h.createProject.Do(ctx, createproject.Params{
+		WorkspaceID: body.WorkspaceID,
+		Key:         body.Key,
+		Name:        body.Name,
+	})
 	if err != nil {
 		return nil, err
 	}

@@ -12,15 +12,6 @@ type Project struct {
 	PrioritySchemeID int
 }
 
-func NewProject(workspaceID int, key, name string) Project {
-	return Project{
-		WorkspaceID: workspaceID,
-		Key:         key,
-		Name:        name,
-		NextNumber:  1,
-	}
-}
-
 func (p Project) Validate() error {
 	if err := validation.ValidateStruct(
 		&p,

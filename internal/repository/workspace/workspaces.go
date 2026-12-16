@@ -19,7 +19,9 @@ func (r *Postgres) InsertWorkspace(
 	ctx context.Context,
 	value domain.Workspace,
 ) (domain.Workspace, error) {
-	q := bobgen.InsertWorkspace(value.Name)
+	q := bobgen.InsertWorkspace([]bobgen.InsertWorkspace_Rows{{
+		Name: value.Name,
+	}})
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {

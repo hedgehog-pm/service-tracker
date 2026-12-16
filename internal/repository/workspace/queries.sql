@@ -1,6 +1,6 @@
 -- InsertWorkspace
 INSERT INTO workspaces (name)
-VALUES ($1)
+VALUES ($1)/* rows */
 RETURNING id, name;
 
 -- GetWorkspace

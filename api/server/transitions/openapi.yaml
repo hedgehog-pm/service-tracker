@@ -2,15 +2,10 @@ openapi: 3.0.3
 info:
   title: Tracker task transitions
   version: 0.2.0
-security:
-- UserID: []
 paths:
   /projects/{project_id}/tasks/{task_id}/transitions:
     $ref: '#/x-paths/collection'
 components:
-  securitySchemes:
-    UserID:
-      $ref: ../common/openapi.yaml#/components/securitySchemes/UserID
   schemas:
     Transition:
       type: object
@@ -61,8 +56,6 @@ x-paths:
       - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
       - $ref: ../common/openapi.yaml#/components/parameters/TaskID
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ""
           content:
@@ -90,8 +83,6 @@ x-paths:
             schema:
               $ref: '#/components/schemas/TransitionTask'
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ""
           content:

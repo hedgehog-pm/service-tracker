@@ -2,15 +2,10 @@ openapi: 3.0.3
 info:
   title: Tracker statuses
   version: 0.2.0
-security:
-- UserID: []
 paths:
   /projects/{project_id}/statuses:
     $ref: '#/x-paths/collection'
 components:
-  securitySchemes:
-    UserID:
-      $ref: ../common/openapi.yaml#/components/securitySchemes/UserID
   schemas:
     Status:
       type: object
@@ -53,8 +48,6 @@ x-paths:
       parameters:
       - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ""
           content:

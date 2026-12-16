@@ -2,8 +2,6 @@ openapi: 3.0.3
 info:
   title: Tracker workspaces
   version: 0.2.0
-security:
-- UserID: []
 paths:
   /workspaces:
     $ref: "#/x-paths/collection"
@@ -14,9 +12,6 @@ paths:
   /workspaces/{workspace_id}/members/{user_id}:
     $ref: "#/x-paths/member"
 components:
-  securitySchemes:
-    UserID:
-      $ref: ../common/openapi.yaml#/components/securitySchemes/UserID
   schemas:
     Workspace:
       type: object
@@ -85,8 +80,6 @@ x-paths:
       - $ref: ../common/openapi.yaml#/components/parameters/Limit
       - $ref: ../common/openapi.yaml#/components/parameters/Offset
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ""
           content:
@@ -109,8 +102,6 @@ x-paths:
             schema:
               $ref: "#/components/schemas/CreateWorkspace"
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '201':
           description: ""
           content:
@@ -139,8 +130,6 @@ x-paths:
           x-go-type: int
           minimum: 1
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ""
           content:
@@ -174,8 +163,6 @@ x-paths:
             schema:
               $ref: "#/components/schemas/UpdateWorkspace"
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ""
           content:
@@ -205,8 +192,6 @@ x-paths:
           x-go-type: int
           minimum: 1
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '204':
           description: ""
         '400':
@@ -244,8 +229,6 @@ x-paths:
                 $ref: ../common/openapi.yaml#/components/schemas/MemberList
         '400':
           $ref: ../common/openapi.yaml#/components/responses/BadRequest
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '404':
           $ref: ../common/openapi.yaml#/components/responses/NotFound
         '500':
@@ -275,8 +258,6 @@ x-paths:
           description: ""
         '400':
           $ref: ../common/openapi.yaml#/components/responses/BadRequest
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '404':
           $ref: ../common/openapi.yaml#/components/responses/NotFound
         '500':
@@ -309,8 +290,6 @@ x-paths:
           description: ""
         '400':
           $ref: ../common/openapi.yaml#/components/responses/BadRequest
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '404':
           $ref: ../common/openapi.yaml#/components/responses/NotFound
         '500':

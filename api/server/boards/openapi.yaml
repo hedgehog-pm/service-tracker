@@ -2,8 +2,6 @@ openapi: 3.0.3
 info:
   title: Tracker boards
   version: 0.2.0
-security:
-- UserID: []
 paths:
   /projects/{project_id}/boards:
     $ref: '#/x-paths/collection'
@@ -18,9 +16,6 @@ paths:
   /projects/{project_id}/boards/{board_id}/tasks/{task_id}/move:
     $ref: '#/x-paths/move'
 components:
-  securitySchemes:
-    UserID:
-      $ref: ../common/openapi.yaml#/components/securitySchemes/UserID
   schemas:
     BoardSummary:
       type: object
@@ -255,8 +250,6 @@ x-paths:
       - $ref: ../common/openapi.yaml#/components/parameters/Limit
       - $ref: ../common/openapi.yaml#/components/parameters/Offset
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ''
           content:
@@ -285,8 +278,6 @@ x-paths:
             example:
               name: Разработка
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '201':
           description: ''
           content:
@@ -309,8 +300,6 @@ x-paths:
       - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
       - $ref: '#/components/parameters/BoardID'
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ''
           content:
@@ -338,8 +327,6 @@ x-paths:
             schema:
               $ref: '#/components/schemas/UpdateBoard'
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ''
           content:
@@ -361,8 +348,6 @@ x-paths:
       - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
       - $ref: '#/components/parameters/BoardID'
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '204':
           description: ''
         '400':
@@ -392,8 +377,6 @@ x-paths:
               status_ids:
               - 2
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '201':
           description: ''
           content:
@@ -425,8 +408,6 @@ x-paths:
             schema:
               $ref: '#/components/schemas/UpdateBoardColumn'
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ''
           content:
@@ -451,8 +432,6 @@ x-paths:
       - $ref: '#/components/parameters/BoardID'
       - $ref: '#/components/parameters/ColumnID'
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '204':
           description: ''
         '400':
@@ -510,8 +489,6 @@ x-paths:
           x-go-type: int
           minimum: 1
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ''
           content:
@@ -545,8 +522,6 @@ x-paths:
               before_task_id: 7
               transition_id: null
       responses:
-        '401':
-          $ref: ../common/openapi.yaml#/components/responses/Unauthorized
         '200':
           description: ''
           content:

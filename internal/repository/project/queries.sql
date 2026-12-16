@@ -44,14 +44,12 @@ SELECT
   priority_scheme_id
 FROM
   projects
-WHERE
-  ($1/* workspace_id::null */::INT IS NULL OR workspace_id = $1)
 ORDER BY
   id ASC
 OFFSET
-  $2/* offset */
+  $1/* offset */
 LIMIT
-  $3/* limit */;
+  $2/* limit */;
 
 -- UpdateProject
 UPDATE

@@ -192,13 +192,6 @@ x-paths:
       parameters:
       - $ref: ../common/openapi.yaml#/components/parameters/Limit
       - $ref: ../common/openapi.yaml#/components/parameters/Offset
-      - name: workspace_id
-        in: query
-        schema:
-          type: integer
-          format: int32
-          x-go-type: int
-          minimum: 1
       responses:
         '200':
           description: ""

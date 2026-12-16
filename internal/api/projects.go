@@ -109,7 +109,7 @@ func (h *ProjectHandler) ListProjects(
 ) (generated.ListProjectsResponseObject, error) {
 	limit, offset := *request.Params.Limit, *request.Params.Offset
 
-	values, err := h.projects.List(ctx, request.Params.WorkspaceID, limit, offset)
+	values, err := h.projects.List(ctx, limit, offset)
 	if err != nil {
 		return nil, err
 	}

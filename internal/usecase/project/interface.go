@@ -8,7 +8,7 @@ import (
 
 type projectRepository interface {
 	GetProject(ctx context.Context, projectID int) (domain.Project, error)
-	ListProjects(ctx context.Context, workspaceID *int, limit int, offset int) ([]domain.Project, error)
+	ListProjects(ctx context.Context, limit int, offset int) ([]domain.Project, error)
 	UpdateProject(ctx context.Context, project domain.Project) (domain.Project, error)
 	DeleteProject(ctx context.Context, projectID int) error
 }

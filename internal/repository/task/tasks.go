@@ -30,6 +30,7 @@ func (r *Postgres) InsertTask(ctx context.Context, task domain.Task) (domain.Tas
 		task.CreatedAt,
 		task.UpdatedAt,
 		task.ProjectID,
+		pointerToNull(task.CreatedBy),
 	)
 
 	query, args, err := bob.Build(ctx, q)

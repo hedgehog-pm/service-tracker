@@ -9,6 +9,8 @@ WHERE
 -- GetTask
 SELECT
   t.id,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids/* :[]int:notnull */,
   t.project_id,
   p.key AS project_key,
   t.number,
@@ -34,6 +36,8 @@ WHERE
 -- GetTaskForUpdate
 SELECT
   t.id,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids/* :[]int:notnull */,
   t.project_id,
   p.key AS project_key,
   t.number,
@@ -60,6 +64,8 @@ FOR UPDATE OF t;
 -- ListTasks
 SELECT
   t.id,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids/* :[]int:notnull */,
   t.project_id,
   p.key AS project_key,
   t.number,
@@ -87,6 +93,7 @@ ORDER BY
 INSERT INTO
   tasks (
     project_id,
+    created_by,
     workflow_scheme_id,
     priority_scheme_id,
     number,
@@ -105,6 +112,7 @@ INSERT INTO
   )
 SELECT
   p.id,
+  $15/* created_by::null */,
   p.workflow_scheme_id,
   p.priority_scheme_id,
   $1/* number */,
@@ -170,6 +178,8 @@ WHERE
 -- ListTaskOrder
 SELECT
   t.id,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids/* :[]int:notnull */,
   t.project_id,
   p.key AS project_key,
   t.number,
@@ -275,6 +285,8 @@ RETURNING
 -- ListBoardColumnTasks
 SELECT
   t.id,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids/* :[]int:notnull */,
   t.project_id,
   p.key AS project_key,
   t.number,
@@ -309,3 +321,13 @@ ORDER BY
   t.number
 LIMIT $4/* limit */
 OFFSET $5/* offset */;
+
+-- AddTaskAssignee
+INSERT INTO task_assignees (task_id, project_id, user_id)
+SELECT t.id, t.project_id, $3/* user_id */::INT FROM tasks AS t
+WHERE t.project_id = $1/* project_id */ AND t.id = $2/* task_id */
+ON CONFLICT (task_id, user_id) DO NOTHING;
+
+-- DeleteTaskAssignee
+DELETE FROM task_assignees
+WHERE project_id = $1 AND task_id = $2 AND user_id = $3;

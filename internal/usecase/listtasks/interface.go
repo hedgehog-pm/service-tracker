@@ -11,7 +11,7 @@ type taskReader interface {
 	ListTasks(
 		ctx context.Context,
 		projectID int,
-		statusID, moduleID, taskTypeID, priorityID *int,
+		statusID, moduleID, taskTypeID, priorityID, createdBy, assigneeID *int,
 		limit, offset int,
 	) ([]domain.Task, error)
 }

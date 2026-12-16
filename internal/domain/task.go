@@ -29,6 +29,8 @@ func (f TaskFields) Validate() error {
 }
 
 type Task struct {
+	CreatedBy   *int
+	AssigneeIDs []int
 	ID         int
 	ProjectID  int
 	ProjectKey string

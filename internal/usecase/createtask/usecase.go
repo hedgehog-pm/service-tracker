@@ -6,9 +6,11 @@ import (
 	"time"
 
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
+	"github.com/hedgehog-pm/service-tracker/internal/usercontext"
 )
 
 type Params struct {
+	AssigneeIDs []int
 	ProjectID       int
 	TaskTypeID      int
 	PriorityID      *int
@@ -50,6 +52,11 @@ func New(
 }
 
 func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
+	userID, err := usercontext.UserID(ctx)
+	if err != nil {
+		return domain.Task{}, err
+	}
+
 	fields := domain.TaskFields{
 		Title:           params.Title,
 		Description:     params.Description,
@@ -65,7 +72,7 @@ func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
 
 	// Резервирование номера и вставка задачи должны откатываться вместе,
 	// чтобы ошибка создания не расходовала номер в проекте.
-	err := u.transactor.InTx(ctx, func(ctx context.Context) error {
+	err = u.transactor.InTx(ctx, func(ctx context.Context) error {
 		project, err := u.projects.GetProject(ctx, params.ProjectID)
 		if err != nil {
 			return err
@@ -97,6 +104,7 @@ func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
 
 		now := time.Now().UTC()
 		task, err = u.tasks.InsertTask(ctx, domain.Task{
+			CreatedBy:  &userID,
 			ProjectID:  params.ProjectID,
 			ProjectKey: key,
 			Number:     number,
@@ -108,6 +116,18 @@ func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
 			CreatedAt:  now,
 			UpdatedAt:  now,
 		})
+
+		if err != nil {
+			return err
+		}
+
+		for _, assigneeID := range params.AssigneeIDs {
+			if err := u.tasks.AddTaskAssignee(ctx, task.ProjectID, task.ID, assigneeID); err != nil {
+				return err
+			}
+		}
+
+		task, err = u.tasks.GetTask(ctx, task.ProjectID, task.ID)
 
 		return err
 	})

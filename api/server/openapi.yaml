@@ -63,3 +63,5 @@ paths:
     $ref: ./projects/openapi.yaml#/x-paths/members
   /projects/{project_id}/members/{user_id}:
     $ref: ./projects/openapi.yaml#/x-paths/member
+  /projects/{project_id}/tasks/{task_id}/assignees/{user_id}:
+    $ref: ./tasks/openapi.yaml#/x-paths/assignee

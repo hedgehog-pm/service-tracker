@@ -12,6 +12,8 @@ type (
 		ListTaskOrder(ctx context.Context, projectID int) ([]domain.Task, error)
 		UpdateTaskRanks(ctx context.Context, tasks []domain.Task) error
 		InsertTask(ctx context.Context, task domain.Task) (domain.Task, error)
+		AddTaskAssignee(ctx context.Context, projectID, taskID, userID int) error
+		GetTask(ctx context.Context, projectID, taskID int) (domain.Task, error)
 	}
 	projectRepository interface {
 		GetProject(ctx context.Context, projectID int) (domain.Project, error)

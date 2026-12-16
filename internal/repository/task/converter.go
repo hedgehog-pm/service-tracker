@@ -34,6 +34,8 @@ func pointerToNull[T any](value *T) sql.Null[T] {
 func taskToDomain(row bobgen.GetTaskRow) domain.Task {
 	return domain.Task{
 		ID:              row.ID,
+		CreatedBy:       nullToPointer(row.CreatedBy),
+		AssigneeIDs:     row.AssigneeIDs,
 		ProjectID:       row.ProjectID,
 		ProjectKey:      row.ProjectKey,
 		Number:          row.Number,

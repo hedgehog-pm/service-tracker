@@ -20,12 +20,12 @@ func (r *Postgres) ListProjectWorklogs(
 ) (projectworklogs.Page[projectworklogs.Entry], error) {
 	q := bobgen.ListProjectWorklogs(
 		params.ProjectID,
+		params.UserID,
 		params.From,
 		params.To,
 		params.Search,
 		params.Limit,
 		params.Offset,
-		params.UserID,
 	)
 
 	var page projectworklogs.Page[projectworklogs.Entry]
@@ -81,12 +81,12 @@ func (r *Postgres) ListProjectWorklogsByTask(
 ) (projectworklogs.Page[projectworklogs.TaskTotal], error) {
 	q := bobgen.ListProjectWorklogsByTask(
 		params.ProjectID,
+		params.UserID,
 		params.From,
 		params.To,
 		params.Search,
 		params.Limit,
 		params.Offset,
-		params.UserID,
 	)
 
 	var page projectworklogs.Page[projectworklogs.TaskTotal]

@@ -16,6 +16,7 @@ import (
 
 func (r *Postgres) InsertTask(ctx context.Context, task domain.Task) (domain.Task, error) {
 	q := bobgen.InsertTask(
+		pointerToNull(task.CreatedBy),
 		task.Number,
 		task.Rank,
 		task.Title,
@@ -30,7 +31,6 @@ func (r *Postgres) InsertTask(ctx context.Context, task domain.Task) (domain.Tas
 		task.CreatedAt,
 		task.UpdatedAt,
 		task.ProjectID,
-		pointerToNull(task.CreatedBy),
 	)
 
 	query, args, err := bob.Build(ctx, q)

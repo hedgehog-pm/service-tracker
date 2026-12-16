@@ -9,9 +9,9 @@ type TaskWorklogFields struct {
 }
 
 type TaskWorklog struct {
-	UserID *int
 	ID     int
 	TaskID int
+	UserID *int
 	TaskWorklogFields
 	CreatedAt time.Time
 	UpdatedAt time.Time

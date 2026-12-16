@@ -36,7 +36,7 @@ func (r *Postgres) GetTaskWorklog(ctx context.Context, projectID, taskID, worklo
 }
 
 func (r *Postgres) ListTaskWorklogs(ctx context.Context, projectID, taskID int, userID *int, limit, offset int) ([]domain.TaskWorklog, int64, error) {
-	q := bobgen.ListTaskWorklogs(projectID, taskID, offset, limit, userID)
+	q := bobgen.ListTaskWorklogs(projectID, taskID, userID, offset, limit)
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
@@ -63,9 +63,11 @@ func (r *Postgres) ListTaskWorklogs(ctx context.Context, projectID, taskID int, 
 			ID:               row.ID.V,
 			TaskID:           row.TaskID.V,
 			UserID:           userIDToPointer(row.UserID),
-			StartedAt:        row.StartedAt.V,
-			TimeSpentSeconds: row.TimeSpentSeconds.V,
-			Comment:          commentToPointer(row.Comment),
+			TaskWorklogFields: domain.TaskWorklogFields{
+				StartedAt:        row.StartedAt.V,
+				TimeSpentSeconds: row.TimeSpentSeconds.V,
+				Comment:          commentToPointer(row.Comment),
+			},
 			CreatedAt:        row.CreatedAt.V,
 			UpdatedAt:        row.UpdatedAt.V,
 		}, true
@@ -76,6 +78,7 @@ func (r *Postgres) ListTaskWorklogs(ctx context.Context, projectID, taskID int, 
 
 func (r *Postgres) InsertTaskWorklog(ctx context.Context, projectID int, worklog domain.TaskWorklog) (domain.TaskWorklog, error) {
 	q := bobgen.InsertTaskWorklog(
+		sql.Null[int]{V: lo.FromPtr(worklog.UserID), Valid: worklog.UserID != nil},
 		worklog.StartedAt,
 		worklog.TimeSpentSeconds,
 		commentToNull(worklog.Comment),
@@ -83,7 +86,6 @@ func (r *Postgres) InsertTaskWorklog(ctx context.Context, projectID int, worklog
 		worklog.UpdatedAt,
 		projectID,
 		worklog.TaskID,
-		sql.Null[int]{V: lo.FromPtr(worklog.UserID), Valid: worklog.UserID != nil},
 	)
 
 	query, args, err := bob.Build(ctx, q)

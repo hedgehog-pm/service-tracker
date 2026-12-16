@@ -30,7 +30,7 @@ func (r *Postgres) ListWorkspaceMembers(ctx context.Context, workspaceID, limit,
 }
 
 func (r *Postgres) AddWorkspaceMember(ctx context.Context, workspaceID, userID int) error {
-	query, args, err := bob.Build(ctx, bobgen.AddWorkspaceMember(workspaceID, userID))
+	query, args, err := bob.Build(ctx, bobgen.AddWorkspaceMember(userID, workspaceID))
 	if err != nil {
 		return postgres.MapError(ctx, fmt.Errorf("build add workspace member query: %w", err))
 	}

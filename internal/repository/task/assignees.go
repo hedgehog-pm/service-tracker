@@ -11,7 +11,7 @@ import (
 )
 
 func (r *Postgres) AddTaskAssignee(ctx context.Context, projectID, taskID, userID int) error {
-	query, args, err := bob.Build(ctx, bobgen.AddTaskAssignee(projectID, taskID, userID))
+	query, args, err := bob.Build(ctx, bobgen.AddTaskAssignee(userID, projectID, taskID))
 	if err != nil {
 		return postgres.MapError(ctx, fmt.Errorf("build add task assignee query: %w", err))
 	}

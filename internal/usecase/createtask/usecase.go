@@ -10,7 +10,7 @@ import (
 )
 
 type Params struct {
-	AssigneeIDs []int
+	AssigneeIDs     []int
 	ProjectID       int
 	TaskTypeID      int
 	PriorityID      *int

@@ -30,7 +30,7 @@ func (r *Postgres) ListProjectMembers(ctx context.Context, projectID, limit, off
 }
 
 func (r *Postgres) AddProjectMember(ctx context.Context, projectID, userID int) error {
-	query, args, err := bob.Build(ctx, bobgen.AddProjectMember(projectID, userID))
+	query, args, err := bob.Build(ctx, bobgen.AddProjectMember(userID, projectID))
 	if err != nil {
 		return postgres.MapError(ctx, fmt.Errorf("build add project member query: %w", err))
 	}

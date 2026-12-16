@@ -55,3 +55,11 @@ paths:
     $ref: ./boards/openapi.yaml#/x-paths/column-tasks
   /projects/{project_id}/boards/{board_id}/tasks/{task_id}/move:
     $ref: ./boards/openapi.yaml#/x-paths/move
+  /workspaces/{workspace_id}/members:
+    $ref: ./workspaces/openapi.yaml#/x-paths/members
+  /workspaces/{workspace_id}/members/{user_id}:
+    $ref: ./workspaces/openapi.yaml#/x-paths/member
+  /projects/{project_id}/members:
+    $ref: ./projects/openapi.yaml#/x-paths/members
+  /projects/{project_id}/members/{user_id}:
+    $ref: ./projects/openapi.yaml#/x-paths/member

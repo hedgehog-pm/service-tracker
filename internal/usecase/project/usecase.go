@@ -37,3 +37,27 @@ func (u *Usecase) Update(ctx context.Context, id int, name string) (domain.Proje
 func (u *Usecase) Delete(ctx context.Context, id int) error {
 	return u.projects.DeleteProject(ctx, id)
 }
+
+func (u *Usecase) ListMembers(ctx context.Context, projectID, limit, offset int) ([]int, error) {
+	if _, err := u.projects.GetProject(ctx, projectID); err != nil {
+		return nil, err
+	}
+
+	return u.projects.ListProjectMembers(ctx, projectID, limit, offset)
+}
+
+func (u *Usecase) AddMember(ctx context.Context, projectID, userID int) error {
+	if _, err := u.projects.GetProject(ctx, projectID); err != nil {
+		return err
+	}
+
+	return u.projects.AddProjectMember(ctx, projectID, userID)
+}
+
+func (u *Usecase) DeleteMember(ctx context.Context, projectID, userID int) error {
+	if _, err := u.projects.GetProject(ctx, projectID); err != nil {
+		return err
+	}
+
+	return u.projects.DeleteProjectMember(ctx, projectID, userID)
+}

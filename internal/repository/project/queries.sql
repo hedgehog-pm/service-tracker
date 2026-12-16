@@ -145,3 +145,17 @@ CROSS JOIN time_total
 LEFT JOIN deadlines AS d ON TRUE
 WHERE p.id = $1
 ORDER BY d.due_date, d.number;
+
+-- ListProjectMembers
+SELECT user_id FROM project_members
+WHERE project_id = $1
+ORDER BY user_id
+OFFSET $2/* offset */ LIMIT $3/* limit */;
+
+-- AddProjectMember
+INSERT INTO project_members (project_id, workspace_id, user_id)
+SELECT p.id, p.workspace_id, $2/* user_id */::INT FROM projects AS p WHERE p.id = $1/* project_id */
+ON CONFLICT (project_id, user_id) DO NOTHING;
+
+-- DeleteProjectMember
+DELETE FROM project_members WHERE project_id = $1 AND user_id = $2;

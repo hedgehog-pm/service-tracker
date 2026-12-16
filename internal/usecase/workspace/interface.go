@@ -12,4 +12,11 @@ type workspaceRepository interface {
 	ListWorkspaces(ctx context.Context, limit int, offset int) ([]domain.Workspace, error)
 	UpdateWorkspace(ctx context.Context, workspace domain.Workspace) (domain.Workspace, error)
 	DeleteWorkspace(ctx context.Context, workspaceID int) error
+	ListWorkspaceMembers(ctx context.Context, workspaceID, limit, offset int) ([]int, error)
+	AddWorkspaceMember(ctx context.Context, workspaceID, userID int) error
+	DeleteWorkspaceMember(ctx context.Context, workspaceID, userID int) error
+}
+
+type transactor interface {
+	InTx(ctx context.Context, fn func(context.Context) error) error
 }

@@ -32,6 +32,7 @@ var (
 	ErrStatusUnavailable     = NewError(CodeInvalidInput, "status is not available in this project")
 	ErrStatusAlreadyMapped   = NewError(CodeConflict, "status already belongs to another column")
 	ErrRankExhausted         = NewError(CodeConflict, "task order requires rebalancing")
+	ErrWorkspaceNotFound     = NewError(CodeNotFound, "workspace not found")
 	ErrProjectNotFound       = NewError(CodeNotFound, "project not found")
 	ErrTaskNotFound          = NewError(CodeNotFound, "task not found")
 	ErrTaskWorklogNotFound   = NewError(CodeNotFound, "task worklog not found")

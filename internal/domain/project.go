@@ -4,6 +4,7 @@ import validation "github.com/go-ozzo/ozzo-validation/v4"
 
 type Project struct {
 	ID               int
+	WorkspaceID      int
 	Key              string
 	Name             string
 	NextNumber       int
@@ -11,11 +12,12 @@ type Project struct {
 	PrioritySchemeID int
 }
 
-func NewProject(key, name string) Project {
+func NewProject(workspaceID int, key, name string) Project {
 	return Project{
-		Key:        key,
-		Name:       name,
-		NextNumber: 1,
+		WorkspaceID: workspaceID,
+		Key:         key,
+		Name:        name,
+		NextNumber:  1,
 	}
 }
 

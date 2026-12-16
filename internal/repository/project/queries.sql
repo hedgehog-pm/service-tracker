@@ -1,6 +1,7 @@
 -- InsertProject
 INSERT INTO
   projects (
+    workspace_id,
     key,
     name,
     next_number,
@@ -8,9 +9,10 @@ INSERT INTO
     priority_scheme_id
   )
 VALUES
-  ($1, $2, $3, $4, $5)/* rows */
+  ($1, $2, $3, $4, $5, $6)/* rows */
 RETURNING
   id,
+  workspace_id,
   key,
   name,
   next_number,
@@ -20,6 +22,7 @@ RETURNING
 -- GetProject
 SELECT
   id,
+  workspace_id,
   key,
   name,
   next_number,
@@ -33,6 +36,7 @@ WHERE
 -- ListProjects
 SELECT
   id,
+  workspace_id,
   key,
   name,
   next_number,
@@ -40,12 +44,14 @@ SELECT
   priority_scheme_id
 FROM
   projects
+WHERE
+  ($1/* workspace_id::null */::INT IS NULL OR workspace_id = $1)
 ORDER BY
   id ASC
 OFFSET
-  $1/* offset */
+  $2/* offset */
 LIMIT
-  $2/* limit */;
+  $3/* limit */;
 
 -- UpdateProject
 UPDATE
@@ -56,6 +62,7 @@ WHERE
   id = $2
 RETURNING
   id,
+  workspace_id,
   key,
   name,
   next_number,

@@ -36,8 +36,8 @@ func New(
 	}
 }
 
-func (u *Usecase) Do(ctx context.Context, key, name string) (domain.Project, error) {
-	project := domain.NewProject(key, name)
+func (u *Usecase) Do(ctx context.Context, workspaceID int, key, name string) (domain.Project, error) {
+	project := domain.NewProject(workspaceID, key, name)
 	if err := project.Validate(); err != nil {
 		return domain.Project{}, err
 	}

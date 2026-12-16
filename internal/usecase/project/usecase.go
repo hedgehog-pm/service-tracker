@@ -18,8 +18,8 @@ func (u *Usecase) Get(ctx context.Context, id int) (domain.Project, error) {
 	return u.projects.GetProject(ctx, id)
 }
 
-func (u *Usecase) List(ctx context.Context, limit int, offset int) ([]domain.Project, error) {
-	return u.projects.ListProjects(ctx, limit, offset)
+func (u *Usecase) List(ctx context.Context, workspaceID *int, limit int, offset int) ([]domain.Project, error) {
+	return u.projects.ListProjects(ctx, workspaceID, limit, offset)
 }
 
 func (u *Usecase) Update(ctx context.Context, id int, name string) (domain.Project, error) {

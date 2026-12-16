@@ -15,6 +15,7 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/tasktypes"
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/taskworklogs"
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/transitions"
+	"github.com/hedgehog-pm/service-tracker/internal/generated/api/workspaces"
 )
 
 func NewServer(
@@ -27,6 +28,7 @@ func NewServer(
 	taskTypeHandler tasktypes.StrictServerInterface,
 	priorityHandler priorities.StrictServerInterface,
 	boardHandler boards.StrictServerInterface,
+	workspaceHandler workspaces.StrictServerInterface,
 ) (*echo.Echo, error) {
 	projectSpec, err := projects.GetSpec()
 	if err != nil {
@@ -73,6 +75,11 @@ func NewServer(
 		return nil, fmt.Errorf("load boards OpenAPI contract: %w", err)
 	}
 
+	workspaceSpec, err := workspaces.GetSpec()
+	if err != nil {
+		return nil, fmt.Errorf("load workspaces OpenAPI contract: %w", err)
+	}
+
 	server := echo.New()
 	server.HTTPErrorHandler = HTTPErrorHandler
 	projects.RegisterHandlers(
@@ -112,6 +119,11 @@ func NewServer(
 	boards.RegisterHandlers(
 		server.Group("", echomiddleware.OapiRequestValidator(boardSpec)),
 		boards.NewStrictHandler(boardHandler, nil),
+	)
+
+	workspaces.RegisterHandlers(
+		server.Group("", echomiddleware.OapiRequestValidator(workspaceSpec)),
+		workspaces.NewStrictHandler(workspaceHandler, nil),
 	)
 
 	return server, nil

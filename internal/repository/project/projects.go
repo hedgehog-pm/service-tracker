@@ -20,6 +20,7 @@ func (r *Postgres) InsertProject(
 	value domain.Project,
 ) (domain.Project, error) {
 	q := bobgen.InsertProject([]bobgen.InsertProject_Rows{{
+		WorkspaceID:      value.WorkspaceID,
 		Key:              value.Key,
 		Name:             value.Name,
 		NextNumber:       value.NextNumber,
@@ -94,10 +95,11 @@ func (r *Postgres) UpdateProject(
 
 func (r *Postgres) ListProjects(
 	ctx context.Context,
+	workspaceID *int,
 	limit int,
 	offset int,
 ) ([]domain.Project, error) {
-	q := bobgen.ListProjects(offset, limit)
+	q := bobgen.ListProjects(sql.Null[int]{V: lo.FromPtr(workspaceID), Valid: workspaceID != nil}, offset, limit)
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {

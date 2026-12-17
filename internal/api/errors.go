@@ -29,6 +29,8 @@ func HTTPErrorHandler(ctx *echo.Context, err error) {
 		switch problem.Code {
 		case domain.CodeInvalidInput:
 			status = http.StatusBadRequest
+		case domain.CodeUnauthorized:
+			status = http.StatusUnauthorized
 		case domain.CodeNotFound:
 			status = http.StatusNotFound
 		case domain.CodeConflict:
@@ -50,7 +52,9 @@ func HTTPErrorHandler(ctx *echo.Context, err error) {
 			Code:  "invalid_input",
 			Error: http.StatusText(status),
 		}
-		if status == http.StatusNotFound {
+		if status == http.StatusUnauthorized {
+			body.Code = "unauthorized"
+		} else if status == http.StatusNotFound {
 			body.Code = "not_found"
 		}
 	}

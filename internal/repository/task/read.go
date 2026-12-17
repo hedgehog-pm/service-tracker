@@ -67,7 +67,7 @@ func (r *Postgres) GetTaskForUpdate(
 func (r *Postgres) ListTasks(
 	ctx context.Context,
 	projectID int,
-	statusID, moduleID, taskTypeID, priorityID *int,
+	statusID, moduleID, taskTypeID, priorityID, createdBy, assigneeID *int,
 	limit, offset int,
 ) ([]domain.Task, error) {
 	q := bobgen.ListTasks(projectID).With(
@@ -76,6 +76,14 @@ func (r *Postgres) ListTasks(
 
 	for _, predicate := range taskFilterPredicates(statusID, moduleID, taskTypeID, priorityID) {
 		q.Apply(sm.Where(predicate))
+	}
+
+	if createdBy != nil {
+		q.Apply(sm.Where(psql.Quote("t", "created_by").EQ(psql.Arg(*createdBy))))
+	}
+
+	if assigneeID != nil {
+		q.Apply(sm.Where(psql.Raw("EXISTS (SELECT 1 FROM task_assignees AS a WHERE a.task_id = t.id AND a.user_id = ?)", *assigneeID)))
 	}
 
 	query, args, err := q.Build(ctx)

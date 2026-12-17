@@ -12,6 +12,8 @@ type Params struct {
 	ModuleID   *int
 	TaskTypeID *int
 	PriorityID *int
+	CreatedBy  *int
+	AssigneeID *int
 	Limit      int
 	Offset     int
 }
@@ -36,6 +38,8 @@ func (u *Usecase) Do(ctx context.Context, params Params) ([]domain.Task, error) 
 		params.ModuleID,
 		params.TaskTypeID,
 		params.PriorityID,
+		params.CreatedBy,
+		params.AssigneeID,
 		params.Limit,
 		params.Offset,
 	)

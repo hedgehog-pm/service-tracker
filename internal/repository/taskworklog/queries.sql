@@ -2,6 +2,7 @@
 SELECT
   w.id,
   w.task_id,
+  w.user_id,
   w.started_at,
   w.time_spent_seconds,
   w.comment,
@@ -24,6 +25,7 @@ WITH task AS (
 SELECT
   w.id/* ::null */,
   w.task_id/* ::null */,
+  w.user_id/* ::null */,
   w.started_at/* ::null */,
   w.time_spent_seconds/* ::null */,
   w.comment/* ::null */,
@@ -33,6 +35,7 @@ SELECT
     SELECT COALESCE(SUM(all_worklogs.time_spent_seconds), 0)::BIGINT
     FROM task_worklogs AS all_worklogs
     WHERE all_worklogs.task_id = t.id
+      AND ($5/* user_id:*int:notnull */::INT IS NULL OR all_worklogs.user_id = $5)
   ) AS total_time_spent_seconds
 FROM
   task AS t
@@ -40,6 +43,7 @@ FROM
     SELECT
       id,
       task_id,
+      user_id,
       started_at,
       time_spent_seconds,
       comment,
@@ -47,6 +51,7 @@ FROM
       updated_at
     FROM task_worklogs
     WHERE task_id = $2
+      AND ($5::INT IS NULL OR user_id = $5)
     ORDER BY started_at DESC, id DESC
     OFFSET $3/* offset */
     LIMIT $4/* limit */
@@ -58,6 +63,7 @@ ORDER BY
 -- InsertTaskWorklog
 INSERT INTO task_worklogs (
   task_id,
+  user_id,
   started_at,
   time_spent_seconds,
   comment,
@@ -66,6 +72,7 @@ INSERT INTO task_worklogs (
 )
 SELECT
   t.id,
+  $8/* user_id::null */,
   $1/* started_at */,
   $2/* time_spent_seconds */,
   $3/* comment::null */,
@@ -75,7 +82,7 @@ FROM tasks AS t
 WHERE
   t.project_id = $6/* project_id */
   AND t.id = $7/* task_id */
-RETURNING id, task_id, started_at, time_spent_seconds, comment, created_at, updated_at;
+RETURNING id, task_id, user_id, started_at, time_spent_seconds, comment, created_at, updated_at;
 
 -- UpdateTaskWorklog
 UPDATE task_worklogs AS w
@@ -91,7 +98,7 @@ WHERE
     SELECT 1 FROM tasks AS t
     WHERE t.id = w.task_id AND t.project_id = $5/* project_id */
   )
-RETURNING w.id, w.task_id, w.started_at, w.time_spent_seconds, w.comment, w.created_at, w.updated_at;
+RETURNING w.id, w.task_id, w.user_id, w.started_at, w.time_spent_seconds, w.comment, w.created_at, w.updated_at;
 
 -- DeleteTaskWorklog
 DELETE FROM task_worklogs AS w
@@ -106,13 +113,14 @@ WHERE
 -- ListProjectWorklogs
 WITH filtered AS (
   SELECT
-    w.id, w.task_id, w.started_at, w.time_spent_seconds, w.comment,
+    w.id, w.task_id, w.user_id, w.started_at, w.time_spent_seconds, w.comment,
     p.key || '-' || t.number::TEXT AS task_key,
     t.title AS task_title
   FROM task_worklogs AS w
   JOIN tasks AS t ON t.id = w.task_id
   JOIN projects AS p ON p.id = t.project_id
   WHERE t.project_id = $1/* project_id */
+    AND ($7/* user_id:*int:notnull */::INT IS NULL OR w.user_id = $7)
     AND ($2/* from_time:*time.Time:notnull */::TIMESTAMPTZ IS NULL OR w.started_at >= $2)
     AND ($3/* to_time:*time.Time:notnull */::TIMESTAMPTZ IS NULL OR w.started_at < $3)
     AND (
@@ -126,7 +134,7 @@ time_total AS (
   FROM filtered
 ),
 page AS (
-  SELECT id, task_id, task_key, task_title, started_at, time_spent_seconds, comment
+  SELECT id, task_id, user_id, task_key, task_title, started_at, time_spent_seconds, comment
   FROM filtered
   ORDER BY started_at DESC, id DESC
   LIMIT $5/* limit */
@@ -137,6 +145,7 @@ SELECT
   (SELECT SUM(estimate_seconds) FROM tasks WHERE project_id = p.id)
     AS total_estimate_seconds/* :*int64:notnull */,
   page.id/* ::null */,
+  page.user_id/* ::null */,
   page.task_id/* ::null */,
   page.task_key/* ::null */,
   page.task_title/* ::null */,
@@ -159,6 +168,7 @@ WITH filtered AS (
   JOIN tasks AS t ON t.id = w.task_id
   JOIN projects AS p ON p.id = t.project_id
   WHERE t.project_id = $1/* project_id */
+    AND ($7/* user_id:*int:notnull */::INT IS NULL OR w.user_id = $7)
     AND ($2/* from_time:*time.Time:notnull */::TIMESTAMPTZ IS NULL OR w.started_at >= $2)
     AND ($3/* to_time:*time.Time:notnull */::TIMESTAMPTZ IS NULL OR w.started_at < $3)
     AND (

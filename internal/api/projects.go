@@ -7,6 +7,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
+	"github.com/hedgehog-pm/service-tracker/internal/generated/api/common"
 	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api/projects"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createproject"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/project"
@@ -147,4 +148,38 @@ func projectToAPI(value domain.Project) generated.Project {
 		Key:         value.Key,
 		Name:        value.Name,
 	}
+}
+
+func (h *ProjectHandler) ListProjectMembers(ctx context.Context, request generated.ListProjectMembersRequestObject) (generated.ListProjectMembersResponseObject, error) {
+	limit, offset := *request.Params.Limit, *request.Params.Offset
+	members, err := h.projects.ListMembers(ctx, request.ProjectID, limit, offset)
+	if err != nil {
+		return nil, err
+	}
+
+	items := lo.Map(members, func(userID int, _ int) common.Member {
+		return common.Member{UserID: userID}
+	})
+
+	return generated.ListProjectMembers200JSONResponse(common.MemberList{
+		Items: items,
+		Limit: limit,
+		Offset: offset,
+	}), nil
+}
+
+func (h *ProjectHandler) AddProjectMember(ctx context.Context, request generated.AddProjectMemberRequestObject) (generated.AddProjectMemberResponseObject, error) {
+	if err := h.projects.AddMember(ctx, request.ProjectID, request.Body.UserID); err != nil {
+		return nil, err
+	}
+
+	return generated.AddProjectMember204Response{}, nil
+}
+
+func (h *ProjectHandler) DeleteProjectMember(ctx context.Context, request generated.DeleteProjectMemberRequestObject) (generated.DeleteProjectMemberResponseObject, error) {
+	if err := h.projects.DeleteMember(ctx, request.ProjectID, request.UserID); err != nil {
+		return nil, err
+	}
+
+	return generated.DeleteProjectMember204Response{}, nil
 }

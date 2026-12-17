@@ -38,7 +38,7 @@ func (h *TaskWorklogHandler) GetTaskWorklog(ctx context.Context, request generat
 func (h *TaskWorklogHandler) ListTaskWorklogs(ctx context.Context, request generated.ListTaskWorklogsRequestObject) (generated.ListTaskWorklogsResponseObject, error) {
 	limit, offset := *request.Params.Limit, *request.Params.Offset
 
-	worklogs, total, err := h.worklogs.List(ctx, request.ProjectID, request.TaskID, limit, offset)
+	worklogs, total, err := h.worklogs.List(ctx, request.ProjectID, request.TaskID, request.Params.UserID, limit, offset)
 	if err != nil {
 		return nil, err
 	}
@@ -97,6 +97,7 @@ func taskWorklogToAPI(worklog domain.TaskWorklog) generated.TaskWorklog {
 	return generated.TaskWorklog{
 		ID:               worklog.ID,
 		TaskID:           worklog.TaskID,
+		UserID:           worklog.UserID,
 		StartedAt:        worklog.StartedAt,
 		TimeSpentSeconds: worklog.TimeSpentSeconds,
 		Comment:          worklog.Comment,

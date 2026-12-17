@@ -6,6 +6,9 @@ generate:
   echo5-server: true
 output: internal/generated/api/priorities/server.go
 output-options:
+  overlay:
+    path: api/server/common/overlay.yaml
+    strict: true
   skip-prune: true
   name-normalizer: ToCamelCaseWithInitialisms
 import-mapping:

@@ -8,7 +8,7 @@ import (
 
 type taskWorklogRepository interface {
 	GetTaskWorklog(ctx context.Context, projectID, taskID, worklogID int) (domain.TaskWorklog, error)
-	ListTaskWorklogs(ctx context.Context, projectID, taskID, limit, offset int) ([]domain.TaskWorklog, int64, error)
+	ListTaskWorklogs(ctx context.Context, projectID, taskID int, userID *int, limit, offset int) ([]domain.TaskWorklog, int64, error)
 	InsertTaskWorklog(ctx context.Context, projectID int, worklog domain.TaskWorklog) (domain.TaskWorklog, error)
 	UpdateTaskWorklog(ctx context.Context, projectID int, worklog domain.TaskWorklog) (domain.TaskWorklog, error)
 	DeleteTaskWorklog(ctx context.Context, projectID, taskID, worklogID int) error

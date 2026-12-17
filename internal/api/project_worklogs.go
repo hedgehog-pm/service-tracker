@@ -20,6 +20,7 @@ func (h *TaskWorklogHandler) ListProjectWorklogs(
 		ctx,
 		projectworklogs.Query{
 			ProjectID: request.ProjectID,
+			UserID:    params.UserID,
 			From:      params.From,
 			To:        params.To,
 			Search:    lo.FromPtr(params.Q),
@@ -34,6 +35,7 @@ func (h *TaskWorklogHandler) ListProjectWorklogs(
 	items := lo.Map(page.Items, func(entry projectworklogs.Entry, _ int) generated.ProjectWorklog {
 		return generated.ProjectWorklog{
 			ID:               entry.ID,
+			UserID:           entry.UserID,
 			TaskID:           entry.TaskID,
 			TaskKey:          entry.TaskKey,
 			TaskTitle:        entry.TaskTitle,
@@ -63,6 +65,7 @@ func (h *TaskWorklogHandler) ListProjectWorklogsByTask(
 		ctx,
 		projectworklogs.Query{
 			ProjectID: request.ProjectID,
+			UserID:    params.UserID,
 			From:      params.From,
 			To:        params.To,
 			Search:    lo.FromPtr(params.Q),

@@ -12,6 +12,7 @@ import (
 
 type Query struct {
 	ProjectID int
+	UserID    *int
 	From      *time.Time
 	To        *time.Time
 	Search    string
@@ -27,6 +28,7 @@ type Page[T any] struct {
 
 type Entry struct {
 	ID               int
+	UserID           *int
 	TaskID           int
 	TaskKey          string
 	TaskTitle        string

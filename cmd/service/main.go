@@ -127,7 +127,7 @@ func run(ctx context.Context) error {
 	)
 
 	workspaces := workspacerepository.NewPostgres(db)
-	workspaceHandler := api.NewWorkspaceHandler(workspace.New(workspaces))
+	workspaceHandler := api.NewWorkspaceHandler(workspace.New(workspaces, transactor))
 
 	server, err := api.NewServer(
 		projectHandler,

@@ -19,12 +19,19 @@ components:
       required:
       - id
       - task_id
+      - user_id
       - started_at
       - time_spent_seconds
       - comment
       - created_at
       - updated_at
       properties:
+        user_id:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+          nullable: true
         id:
           type: integer
           format: int32
@@ -123,12 +130,19 @@ components:
       required:
       - id
       - task_id
+      - user_id
       - task_key
       - task_title
       - started_at
       - time_spent_seconds
       - comment
       properties:
+        user_id:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+          nullable: true
         id:
           type: integer
           format: int32
@@ -248,6 +262,14 @@ components:
           format: int64
           nullable: true
   parameters:
+    WorklogUserID:
+      name: user_id
+      in: query
+      schema:
+        type: integer
+        format: int32
+        x-go-type: int
+        minimum: 1
     WorklogFrom:
       name: from
       in: query
@@ -287,6 +309,7 @@ x-paths:
       - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
       - $ref: ../common/openapi.yaml#/components/parameters/Limit
       - $ref: ../common/openapi.yaml#/components/parameters/Offset
+      - $ref: '#/components/parameters/WorklogUserID'
       - $ref: '#/components/parameters/WorklogFrom'
       - $ref: '#/components/parameters/WorklogTo'
       - $ref: '#/components/parameters/WorklogQuery'
@@ -313,6 +336,7 @@ x-paths:
       - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
       - $ref: ../common/openapi.yaml#/components/parameters/Limit
       - $ref: ../common/openapi.yaml#/components/parameters/Offset
+      - $ref: '#/components/parameters/WorklogUserID'
       - $ref: '#/components/parameters/WorklogFrom'
       - $ref: '#/components/parameters/WorklogTo'
       - $ref: '#/components/parameters/WorklogQuery'
@@ -340,6 +364,7 @@ x-paths:
       - $ref: ../common/openapi.yaml#/components/parameters/TaskID
       - $ref: ../common/openapi.yaml#/components/parameters/Limit
       - $ref: ../common/openapi.yaml#/components/parameters/Offset
+      - $ref: '#/components/parameters/WorklogUserID'
       responses:
         '200':
           description: ''

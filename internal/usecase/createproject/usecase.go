@@ -54,12 +54,12 @@ func (u *Usecase) Do(ctx context.Context, params Params) (domain.Project, error)
 		return domain.Project{}, err
 	}
 
-	userID, err := usercontext.UserID(ctx)
-	if err != nil {
-		return domain.Project{}, err
+	userID, ok := usercontext.UserID(ctx)
+	if !ok {
+		return domain.Project{}, domain.ErrUnauthorized
 	}
 
-	err = u.transactor.InTx(ctx, func(ctx context.Context) error {
+	err := u.transactor.InTx(ctx, func(ctx context.Context) error {
 		var err error
 
 		project, err = u.insertProject(ctx, project)

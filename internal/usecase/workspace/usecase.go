@@ -22,12 +22,12 @@ func (u *Usecase) Create(ctx context.Context, name string) (domain.Workspace, er
 		return domain.Workspace{}, err
 	}
 
-	userID, err := usercontext.UserID(ctx)
-	if err != nil {
-		return domain.Workspace{}, err
+	userID, ok := usercontext.UserID(ctx)
+	if !ok {
+		return domain.Workspace{}, domain.ErrUnauthorized
 	}
 
-	err = u.transactor.InTx(ctx, func(ctx context.Context) error {
+	err := u.transactor.InTx(ctx, func(ctx context.Context) error {
 		var err error
 
 		value, err = u.workspaces.InsertWorkspace(ctx, value)

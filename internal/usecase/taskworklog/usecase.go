@@ -32,9 +32,9 @@ func (u *Usecase) List(ctx context.Context, projectID, taskID int, userID *int, 
 // Create добавляет запись с серверным временем создания.
 // Дата выполненной работы берётся из fields.StartedAt и может отличаться от времени создания.
 func (u *Usecase) Create(ctx context.Context, projectID, taskID int, fields domain.TaskWorklogFields) (domain.TaskWorklog, error) {
-	userID, err := usercontext.UserID(ctx)
-	if err != nil {
-		return domain.TaskWorklog{}, err
+	userID, ok := usercontext.UserID(ctx)
+	if !ok {
+		return domain.TaskWorklog{}, domain.ErrUnauthorized
 	}
 
 	now := time.Now().UTC()

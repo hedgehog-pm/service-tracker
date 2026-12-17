@@ -16,8 +16,6 @@ CREATE TABLE project_members (
     FOREIGN KEY (workspace_id, user_id) REFERENCES workspace_members(workspace_id, user_id) ON DELETE CASCADE
 );
 
-CREATE INDEX project_members_workspace_user_idx ON project_members (workspace_id, user_id);
-
 ALTER TABLE tasks ADD UNIQUE (id, project_id);
 
 CREATE TABLE task_assignees (
@@ -28,5 +26,3 @@ CREATE TABLE task_assignees (
     FOREIGN KEY (task_id, project_id) REFERENCES tasks(id, project_id) ON DELETE CASCADE,
     FOREIGN KEY (project_id, user_id) REFERENCES project_members(project_id, user_id) ON DELETE CASCADE
 );
-
-CREATE INDEX task_assignees_project_user_idx ON task_assignees (project_id, user_id);

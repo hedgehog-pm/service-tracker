@@ -52,9 +52,9 @@ func New(
 }
 
 func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
-	userID, err := usercontext.UserID(ctx)
-	if err != nil {
-		return domain.Task{}, err
+	userID, ok := usercontext.UserID(ctx)
+	if !ok {
+		return domain.Task{}, domain.ErrUnauthorized
 	}
 
 	fields := domain.TaskFields{
@@ -72,7 +72,7 @@ func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
 
 	// Резервирование номера и вставка задачи должны откатываться вместе,
 	// чтобы ошибка создания не расходовала номер в проекте.
-	err = u.transactor.InTx(ctx, func(ctx context.Context) error {
+	err := u.transactor.InTx(ctx, func(ctx context.Context) error {
 		project, err := u.projects.GetProject(ctx, params.ProjectID)
 		if err != nil {
 			return err

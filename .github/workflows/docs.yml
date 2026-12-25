@@ -22,18 +22,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-          cache-dependency-path: go.sum
-      - name: Install dependencies
-        run: python -m pip install -r requirements-docs.txt
       - uses: actions/configure-pages@v5
       - name: Build documentation
-        run: python -m mkdocs build --strict
+        run: docker build -f docs/Dockerfile --target site -o site .
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

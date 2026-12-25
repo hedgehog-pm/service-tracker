@@ -2,12 +2,9 @@ openapi: 3.0.3
 info:
   title: Tracker API
   version: 0.2.0
-security:
-- UserID: []
-components:
-  securitySchemes:
-    UserID:
-      $ref: ./common/openapi.yaml#/components/securitySchemes/UserID
+  description: Проекты, задачи, доски и рабочие пространства.
+servers:
+  - url: http://localhost:8080
 paths:
   /workspaces:
     $ref: ./workspaces/openapi.yaml#/x-paths/collection

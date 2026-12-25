@@ -11,7 +11,7 @@ actions:
         securitySchemes:
           UserID:
             $ref: ../common/openapi.yaml#/components/securitySchemes/UserID
-  - target: "$.x-paths.*.*.responses"
+  - target: "$['paths','x-paths'].*.*.responses"
     update:
       '401':
         $ref: ../common/openapi.yaml#/components/responses/Unauthorized

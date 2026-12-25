@@ -41,6 +41,5 @@ generate-api:
 	done
 
 docs:
-	python3 -m venv .venv-docs
-	.venv-docs/bin/python -m pip install -r requirements-docs.txt
-	.venv-docs/bin/mkdocs serve
+	docker build -f docs/Dockerfile -t service-tracker-docs .
+	docker run --rm -p 127.0.0.1:8000:8000 service-tracker-docs

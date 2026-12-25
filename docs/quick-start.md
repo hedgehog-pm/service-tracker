@@ -103,4 +103,4 @@ curl http://localhost:8080/projects/1/tasks/1
 - [Добавить описание, приоритет, модуль и срок](guides/tasks.md).
 - [Найти задачи по условиям](guides/tasks.md#find-tasks).
 - [Настроить доску и перемещать задачи между колонками](guides/boards.md).
-- [Посмотреть все методы API](api/index.md).
+- [Посмотреть все методы API](/service-tracker/api/).

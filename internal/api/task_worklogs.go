@@ -26,7 +26,10 @@ func NewTaskWorklogHandler(
 	}
 }
 
-func (h *TaskWorklogHandler) GetTaskWorklog(ctx context.Context, request generated.GetTaskWorklogRequestObject) (generated.GetTaskWorklogResponseObject, error) {
+func (h *TaskWorklogHandler) GetTaskWorklog(
+	ctx context.Context,
+	request generated.GetTaskWorklogRequestObject,
+) (generated.GetTaskWorklogResponseObject, error) {
 	worklog, err := h.worklogs.Get(ctx, request.ProjectID, request.TaskID, request.WorklogID)
 	if err != nil {
 		return nil, err
@@ -35,7 +38,10 @@ func (h *TaskWorklogHandler) GetTaskWorklog(ctx context.Context, request generat
 	return generated.GetTaskWorklog200JSONResponse(taskWorklogToAPI(worklog)), nil
 }
 
-func (h *TaskWorklogHandler) ListTaskWorklogs(ctx context.Context, request generated.ListTaskWorklogsRequestObject) (generated.ListTaskWorklogsResponseObject, error) {
+func (h *TaskWorklogHandler) ListTaskWorklogs(
+	ctx context.Context,
+	request generated.ListTaskWorklogsRequestObject,
+) (generated.ListTaskWorklogsResponseObject, error) {
 	limit, offset := *request.Params.Limit, *request.Params.Offset
 
 	worklogs, total, err := h.worklogs.List(ctx, taskworklog.Query{
@@ -61,14 +67,22 @@ func (h *TaskWorklogHandler) ListTaskWorklogs(ctx context.Context, request gener
 	}), nil
 }
 
-func (h *TaskWorklogHandler) CreateTaskWorklog(ctx context.Context, request generated.CreateTaskWorklogRequestObject) (generated.CreateTaskWorklogResponseObject, error) {
+func (h *TaskWorklogHandler) CreateTaskWorklog(
+	ctx context.Context,
+	request generated.CreateTaskWorklogRequestObject,
+) (generated.CreateTaskWorklogResponseObject, error) {
 	body := request.Body
 
-	worklog, err := h.worklogs.Create(ctx, request.ProjectID, request.TaskID, domain.TaskWorklogFields{
-		StartedAt:        body.StartedAt,
-		TimeSpentSeconds: body.TimeSpentSeconds,
-		Comment:          body.Comment,
-	})
+	worklog, err := h.worklogs.Create(
+		ctx,
+		request.ProjectID,
+		request.TaskID,
+		domain.TaskWorklogFields{
+			StartedAt:        body.StartedAt,
+			TimeSpentSeconds: body.TimeSpentSeconds,
+			Comment:          body.Comment,
+		},
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -76,14 +90,23 @@ func (h *TaskWorklogHandler) CreateTaskWorklog(ctx context.Context, request gene
 	return generated.CreateTaskWorklog201JSONResponse(taskWorklogToAPI(worklog)), nil
 }
 
-func (h *TaskWorklogHandler) UpdateTaskWorklog(ctx context.Context, request generated.UpdateTaskWorklogRequestObject) (generated.UpdateTaskWorklogResponseObject, error) {
+func (h *TaskWorklogHandler) UpdateTaskWorklog(
+	ctx context.Context,
+	request generated.UpdateTaskWorklogRequestObject,
+) (generated.UpdateTaskWorklogResponseObject, error) {
 	body := request.Body
 
-	worklog, err := h.worklogs.Update(ctx, request.ProjectID, request.TaskID, request.WorklogID, domain.TaskWorklogFields{
-		StartedAt:        body.StartedAt,
-		TimeSpentSeconds: body.TimeSpentSeconds,
-		Comment:          body.Comment,
-	})
+	worklog, err := h.worklogs.Update(
+		ctx,
+		request.ProjectID,
+		request.TaskID,
+		request.WorklogID,
+		domain.TaskWorklogFields{
+			StartedAt:        body.StartedAt,
+			TimeSpentSeconds: body.TimeSpentSeconds,
+			Comment:          body.Comment,
+		},
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -91,7 +114,10 @@ func (h *TaskWorklogHandler) UpdateTaskWorklog(ctx context.Context, request gene
 	return generated.UpdateTaskWorklog200JSONResponse(taskWorklogToAPI(worklog)), nil
 }
 
-func (h *TaskWorklogHandler) DeleteTaskWorklog(ctx context.Context, request generated.DeleteTaskWorklogRequestObject) (generated.DeleteTaskWorklogResponseObject, error) {
+func (h *TaskWorklogHandler) DeleteTaskWorklog(
+	ctx context.Context,
+	request generated.DeleteTaskWorklogRequestObject,
+) (generated.DeleteTaskWorklogResponseObject, error) {
 	if err := h.worklogs.Delete(ctx, request.ProjectID, request.TaskID, request.WorklogID); err != nil {
 		return nil, err
 	}

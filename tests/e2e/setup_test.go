@@ -137,7 +137,9 @@ func (m MigratedPostgres) StartService(t testing.TB) Service {
 		bindLoopback("8080/tcp"),
 		network.WithNetwork(nil, m.db.network),
 		testcontainers.WithWaitStrategy(
-			wait.ForHTTP("/projects").WithPort("8080/tcp").WithHeaders(map[string]string{"X-UserId": "1"}),
+			wait.ForHTTP("/projects").
+				WithPort("8080/tcp").
+				WithHeaders(map[string]string{"X-UserId": "1"}),
 		),
 	)
 	cleanupContainer(t, service)

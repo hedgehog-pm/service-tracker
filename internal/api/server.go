@@ -68,15 +68,27 @@ func NewServer(
 	server := echo.New()
 	server.HTTPErrorHandler = HTTPErrorHandler
 	projects.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(projectSpec, validation), userMiddleware),
+		server.Group(
+			"",
+			echomiddleware.OapiRequestValidatorWithOptions(projectSpec, validation),
+			userMiddleware,
+		),
 		projects.NewStrictHandler(projectHandler, nil),
 	)
 	statuses.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(statusSpec, validation), userMiddleware),
+		server.Group(
+			"",
+			echomiddleware.OapiRequestValidatorWithOptions(statusSpec, validation),
+			userMiddleware,
+		),
 		statuses.NewStrictHandler(statusHandler, nil),
 	)
 	modules.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(moduleSpec, validation), userMiddleware),
+		server.Group(
+			"",
+			echomiddleware.OapiRequestValidatorWithOptions(moduleSpec, validation),
+			userMiddleware,
+		),
 		modules.NewStrictHandler(moduleHandler, nil),
 	)
 
@@ -85,15 +97,27 @@ func NewServer(
 	}
 
 	transitions.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(transitionsSpec, validation), userMiddleware),
+		server.Group(
+			"",
+			echomiddleware.OapiRequestValidatorWithOptions(transitionsSpec, validation),
+			userMiddleware,
+		),
 		transitions.NewStrictHandler(transitionHandler, nil),
 	)
 	tasktypes.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(tasktypesSpec, validation), userMiddleware),
+		server.Group(
+			"",
+			echomiddleware.OapiRequestValidatorWithOptions(tasktypesSpec, validation),
+			userMiddleware,
+		),
 		tasktypes.NewStrictHandler(taskTypeHandler, nil),
 	)
 	priorities.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(prioritiesSpec, validation), userMiddleware),
+		server.Group(
+			"",
+			echomiddleware.OapiRequestValidatorWithOptions(prioritiesSpec, validation),
+			userMiddleware,
+		),
 		priorities.NewStrictHandler(priorityHandler, nil),
 	)
 
@@ -120,7 +144,11 @@ func registerBoards(
 	}
 
 	boards.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(boardSpec, validation), userMiddleware),
+		server.Group(
+			"",
+			echomiddleware.OapiRequestValidatorWithOptions(boardSpec, validation),
+			userMiddleware,
+		),
 		boards.NewStrictHandler(handler, nil),
 	)
 
@@ -139,7 +167,11 @@ func registerWorkspaces(
 	}
 
 	workspaces.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(workspaceSpec, validation), userMiddleware),
+		server.Group(
+			"",
+			echomiddleware.OapiRequestValidatorWithOptions(workspaceSpec, validation),
+			userMiddleware,
+		),
 		workspaces.NewStrictHandler(handler, nil),
 	)
 
@@ -164,11 +196,19 @@ func registerTasks(
 	}
 
 	tasks.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(taskSpec, validation), userMiddleware),
+		server.Group(
+			"",
+			echomiddleware.OapiRequestValidatorWithOptions(taskSpec, validation),
+			userMiddleware,
+		),
 		tasks.NewStrictHandler(taskHandler, nil),
 	)
 	taskworklogs.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidatorWithOptions(worklogSpec, validation), userMiddleware),
+		server.Group(
+			"",
+			echomiddleware.OapiRequestValidatorWithOptions(worklogSpec, validation),
+			userMiddleware,
+		),
 		taskworklogs.NewStrictHandler(taskWorklogHandler, nil),
 	)
 

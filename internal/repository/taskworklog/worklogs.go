@@ -40,7 +40,13 @@ func (r *Postgres) ListTaskWorklogs(
 	ctx context.Context,
 	params taskworklog.Query,
 ) ([]domain.TaskWorklog, int64, error) {
-	q := bobgen.ListTaskWorklogs(params.ProjectID, params.TaskID, params.UserID, params.Offset, params.Limit)
+	q := bobgen.ListTaskWorklogs(
+		params.ProjectID,
+		params.TaskID,
+		params.UserID,
+		params.Offset,
+		params.Limit,
+	)
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
@@ -137,7 +143,10 @@ func (r *Postgres) UpdateTaskWorklog(ctx context.Context, projectID int, worklog
 }
 
 func (r *Postgres) DeleteTaskWorklog(ctx context.Context, projectID, taskID, worklogID, userID int) error {
-	query, args, err := bob.Build(ctx, bobgen.DeleteTaskWorklog(taskID, worklogID, userID, projectID))
+	query, args, err := bob.Build(
+		ctx,
+		bobgen.DeleteTaskWorklog(taskID, worklogID, userID, projectID),
+	)
 	if err != nil {
 		return postgres.MapError(ctx, fmt.Errorf("build delete task worklog query: %w", err))
 	}

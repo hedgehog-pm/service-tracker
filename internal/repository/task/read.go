@@ -41,7 +41,6 @@ func (r *Postgres) GetTask(ctx context.Context, projectID, taskID int) (domain.T
 
 // GetTaskForUpdate блокирует строку задачи до завершения транзакции из ctx.
 // Строка проекта, из которой читается ключ, не блокируется.
-// Вызывай метод внутри InTx, чтобы блокировка сохранялась после возврата.
 func (r *Postgres) GetTaskForUpdate(
 	ctx context.Context,
 	projectID, taskID int,
@@ -66,12 +65,17 @@ func (r *Postgres) GetTaskForUpdate(
 }
 
 func (r *Postgres) ListTasks(ctx context.Context, params listtasks.Query) ([]domain.Task, error) {
-	q := bobgen.ListTasks(params.ProjectID).With(
-		sm.Limit(psql.Arg(params.Limit)), sm.Offset(psql.Arg(params.Offset)),
-	)
+	q := bobgen.ListTasks(params.ProjectID).
+		With(
+			sm.Limit(psql.Arg(params.Limit)),
+			sm.Offset(psql.Arg(params.Offset)),
+		)
 
 	for _, predicate := range taskFilterPredicates(
-		params.StatusID, params.ModuleID, params.TaskTypeID, params.PriorityID,
+		params.StatusID,
+		params.ModuleID,
+		params.TaskTypeID,
+		params.PriorityID,
 	) {
 		q.Apply(sm.Where(predicate))
 	}

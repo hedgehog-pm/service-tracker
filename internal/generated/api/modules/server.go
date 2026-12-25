@@ -304,6 +304,22 @@ func (response ListModules400JSONResponse) VisitListModulesResponse(w http.Respo
 	return err
 }
 
+type ListModules401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response ListModules401JSONResponse) VisitListModulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListModules404JSONResponse struct {
 	externalRef0.NotFoundJSONResponse
 }
@@ -371,6 +387,22 @@ func (response CreateModule400JSONResponse) VisitCreateModuleResponse(w http.Res
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateModule401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response CreateModule401JSONResponse) VisitCreateModuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -452,6 +484,22 @@ func (response DeleteModule400JSONResponse) VisitDeleteModuleResponse(w http.Res
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteModule401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response DeleteModule401JSONResponse) VisitDeleteModuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -543,6 +591,22 @@ func (response GetModule400JSONResponse) VisitGetModuleResponse(w http.ResponseW
 	return err
 }
 
+type GetModule401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response GetModule401JSONResponse) VisitGetModuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetModule404JSONResponse struct {
 	externalRef0.NotFoundJSONResponse
 }
@@ -611,6 +675,22 @@ func (response UpdateModule400JSONResponse) VisitUpdateModuleResponse(w http.Res
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateModule401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response UpdateModule401JSONResponse) VisitUpdateModuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -860,25 +940,28 @@ func (sh *strictHandler) UpdateModule(ctx *echo.Context, projectID int, moduleID
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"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",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

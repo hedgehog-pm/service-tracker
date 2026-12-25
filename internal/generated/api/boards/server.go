@@ -536,13 +536,13 @@ func RegisterHandlersWithOptions(router EchoRouter, si ServerInterface, options 
 
 	router.GET(options.BaseURL+"/projects/:project_id/boards", wrapper.ListBoards, options.OperationMiddlewares["listBoards"]...)
 	router.POST(options.BaseURL+"/projects/:project_id/boards", wrapper.CreateBoard, options.OperationMiddlewares["createBoard"]...)
-	router.DELETE(options.BaseURL+"/projects/:project_id/boards/:board_id", wrapper.DeleteBoard, options.OperationMiddlewares["deleteBoard"]...)
-	router.GET(options.BaseURL+"/projects/:project_id/boards/:board_id", wrapper.GetBoard, options.OperationMiddlewares["getBoard"]...)
-	router.PUT(options.BaseURL+"/projects/:project_id/boards/:board_id", wrapper.UpdateBoard, options.OperationMiddlewares["updateBoard"]...)
-	router.POST(options.BaseURL+"/projects/:project_id/boards/:board_id/columns", wrapper.CreateBoardColumn, options.OperationMiddlewares["createBoardColumn"]...)
 	router.DELETE(options.BaseURL+"/projects/:project_id/boards/:board_id/columns/:column_id", wrapper.DeleteBoardColumn, options.OperationMiddlewares["deleteBoardColumn"]...)
 	router.PUT(options.BaseURL+"/projects/:project_id/boards/:board_id/columns/:column_id", wrapper.UpdateBoardColumn, options.OperationMiddlewares["updateBoardColumn"]...)
 	router.GET(options.BaseURL+"/projects/:project_id/boards/:board_id/columns/:column_id/tasks", wrapper.ListBoardColumnTasks, options.OperationMiddlewares["listBoardColumnTasks"]...)
+	router.POST(options.BaseURL+"/projects/:project_id/boards/:board_id/columns", wrapper.CreateBoardColumn, options.OperationMiddlewares["createBoardColumn"]...)
+	router.DELETE(options.BaseURL+"/projects/:project_id/boards/:board_id", wrapper.DeleteBoard, options.OperationMiddlewares["deleteBoard"]...)
+	router.GET(options.BaseURL+"/projects/:project_id/boards/:board_id", wrapper.GetBoard, options.OperationMiddlewares["getBoard"]...)
+	router.PUT(options.BaseURL+"/projects/:project_id/boards/:board_id", wrapper.UpdateBoard, options.OperationMiddlewares["updateBoard"]...)
 	router.POST(options.BaseURL+"/projects/:project_id/boards/:board_id/tasks/:task_id/move", wrapper.MoveBoardTask, options.OperationMiddlewares["moveBoardTask"]...)
 
 }
@@ -582,6 +582,22 @@ func (response ListBoards400JSONResponse) VisitListBoardsResponse(w http.Respons
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListBoards401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response ListBoards401JSONResponse) VisitListBoardsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -657,6 +673,22 @@ func (response CreateBoard400JSONResponse) VisitCreateBoardResponse(w http.Respo
 	return err
 }
 
+type CreateBoard401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response CreateBoard401JSONResponse) VisitCreateBoardResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type CreateBoard404JSONResponse struct {
 	externalRef0.NotFoundJSONResponse
 }
@@ -718,6 +750,22 @@ func (response DeleteBoard400JSONResponse) VisitDeleteBoardResponse(w http.Respo
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteBoard401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response DeleteBoard401JSONResponse) VisitDeleteBoardResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -789,6 +837,22 @@ func (response GetBoard400JSONResponse) VisitGetBoardResponse(w http.ResponseWri
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetBoard401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response GetBoard401JSONResponse) VisitGetBoardResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -865,6 +929,22 @@ func (response UpdateBoard400JSONResponse) VisitUpdateBoardResponse(w http.Respo
 	return err
 }
 
+type UpdateBoard401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response UpdateBoard401JSONResponse) VisitUpdateBoardResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type UpdateBoard404JSONResponse struct {
 	externalRef0.NotFoundJSONResponse
 }
@@ -933,6 +1013,22 @@ func (response CreateBoardColumn400JSONResponse) VisitCreateBoardColumnResponse(
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateBoardColumn401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response CreateBoardColumn401JSONResponse) VisitCreateBoardColumnResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -1015,6 +1111,22 @@ func (response DeleteBoardColumn400JSONResponse) VisitDeleteBoardColumnResponse(
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteBoardColumn401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response DeleteBoardColumn401JSONResponse) VisitDeleteBoardColumnResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -1108,6 +1220,22 @@ func (response UpdateBoardColumn400JSONResponse) VisitUpdateBoardColumnResponse(
 	return err
 }
 
+type UpdateBoardColumn401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response UpdateBoardColumn401JSONResponse) VisitUpdateBoardColumnResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type UpdateBoardColumn404JSONResponse struct {
 	externalRef0.NotFoundJSONResponse
 }
@@ -1197,6 +1325,22 @@ func (response ListBoardColumnTasks400JSONResponse) VisitListBoardColumnTasksRes
 	return err
 }
 
+type ListBoardColumnTasks401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response ListBoardColumnTasks401JSONResponse) VisitListBoardColumnTasksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListBoardColumnTasks404JSONResponse struct {
 	externalRef0.NotFoundJSONResponse
 }
@@ -1266,6 +1410,22 @@ func (response MoveBoardTask400JSONResponse) VisitMoveBoardTaskResponse(w http.R
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MoveBoardTask401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response MoveBoardTask401JSONResponse) VisitMoveBoardTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -1713,40 +1873,43 @@ func (sh *strictHandler) MoveBoardTask(ctx *echo.Context, projectID externalRef0
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
-	"OCreA65DTUdeSM+3/+cA",
+	"7FzdbtvIFX4VYbpXLWXSThZFdJfE24XRtA26G7SoVyuMyZE9G/55OHStCgISu8BedIECRS961xZ9Ae02",
+	"ht0k1r7C8I2KmSEpUiZFUqJkKeFNIJOcmTNnznf+J0OgO5br2MimHugMgQsJtBBFRPz1xIHEONjnP7EN",
+	"OsCF9AQowIYWAh1wxN/2sAEUQNCpjwkyQIcSHynA00+QBfm4vkMsSEEHYJs+2AMKsLCNLd8CnV0F0IGL",
+	"5Ct0jAhQwHn72GlPn4LRSAFPHdO37FwqdPF69WRAF/c8RM4Q6emOZTl2z3GRzZ8+wxamMXWnPiKDKXmm",
+	"eJkkxUB96JsUdD7VlAy64Lmka0/TaqXyN/2+h3LJdOTbTDozyYwI05Ym7DlxvkE6zT1gV76/zxP+Enov",
+	"c+mj0Hu5auJGfHLPdWwPCWDmk/oEGr9Fpz7yxFHrjk2RTeUQ18Q6pNix1W88x+bPpgR+QlAfdMBP1Kk6",
+	"UOVbT81f7DNCHCLJM5CnE+zy6UEHgLnsfOrYfRPrG0zhgU0RsaEph28smb926C8c3zY2l8IXNvTpiUPw",
+	"n9A9UzmK8Di1bIIKw8D8G2g+J46LCMUcYX1oekgBbuLRMLQ04iemyPKKyBRrSOvFmRQCGhICB/xvbNSg",
+	"GSItNOTjniH7mJ4kR3qUYPuYf5bQorUoy6muOwRC+aXUtCBKiTnWjSd1jvhHnKAkd6qdQ+x31MG+NZ+C",
+	"42EpkcNlbaoCPAqp7/WwkRbJpfdiYftATrY7I7UK8G186qPwNbdymbKQ8AxDSYg3niK7QC642X2GPVpR",
+	"PmJOlEJpQplwS+6ljH4Wbs3I3avVd1MiF2x5yZg9EcEFJfZEw3Vyeb9yjotVvvAtC5LBx8jgaOsVefyh",
+	"m4ssfj0lCFK0iLEutc8ZwsqQsZDFaqxDksNVrMGvnDPJd6GNK/oJqO8Q1Ivis6LN275pwiMTRdFbGWZM",
+	"kw91sJYSaEvGrIbemcNIZk5meDVLS9bRvHCNTcBmgowGm2vFZlEYVjW6MsQ5IJtv+BBg+wya2Ohh2/Wp",
+	"oD8RSSrAdmivL2JfjsIwn6AAHAbuPSRI6M6eZJpt0+NFEcXzpVAQqYDZyTN5kuFNVuMI9Dx8bCNUv5wU",
+	"iUY4SEIDPA7pONj3+GBdGEOjB9OuFEdhm2IhQ3fYG405GqxEDadi/eHd5Q0f9Th9dwgGuetNByOPYgtS",
+	"1POQ7thG9gksQnVNVuMlEkxF59ByOQHgd589ae9yJEPKwQA64OvDx+0/dPk/WvtR92ftw932o+4h//3T",
+	"T7KOy3IM30SrMpq2bx0hUsveXYIdgumgLgtcq9ubUKD1oJYbZ/6otgkxNcvYPt81KiI+y+NP6AAlrdtm",
+	"owEpH1Kyk8KYgcUEtpPsjvaWVg0p3ZXa1gxz04JVWc83OYu1hdQcZEj3+VF9wZkjufnCQ+RgP5eL6QFz",
+	"0snhPPMz3PFa6YzzwX6L/cgm7F3wHbtmE/YDGwcX7Iq9C/6qtILL4HVwwcbsVrx5x67YLbsN/sL+12Jv",
+	"xKOr4FX88H3r8fOD1ueQoj/CwY7wckAHnCBoCGaGZvr3bUGKMUUjdPEv0UCmw7Hdd4RtlJgHXxKov0Sk",
+	"JVJ1nNVniHiScm1nb0cTpyu3CDrgwY6280CalBPBYTVErKcOp9gdqeFsnSE4lmLBZVyk+A8M0AEcGE+i",
+	"BZOl5sPsk5p+opapH46UJaaRVdylpghLrKPuTLVuT9Nqq31MU3Q5tZiHmpY3R0yUWqp+KCbbXWayVPVH",
+	"TPdwmenictdIAZ8ut810gU+okSgrB9g/BWwvg2/ZTXARfCcgGbxmb9lNi03YGwHa/7JJi/0YvGITdsXe",
+	"ciwLI3LMhRmEMOjKuDEDCMm81kqQ0JX6FHG8GYMS0he7j1FEDNi/2JhdB6/YmH3PJsEFe8vGYKSUlNPk",
+	"Dkdp9S6CzzsQ2a0XIg08VgaPf7MJu2Zv2DgFjuAyCwAjZb6pUIdRrWgkTaiJKLqLl33xfIV4KVb7US9U",
+	"hnZ/eNf6N6JWi6j9h4sZe8duSoiaku1zfI7opsqN1qi8LfcIgstW8LrF3vLXbMJuuY1k79lNji/gZ8hn",
+	"Mo2+ESJaxWsoJ53JLZbyBRpgbA8wZKB6w96LcDWMc+v0C9RE31WhNx2WgLYOSBnu999aCd/7KlmZ6WiJ",
+	"XBff3153Eb88ak27B+88ufRHi8uH2qNlpoq7aFcM8b+zCfuejdkPke1LWLvawK0O42p02UBgQ6Be/Gl8",
+	"gaEJHbYTATNRSKH8F3t62yq7K/UNq9gjrbFHHysa/8GuQ2dzTfZIFTW24qLGtGnZ2ypkb0jVRMm+mXaa",
+	"upRmwfOoUi0Klskeh6+/+upc0zJbGvIml140qPUeWfZKsoq9jpWi0vU61oqr5rUutspMWXHhvkkWrC2L",
+	"ds3Goo7wLbtJqXF2w9NqwZ/ZDS+fBxfBq/y0WhXlLk5cHYZdriPVcs5Qfloh3Xu8+Rq98P7qUmmJ2W7q",
+	"n6e6n3d377Qv89aw0mmJNK/X7AIWtNM0TuHmO4VRHvI9uxKdNbMKJrhssVs2npbyrzJ1SaKdSGA8au45",
+	"7HLsnLfj/hfdMU2kRw2nmX6hWdzssrOjyk2q4SZ3BtAy8/CdqTeqTXHHXas2fAMbXEpsYCpc80BXaaL5",
+	"gKs0Vb7xrTTNPTe06CUaWhaW9qaZpYFCXVCo2Lyix1eK8jLSRumMdA3afhOy0R+UmKXdm0rT5Ls29Ulr",
+	"TZlnv3TmeSNltMk6N6hbJ+oWyjBLS9Genys2q+SKNw2L9xx0NPnhJj+8+vxw1n8/03jfKwtEa8oAF7aI",
+	"6aVbxNahdZv2sMYx2kbHaKFWMEyRVTKAvn9QfuTh8Jri2EXucRwX3eO4HxnRmkzfliW9a7iz4Ze4s7GR",
+	"fsSHdF+jAUEpECx8P2N+c4RVqjlivSmMaqs1TREJvsnOmFy2RRSVb4ho3PL1ueV1NT+M/j8A",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

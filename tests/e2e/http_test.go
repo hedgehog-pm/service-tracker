@@ -95,6 +95,7 @@ func request[T any](
 	}
 
 	req.Header.Set("Accept", "application/json")
+	req.Header.Set("X-UserId", "1")
 
 	if content != nil {
 		req.Header.Set("Content-Type", "application/json")

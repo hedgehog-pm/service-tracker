@@ -27,7 +27,7 @@ func (e *Error) Error() string {
 }
 
 var (
-	ErrUnauthorized = NewError(CodeUnauthorized, "authentication required")
+	ErrUnauthorized          = NewError(CodeUnauthorized, "authentication required")
 	ErrBoardNotFound         = NewError(CodeNotFound, "board not found")
 	ErrBoardSchemeShared     = NewError(CodeConflict, "columns belong to a shared board scheme")
 	ErrBoardColumnNotFound   = NewError(CodeNotFound, "board column not found")

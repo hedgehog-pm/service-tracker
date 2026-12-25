@@ -33,6 +33,7 @@ components:
       - priority_id
       properties:
         assignee_ids:
+          x-go-name: AssigneeIDs
           type: array
           uniqueItems: true
           items:
@@ -114,6 +115,7 @@ components:
       - task_type_id
       properties:
         assignee_ids:
+          x-go-name: AssigneeIDs
           type: array
           uniqueItems: true
           items:

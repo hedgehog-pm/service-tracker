@@ -21,6 +21,18 @@ type Error struct {
 	Error string `json:"error"`
 }
 
+// Member defines model for Member.
+type Member struct {
+	UserID int `json:"user_id"`
+}
+
+// MemberList defines model for MemberList.
+type MemberList struct {
+	Items  []Member `json:"items"`
+	Limit  int      `json:"limit"`
+	Offset int      `json:"offset"`
+}
+
 // Limit defines model for Limit.
 type Limit = int
 
@@ -32,6 +44,9 @@ type ProjectID = int
 
 // TaskID defines model for TaskID.
 type TaskID = int
+
+// UserID defines model for UserID.
+type UserID = []string
 
 // BadRequest defines model for BadRequest.
 type BadRequest = Error
@@ -45,6 +60,9 @@ type InternalError = Error
 // NotFound defines model for NotFound.
 type NotFound = Error
 
+// Unauthorized defines model for Unauthorized.
+type Unauthorized = Error
+
 type BadRequestJSONResponse Error
 
 type ConflictJSONResponse Error
@@ -53,19 +71,25 @@ type InternalErrorJSONResponse Error
 
 type NotFoundJSONResponse Error
 
+type UnauthorizedJSONResponse Error
+
 // Base64 encoded, compressed with deflate, json marshaled OpenAPI spec.
 // Stored as a slice of fixed-width chunks rather than one concatenated
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"vJNNaxs/EMa/Snj+/6Nib2N62WPfIFDaUHILxai7s87Eq5E80oaEsN+9aBW/YGLIpT55NTOe56eZRy9o",
-	"vAteSFJE/YJg1TpKpNPpOztO+YMFNTYD6TMMxDpCjX5KGsTmnpzNVS11dugT6o+VQefV2YQaLGlxBQNn",
-	"n9gNDvVVVRk4lnL6YJCeA5VCWpHC4Oly5S/3UYyjwc+ui3QSxpfsmzRvwmzlq3fK36h/oCZdf9kRBJvu",
-	"9wCh5JfcwkBpM7BSizrpQIdQp0HeO4dbG9cnKZKN63+NMObmMXiJNJnkk21/0WagOC2n8ZJIpk8bQs+N",
-	"Texl/hC95Nge43+lDjX+m+8NOC/ZOP+q6rVItRQb5ZCboAZGg89eup6bM6ldSyIV25eis0j+8OmbH6Q9",
-	"h9q4dca0yt0lbdtyrrH9jfpAmjjvurN9JINwEMqELeVfkmyhO7A82p7bJUsYEgzEp2U3Xceg2a7OgF/n",
-	"uqRJ8/fOejEpy+rIea/B0YC2iEeZ8dDyd4XK4Li5/5MfaRkFS+enRpz6nLtV26xJLxrvnJeL/I8Ig0fS",
-	"WKZVza5mVWbwgcQGRo3FrJotYKZXmKcxjn8HAA==",
+	"vJXdbtNKEMdfJZrTq6NN4rY6F/XdgQKKKFBBKyFFJdra42Zbe3e7uy4NlSUolyDxKhWiQqi0vML6jdCu",
+	"kzgNTT8Q5Cr2znjmN//MzB5BJDIpOHKjITwCSRXN0KDyb2ssY8Y9MA4h7OeoBkCA0wwhhNQbCeiojxl1",
+	"XjEmNE8NhP8FBBKhMmogBMbN8hIQyOghy/IMwqUgIJAxXr0tEjADiZUj7qACAofNHdGsT6EoCDxLEo0z",
+	"YURlvZLmSphR+uCW6deV2MXIdFbHBJKafg0gK3uPxUBA4X7OFMYQGpXjJNRskNvqsEH13kwKQ/Xe30fY",
+	"1KgmEPpIY1Q1xMumd7ieghnMhh1nDCoX51V3sbmy1Q2aK1v/LsCYRRvF+A4UvoM61WeLnrp+GbpSpegA",
+	"CseoUEvBNfoc92j8HPdz1L5/IsENcv9IpUxZRA0TvL2rBXdnNeOCwgRC+Kddz0i7sur2A6WEqlLFqCPF",
+	"pAsCITjQ+4InKYvmlK3DnYA0rZzmkvKpMA9FzuP5ZNvkNDd9odgbnEvGYtSovnnGstI4Zs6HputKSFSG",
+	"ue5KaKqRgJw4coQxul/kbq66wPgBTVncY1zmBgjkkxUR4ML0Eq8ngWjUOwTY8I/toUfYmh6Jy9NZzwmO",
+	"iKcsxeRAditIAtPBxbZbZC7OE8y28a6l5xqVW0F/ZNNM4o4CzyZdY9rckXa8hsYP1/XMUJBieuGQ4WV4",
+	"Vc0310lGt9fvfT4lU1UIGV/Pw9i/qua6HKNcMTN44eqrBKl3++Wp6Kw27A97Yc/Kj/arvbCf7Ul5bE/t",
+	"WfmJNMr35bvy2J7Yc285s6f23J6XH+y3hv3ij07Lt+PD743/1zuNR9TgazpoAbnxFhmJLdljHK53xhPh",
+	"O5yZ1Nk2FI32UDUikWWCN9wXToQDVLriD1pLrcBrLZFTySCE5VbQWgbir1BXe1H8HAA=",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

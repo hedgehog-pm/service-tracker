@@ -38,6 +38,7 @@ type ProjectWorklog struct {
 	TaskKey          string    `json:"task_key"`
 	TaskTitle        string    `json:"task_title"`
 	TimeSpentSeconds int       `json:"time_spent_seconds"`
+	UserID           *int      `json:"user_id"`
 }
 
 // ProjectWorklogByTask defines model for ProjectWorklogByTask.
@@ -76,6 +77,7 @@ type TaskWorklog struct {
 	TaskID           int       `json:"task_id"`
 	TimeSpentSeconds int       `json:"time_spent_seconds"`
 	UpdatedAt        time.Time `json:"updated_at"`
+	UserID           *int      `json:"user_id"`
 }
 
 // TaskWorklogList defines model for TaskWorklogList.
@@ -105,16 +107,21 @@ type WorklogQuery = string
 // WorklogTo defines model for WorklogTo.
 type WorklogTo = time.Time
 
+// WorklogUserID defines model for WorklogUserID.
+type WorklogUserID = int
+
 // ListTaskWorklogsParams defines parameters for ListTaskWorklogs.
 type ListTaskWorklogsParams struct {
 	Limit  *externalRef0.Limit  `form:"limit,omitempty" json:"limit,omitempty"`
 	Offset *externalRef0.Offset `form:"offset,omitempty" json:"offset,omitempty"`
+	UserID *WorklogUserID       `form:"user_id,omitempty" json:"user_id,omitempty"`
 }
 
 // ListProjectWorklogsParams defines parameters for ListProjectWorklogs.
 type ListProjectWorklogsParams struct {
 	Limit  *externalRef0.Limit  `form:"limit,omitempty" json:"limit,omitempty"`
 	Offset *externalRef0.Offset `form:"offset,omitempty" json:"offset,omitempty"`
+	UserID *WorklogUserID       `form:"user_id,omitempty" json:"user_id,omitempty"`
 	From   *WorklogFrom         `form:"from,omitempty" json:"from,omitempty"`
 	To     *WorklogTo           `form:"to,omitempty" json:"to,omitempty"`
 	Q      *WorklogQuery        `form:"q,omitempty" json:"q,omitempty"`
@@ -124,6 +131,7 @@ type ListProjectWorklogsParams struct {
 type ListProjectWorklogsByTaskParams struct {
 	Limit  *externalRef0.Limit  `form:"limit,omitempty" json:"limit,omitempty"`
 	Offset *externalRef0.Offset `form:"offset,omitempty" json:"offset,omitempty"`
+	UserID *WorklogUserID       `form:"user_id,omitempty" json:"user_id,omitempty"`
 	From   *WorklogFrom         `form:"from,omitempty" json:"from,omitempty"`
 	To     *WorklogTo           `form:"to,omitempty" json:"to,omitempty"`
 	Q      *WorklogQuery        `form:"q,omitempty" json:"q,omitempty"`
@@ -198,6 +206,13 @@ func (w *ServerInterfaceWrapper) ListTaskWorklogs(ctx *echo.Context) error {
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", ctx.QueryParams(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: "int32"})
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter offset: %s", err))
+	}
+
+	// ------------- Optional query parameter "user_id" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "user_id", ctx.QueryParams(), &params.UserID, runtime.BindQueryParameterOptions{Type: "integer", Format: "int32"})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter user_id: %s", err))
 	}
 
 	// Invoke the callback with all the unmarshaled arguments
@@ -352,6 +367,13 @@ func (w *ServerInterfaceWrapper) ListProjectWorklogs(ctx *echo.Context) error {
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter offset: %s", err))
 	}
 
+	// ------------- Optional query parameter "user_id" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "user_id", ctx.QueryParams(), &params.UserID, runtime.BindQueryParameterOptions{Type: "integer", Format: "int32"})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter user_id: %s", err))
+	}
+
 	// ------------- Optional query parameter "from" -------------
 
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "from", ctx.QueryParams(), &params.From, runtime.BindQueryParameterOptions{Type: "string", Format: "date-time"})
@@ -403,6 +425,13 @@ func (w *ServerInterfaceWrapper) ListProjectWorklogsByTask(ctx *echo.Context) er
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", ctx.QueryParams(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: "int32"})
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter offset: %s", err))
+	}
+
+	// ------------- Optional query parameter "user_id" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "user_id", ctx.QueryParams(), &params.UserID, runtime.BindQueryParameterOptions{Type: "integer", Format: "int32"})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter user_id: %s", err))
 	}
 
 	// ------------- Optional query parameter "from" -------------
@@ -478,13 +507,13 @@ func RegisterHandlersWithOptions(router EchoRouter, si ServerInterface, options 
 		Handler: si,
 	}
 
-	router.GET(options.BaseURL+"/projects/:project_id/worklogs", wrapper.ListProjectWorklogs, options.OperationMiddlewares["listProjectWorklogs"]...)
-	router.GET(options.BaseURL+"/projects/:project_id/worklogs/by-task", wrapper.ListProjectWorklogsByTask, options.OperationMiddlewares["listProjectWorklogsByTask"]...)
 	router.GET(options.BaseURL+"/projects/:project_id/tasks/:task_id/worklogs", wrapper.ListTaskWorklogs, options.OperationMiddlewares["listTaskWorklogs"]...)
 	router.POST(options.BaseURL+"/projects/:project_id/tasks/:task_id/worklogs", wrapper.CreateTaskWorklog, options.OperationMiddlewares["createTaskWorklog"]...)
 	router.DELETE(options.BaseURL+"/projects/:project_id/tasks/:task_id/worklogs/:worklog_id", wrapper.DeleteTaskWorklog, options.OperationMiddlewares["deleteTaskWorklog"]...)
 	router.GET(options.BaseURL+"/projects/:project_id/tasks/:task_id/worklogs/:worklog_id", wrapper.GetTaskWorklog, options.OperationMiddlewares["getTaskWorklog"]...)
 	router.PUT(options.BaseURL+"/projects/:project_id/tasks/:task_id/worklogs/:worklog_id", wrapper.UpdateTaskWorklog, options.OperationMiddlewares["updateTaskWorklog"]...)
+	router.GET(options.BaseURL+"/projects/:project_id/worklogs", wrapper.ListProjectWorklogs, options.OperationMiddlewares["listProjectWorklogs"]...)
+	router.GET(options.BaseURL+"/projects/:project_id/worklogs/by-task", wrapper.ListProjectWorklogsByTask, options.OperationMiddlewares["listProjectWorklogsByTask"]...)
 
 }
 
@@ -524,6 +553,22 @@ func (response ListTaskWorklogs400JSONResponse) VisitListTaskWorklogsResponse(w 
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTaskWorklogs401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response ListTaskWorklogs401JSONResponse) VisitListTaskWorklogsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -600,6 +645,22 @@ func (response CreateTaskWorklog400JSONResponse) VisitCreateTaskWorklogResponse(
 	return err
 }
 
+type CreateTaskWorklog401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response CreateTaskWorklog401JSONResponse) VisitCreateTaskWorklogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type CreateTaskWorklog404JSONResponse struct {
 	externalRef0.NotFoundJSONResponse
 }
@@ -662,6 +723,22 @@ func (response DeleteTaskWorklog400JSONResponse) VisitDeleteTaskWorklogResponse(
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTaskWorklog401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response DeleteTaskWorklog401JSONResponse) VisitDeleteTaskWorklogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -734,6 +811,22 @@ func (response GetTaskWorklog400JSONResponse) VisitGetTaskWorklogResponse(w http
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTaskWorklog401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response GetTaskWorklog401JSONResponse) VisitGetTaskWorklogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -811,6 +904,22 @@ func (response UpdateTaskWorklog400JSONResponse) VisitUpdateTaskWorklogResponse(
 	return err
 }
 
+type UpdateTaskWorklog401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response UpdateTaskWorklog401JSONResponse) VisitUpdateTaskWorklogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type UpdateTaskWorklog404JSONResponse struct {
 	externalRef0.NotFoundJSONResponse
 }
@@ -882,6 +991,22 @@ func (response ListProjectWorklogs400JSONResponse) VisitListProjectWorklogsRespo
 	return err
 }
 
+type ListProjectWorklogs401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response ListProjectWorklogs401JSONResponse) VisitListProjectWorklogsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListProjectWorklogs404JSONResponse struct {
 	externalRef0.NotFoundJSONResponse
 }
@@ -949,6 +1074,22 @@ func (response ListProjectWorklogsByTask400JSONResponse) VisitListProjectWorklog
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListProjectWorklogsByTask401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response ListProjectWorklogsByTask401JSONResponse) VisitListProjectWorklogsByTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -1245,36 +1386,40 @@ func (sh *strictHandler) ListProjectWorklogsByTask(ctx *echo.Context, projectID 
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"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",
+	"RPts0b6oZk70/wEA",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

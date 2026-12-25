@@ -9,6 +9,7 @@ def on_files(files, config):
     api = root / "api/server"
     common = api / "common"
 
+    modules = []
     for spec in sorted(api.rglob("openapi.yaml")):
         path = spec.relative_to(root).as_posix()
         if spec.parent in (api, common):
@@ -22,15 +23,15 @@ def on_files(files, config):
             )
             continue
 
-        content = subprocess.run(
-            [
-                "go", "run", "github.com/speakeasy-api/openapi/cmd/openapi@v1.24.0",
-                "overlay", "apply", str(common / "overlay.yaml"), str(spec),
-            ],
-            cwd=root,
-            stdout=subprocess.PIPE,
-            check=True,
-        ).stdout
+        modules.append(path)
+
+    specs = subprocess.run(
+        ["go", "run", "./cmd/docs", *modules],
+        cwd=root,
+        stdout=subprocess.PIPE,
+        check=True,
+    ).stdout.splitlines()
+    for path, content in zip(modules, specs, strict=True):
         files.append(File.generated(config, path, content=content))
 
     return files

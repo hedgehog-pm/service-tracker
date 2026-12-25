@@ -26,19 +26,7 @@ func HTTPErrorHandler(ctx *echo.Context, err error) {
 		Error: "internal error",
 	}
 	if problem, ok := errors.AsType[*domain.Error](err); ok {
-		switch problem.Code {
-		case domain.CodeInvalidInput:
-			status = http.StatusBadRequest
-		case domain.CodeUnauthorized:
-			status = http.StatusUnauthorized
-		case domain.CodeNotFound:
-			status = http.StatusNotFound
-		case domain.CodeConflict:
-			status = http.StatusConflict
-		case domain.CodeInternalError:
-			status = http.StatusInternalServerError
-		}
-
+		status = domainStatus(problem.Code)
 		if status < http.StatusInternalServerError {
 			body = common.Error{
 				Code:  string(problem.Code),
@@ -52,9 +40,11 @@ func HTTPErrorHandler(ctx *echo.Context, err error) {
 			Code:  "invalid_input",
 			Error: http.StatusText(status),
 		}
-		if status == http.StatusUnauthorized {
+
+		switch status {
+		case http.StatusUnauthorized:
 			body.Code = "unauthorized"
-		} else if status == http.StatusNotFound {
+		case http.StatusNotFound:
 			body.Code = "not_found"
 		}
 	}
@@ -66,4 +56,21 @@ func HTTPErrorHandler(ctx *echo.Context, err error) {
 	if writeErr := ctx.JSON(status, body); writeErr != nil {
 		slog.ErrorContext(ctx.Request().Context(), "write error response", "error", writeErr)
 	}
+}
+
+func domainStatus(code domain.Code) int {
+	switch code {
+	case domain.CodeInvalidInput:
+		return http.StatusBadRequest
+	case domain.CodeUnauthorized:
+		return http.StatusUnauthorized
+	case domain.CodeNotFound:
+		return http.StatusNotFound
+	case domain.CodeConflict:
+		return http.StatusConflict
+	case domain.CodeInternalError:
+		return http.StatusInternalServerError
+	}
+
+	return http.StatusInternalServerError
 }

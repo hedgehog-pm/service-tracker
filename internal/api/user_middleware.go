@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/getkin/kin-openapi/openapi3filter"
 	"github.com/labstack/echo/v5"
 	echomiddleware "github.com/oapi-codegen/echo-v5-middleware"
@@ -40,26 +39,28 @@ func newUserMiddleware() (*echomiddleware.Options, echo.MiddlewareFunc, error) {
 		},
 	}
 
-	return validation, userIDMiddleware(parameter), nil
+	return validation, userIDHeader(parameter.Name).middleware, nil
 }
 
-func userIDMiddleware(parameter *openapi3.Parameter) echo.MiddlewareFunc {
-	return func(next echo.HandlerFunc) echo.HandlerFunc {
-		return func(c *echo.Context) error {
-			request := c.Request()
-			values := request.Header.Values(parameter.Name)
-			if len(values) != 1 {
-				return echo.NewHTTPError(http.StatusUnauthorized, "authentication required")
-			}
+type userIDHeader string
 
-			userID, err := strconv.ParseInt(values[0], 10, 32)
-			if err != nil || userID <= 0 {
-				return echo.NewHTTPError(http.StatusUnauthorized, "authentication required")
-			}
+func (header userIDHeader) middleware(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c *echo.Context) error {
+		request := c.Request()
 
-			c.SetRequest(request.WithContext(usercontext.WithUserID(request.Context(), int(userID))))
-
-			return next(c)
+		values := request.Header.Values(string(header))
+		if len(values) != 1 {
+			return echo.NewHTTPError(http.StatusUnauthorized, "authentication required")
 		}
+
+		userID, err := strconv.ParseInt(values[0], 10, 32)
+		if err != nil || userID <= 0 {
+			return echo.NewHTTPError(http.StatusUnauthorized, "authentication required")
+		}
+
+		ctx := usercontext.WithUserID(request.Context(), int(userID))
+		c.SetRequest(request.WithContext(ctx))
+
+		return next(c)
 	}
 }

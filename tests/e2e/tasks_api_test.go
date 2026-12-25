@@ -1,12 +1,14 @@
 package e2e
 
 import (
+	"context"
 	"net/http"
 	"strconv"
 	"testing"
 	"time"
 
 	openapiTypes "github.com/oapi-codegen/runtime/types"
+	"github.com/stretchr/testify/require"
 
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/modules"
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/tasks"
@@ -19,6 +21,7 @@ type Task struct {
 }
 
 type TaskSpec struct {
+	AssigneeIDs     []int
 	Title           string
 	TaskTypeID      int
 	DueDate         time.Time
@@ -38,6 +41,10 @@ func (p Project) AddTask(t testing.TB, spec TaskSpec) *Task {
 		TaskTypeID:      taskTypeID,
 		EstimateSeconds: spec.EstimateSeconds,
 	}
+	if spec.AssigneeIDs != nil {
+		body.AssigneeIDs = &spec.AssigneeIDs
+	}
+
 	if !spec.DueDate.IsZero() {
 		body.DueDate = &openapiTypes.Date{Time: spec.DueDate}
 	}
@@ -86,4 +93,46 @@ func (task *Task) Transition(t testing.TB, names ...string) {
 
 func (task *Task) path() string {
 	return task.project.path + "/tasks/" + strconv.Itoa(task.ID)
+}
+
+func (task *Task) AddAssignee(t testing.TB, userID int) {
+	t.Helper()
+
+	task.ExpectAddAssigneeStatus(t, userID, http.StatusNoContent)
+}
+
+func (task *Task) ExpectAddAssigneeStatus(t testing.TB, userID, status int) {
+	t.Helper()
+
+	path := task.path() + "/assignees/" + strconv.Itoa(userID)
+	task.project.client.expectStatus(t, http.MethodPut, path, nil, status)
+}
+
+func (task *Task) DeleteAssignee(t testing.TB, userID int) {
+	t.Helper()
+
+	path := task.path() + "/assignees/" + strconv.Itoa(userID)
+	task.project.client.expectStatus(t, http.MethodDelete, path, nil, http.StatusNoContent)
+}
+
+func (task *Task) ExpectAssignees(t testing.TB, ids ...int) {
+	t.Helper()
+
+	response, err := request[tasks.Task](t.Context(), task.project.client, http.MethodGet, task.path(), nil)
+	current := requireResponse(t, http.StatusOK, response, err)
+	require.ElementsMatch(t, ids, current.AssigneeIDs)
+}
+
+func (c *Client) UpdateTask(ctx context.Context, task *Task, body tasks.UpdateTask) (Response[tasks.Task], error) {
+	return request[tasks.Task](ctx, c, http.MethodPut, task.path(), body)
+}
+
+func (p Project) Tasks(ctx context.Context) (Response[tasks.TaskList], error) {
+	return request[tasks.TaskList](ctx, p.client, http.MethodGet, p.path+"/tasks", nil)
+}
+
+func (p Project) ExpectInvalidAssignee(t testing.TB, body tasks.CreateTask) {
+	t.Helper()
+
+	p.client.expectStatus(t, http.MethodPost, p.path+"/tasks", body, http.StatusBadRequest)
 }

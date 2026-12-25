@@ -1,0 +1,78 @@
+package e2e
+
+import (
+	"net/http"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+
+	"github.com/hedgehog-pm/service-tracker/internal/generated/api/projects"
+	"github.com/hedgehog-pm/service-tracker/internal/generated/api/tasks"
+)
+
+func TestTaskAssignees(t *testing.T) {
+	api := StartPostgres(t).
+		Migrate(t).
+		StartService(t).
+		API()
+
+	t.Run("invalid assignee", func(t *testing.T) {
+		checkInvalidAssignee(t, api)
+	})
+	t.Run("task update", func(t *testing.T) {
+		checkTaskAttribution(t, api)
+	})
+}
+
+func checkInvalidAssignee(t *testing.T, api *Client) {
+	project := api.CreateProject(t, projects.CreateProject{
+		WorkspaceID: api.CreateWorkspace(t, "Design"),
+		Key:         "WEB",
+		Name:        "Website",
+	})
+
+	project.ExpectInvalidAssignee(t, tasks.CreateTask{
+		Title:       "Should not be created",
+		TaskTypeID:  project.TaskType(t, "Task").ID,
+		AssigneeIDs: &[]int{1, 2},
+	})
+
+	response, err := project.Tasks(t.Context())
+	list := requireResponse(t, http.StatusOK, response, err)
+	assert.Empty(t, list.Items)
+}
+
+func checkTaskAttribution(t *testing.T, api *Client) {
+	alice := api.AsUser(1)
+	bob := api.AsUser(2)
+
+	workspaceID := alice.CreateWorkspace(t, "Engineering")
+	alice.WorkspaceMembers(workspaceID).Add(t, 2)
+
+	project := alice.CreateProject(t, projects.CreateProject{
+		WorkspaceID: workspaceID,
+		Key:         "APP",
+		Name:        "Mobile app",
+	})
+	project.Members().Add(t, 2)
+
+	task := project.AddTask(t, TaskSpec{Title: "Unassigned"})
+	assert.Empty(t, task.AssigneeIDs)
+	assert.Equal(t, new(1), task.CreatedBy)
+
+	task.AddAssignee(t, 2)
+	task.AddAssignee(t, 2)
+	task.ExpectAssignees(t, 2)
+
+	response, err := bob.UpdateTask(t.Context(), task, tasks.UpdateTask{
+		Title:      "Updated by the assignee",
+		PriorityID: task.PriorityID,
+	})
+	updated := requireResponse(t, http.StatusOK, response, err)
+	assert.Equal(t, task.CreatedBy, updated.CreatedBy)
+	assert.Equal(t, []int{2}, updated.AssigneeIDs)
+
+	task.DeleteAssignee(t, 2)
+	task.DeleteAssignee(t, 2)
+	task.ExpectAssignees(t)
+}

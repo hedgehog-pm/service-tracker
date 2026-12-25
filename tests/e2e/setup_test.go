@@ -156,8 +156,9 @@ func (m MigratedPostgres) StartService(t testing.TB) Service {
 
 func (s Service) API() *Client {
 	return &Client{
-		url:  s.url,
-		http: s.client,
+		userID: 1,
+		url:    s.url,
+		http:   s.client,
 	}
 }
 

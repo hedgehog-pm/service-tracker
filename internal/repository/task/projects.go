@@ -19,7 +19,7 @@ func (r *Postgres) GetProjectKey(ctx context.Context, projectID int) (string, er
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return "", postgres.MapError(ctx, fmt.Errorf("build project query: %w", err))
+		return "", postgres.MapError(fmt.Errorf("build project query: %w", err))
 	}
 
 	key, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -28,7 +28,7 @@ func (r *Postgres) GetProjectKey(ctx context.Context, projectID int) (string, er
 	}
 
 	if err != nil {
-		return "", postgres.MapError(ctx, fmt.Errorf("read project %d: %w", projectID, err))
+		return "", postgres.MapError(fmt.Errorf("read project %d: %w", projectID, err))
 	}
 
 	return key, nil

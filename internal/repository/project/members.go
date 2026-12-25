@@ -19,7 +19,7 @@ func (r *Postgres) ListProjectMembers(ctx context.Context, projectID, limit, off
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build project members query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build project members query: %w", err))
 	}
 
 	members, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -28,7 +28,7 @@ func (r *Postgres) ListProjectMembers(ctx context.Context, projectID, limit, off
 	}
 
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("list project members: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("list project members: %w", err))
 	}
 
 	return members, nil
@@ -37,12 +37,12 @@ func (r *Postgres) ListProjectMembers(ctx context.Context, projectID, limit, off
 func (r *Postgres) AddProjectMember(ctx context.Context, projectID, userID int) error {
 	query, args, err := bob.Build(ctx, bobgen.AddProjectMember(projectID, userID))
 	if err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("build add project member query: %w", err))
+		return postgres.MapError(fmt.Errorf("build add project member query: %w", err))
 	}
 
 	result, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...)
 	if err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("add project member: %w", err))
+		return postgres.MapError(fmt.Errorf("add project member: %w", err))
 	}
 
 	if result.RowsAffected() == 0 {
@@ -55,12 +55,12 @@ func (r *Postgres) AddProjectMember(ctx context.Context, projectID, userID int) 
 func (r *Postgres) DeleteProjectMember(ctx context.Context, projectID, userID int) error {
 	query, args, err := bob.Build(ctx, bobgen.DeleteProjectMember(projectID, userID))
 	if err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("build delete project member query: %w", err))
+		return postgres.MapError(fmt.Errorf("build delete project member query: %w", err))
 	}
 
 	result, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...)
 	if err != nil {
-		return postgres.MapDeleteError(ctx, fmt.Errorf("delete project member: %w", err))
+		return postgres.MapDeleteError(fmt.Errorf("delete project member: %w", err))
 	}
 
 	if result.RowsAffected() == 0 {

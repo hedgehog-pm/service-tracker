@@ -19,43 +19,38 @@ func HTTPErrorHandler(ctx *echo.Context, err error) {
 		return
 	}
 
-	status := http.StatusInternalServerError
-
-	body := common.Error{
-		Code:  "internal_error",
-		Error: "internal error",
-	}
-	if problem, ok := errors.AsType[*domain.Error](err); ok {
-		status = domainStatus(problem.Code)
-		if status < http.StatusInternalServerError {
-			body = common.Error{
-				Code:  string(problem.Code),
-				Error: problem.Message,
-			}
-		}
-	} else if httpStatus := echo.StatusCode(err); httpStatus >= 400 && httpStatus < 500 {
-		status = httpStatus
-
-		body = common.Error{
-			Code:  "invalid_input",
-			Error: http.StatusText(status),
-		}
-
-		switch status {
-		case http.StatusUnauthorized:
-			body.Code = "unauthorized"
-		case http.StatusNotFound:
-			body.Code = "not_found"
-		}
-	}
-
-	if status >= http.StatusInternalServerError && !errors.Is(err, domain.ErrInternalServerError) {
+	status, body := errorResponse(err)
+	if status >= http.StatusInternalServerError {
 		slog.ErrorContext(ctx.Request().Context(), "request failed", "error", err)
 	}
 
 	if writeErr := ctx.JSON(status, body); writeErr != nil {
 		slog.ErrorContext(ctx.Request().Context(), "write error response", "error", writeErr)
 	}
+}
+
+func errorResponse(err error) (int, common.Error) {
+	problem, ok := errors.AsType[*domain.Error](err)
+	if !ok {
+		status := echo.StatusCode(err)
+		switch {
+		case status == http.StatusUnauthorized:
+			problem = domain.ErrUnauthorized
+		case status == http.StatusNotFound:
+			return status, common.Error{Code: string(domain.CodeNotFound), Error: http.StatusText(status)}
+		case status >= 400 && status < 500:
+			return status, common.Error{Code: string(domain.CodeInvalidInput), Error: http.StatusText(status)}
+		default:
+			problem = domain.ErrInternalServerError
+		}
+	}
+
+	status := domainStatus(problem.Code)
+	if status == http.StatusInternalServerError {
+		problem = domain.ErrInternalServerError
+	}
+
+	return status, common.Error{Code: string(problem.Code), Error: problem.Message}
 }
 
 func domainStatus(code domain.Code) int {

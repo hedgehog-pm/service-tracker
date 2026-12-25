@@ -19,12 +19,12 @@ func (r *Postgres) GetBoard(ctx context.Context, projectID, boardID int) (domain
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return domain.Board{}, postgres.MapError(ctx, fmt.Errorf("build get board query: %w", err))
+		return domain.Board{}, postgres.MapError(fmt.Errorf("build get board query: %w", err))
 	}
 
 	rows, err := pgxscan.All(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return domain.Board{}, postgres.MapError(ctx, fmt.Errorf("get board: %w", err))
+		return domain.Board{}, postgres.MapError(fmt.Errorf("get board: %w", err))
 	}
 
 	if len(rows) == 0 {
@@ -42,7 +42,7 @@ func (r *Postgres) GetBoardForUpdate(
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return domain.Board{}, postgres.MapError(ctx, fmt.Errorf("build lock board query: %w", err))
+		return domain.Board{}, postgres.MapError(fmt.Errorf("build lock board query: %w", err))
 	}
 
 	_, err = pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -51,7 +51,7 @@ func (r *Postgres) GetBoardForUpdate(
 	}
 
 	if err != nil {
-		return domain.Board{}, postgres.MapError(ctx, fmt.Errorf("lock board: %w", err))
+		return domain.Board{}, postgres.MapError(fmt.Errorf("lock board: %w", err))
 	}
 
 	return r.GetBoard(ctx, projectID, boardID)
@@ -65,12 +65,12 @@ func (r *Postgres) ListBoards(
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build list boards query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build list boards query: %w", err))
 	}
 
 	rows, err := pgxscan.All(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("list boards: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("list boards: %w", err))
 	}
 
 	return boardsToDomain(rows), nil
@@ -81,7 +81,7 @@ func (r *Postgres) InsertBoard(ctx context.Context, board domain.Board) (domain.
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return domain.Board{}, postgres.MapError(ctx, fmt.Errorf("build insert board query: %w", err))
+		return domain.Board{}, postgres.MapError(fmt.Errorf("build insert board query: %w", err))
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -90,7 +90,7 @@ func (r *Postgres) InsertBoard(ctx context.Context, board domain.Board) (domain.
 	}
 
 	if err != nil {
-		return domain.Board{}, postgres.MapError(ctx, fmt.Errorf("insert board: %w", err))
+		return domain.Board{}, postgres.MapError(fmt.Errorf("insert board: %w", err))
 	}
 
 	board.ID = row.ID
@@ -104,11 +104,11 @@ func (r *Postgres) InsertDefaultBoard(ctx context.Context, projectID int) error 
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("build insert default board query: %w", err))
+		return postgres.MapError(fmt.Errorf("build insert default board query: %w", err))
 	}
 
 	if _, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...); err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("insert default board for project %d: %w", projectID, err))
+		return postgres.MapError(fmt.Errorf("insert default board for project %d: %w", projectID, err))
 	}
 
 	return nil
@@ -119,12 +119,12 @@ func (r *Postgres) UpdateBoard(ctx context.Context, board domain.Board) (domain.
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return domain.Board{}, postgres.MapError(ctx, fmt.Errorf("build update board query: %w", err))
+		return domain.Board{}, postgres.MapError(fmt.Errorf("build update board query: %w", err))
 	}
 
 	rows, err := pgxscan.All(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return domain.Board{}, postgres.MapError(ctx, fmt.Errorf("update board: %w", err))
+		return domain.Board{}, postgres.MapError(fmt.Errorf("update board: %w", err))
 	}
 
 	if len(rows) == 0 {
@@ -137,12 +137,12 @@ func (r *Postgres) UpdateBoard(ctx context.Context, board domain.Board) (domain.
 func (r *Postgres) DeleteBoard(ctx context.Context, projectID, boardID int) error {
 	query, args, err := bob.Build(ctx, bobgen.DeleteBoard(projectID, boardID))
 	if err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("build delete board query: %w", err))
+		return postgres.MapError(fmt.Errorf("build delete board query: %w", err))
 	}
 
 	result, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...)
 	if err != nil {
-		return postgres.MapDeleteError(ctx, fmt.Errorf("delete board: %w", err))
+		return postgres.MapDeleteError(fmt.Errorf("delete board: %w", err))
 	}
 
 	if result.RowsAffected() == 0 {

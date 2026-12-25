@@ -22,7 +22,6 @@ func (r *Postgres) InsertModule(ctx context.Context, value domain.Module) (domai
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
 		return domain.Module{}, postgres.MapError(
-			ctx,
 			fmt.Errorf("build insert module query: %w", err),
 		)
 	}
@@ -33,7 +32,7 @@ func (r *Postgres) InsertModule(ctx context.Context, value domain.Module) (domai
 	}
 
 	if err != nil {
-		return domain.Module{}, postgres.MapError(ctx, fmt.Errorf("insert module: %w", err))
+		return domain.Module{}, postgres.MapError(fmt.Errorf("insert module: %w", err))
 	}
 
 	return moduleToDomain(row), nil
@@ -45,7 +44,6 @@ func (r *Postgres) GetModule(ctx context.Context, projectID, id int) (domain.Mod
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
 		return domain.Module{}, postgres.MapError(
-			ctx,
 			fmt.Errorf("build get module query: %w", err),
 		)
 	}
@@ -56,7 +54,7 @@ func (r *Postgres) GetModule(ctx context.Context, projectID, id int) (domain.Mod
 	}
 
 	if err != nil {
-		return domain.Module{}, postgres.MapError(ctx, fmt.Errorf("get module: %w", err))
+		return domain.Module{}, postgres.MapError(fmt.Errorf("get module: %w", err))
 	}
 
 	return moduleToDomain(row), nil
@@ -68,7 +66,6 @@ func (r *Postgres) UpdateModule(ctx context.Context, value domain.Module) (domai
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
 		return domain.Module{}, postgres.MapError(
-			ctx,
 			fmt.Errorf("build update module query: %w", err),
 		)
 	}
@@ -79,7 +76,7 @@ func (r *Postgres) UpdateModule(ctx context.Context, value domain.Module) (domai
 	}
 
 	if err != nil {
-		return domain.Module{}, postgres.MapError(ctx, fmt.Errorf("update module: %w", err))
+		return domain.Module{}, postgres.MapError(fmt.Errorf("update module: %w", err))
 	}
 
 	return moduleToDomain(row), nil
@@ -95,12 +92,12 @@ func (r *Postgres) ListModules(
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build modules query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build modules query: %w", err))
 	}
 
 	rows, err := pgxscan.All(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("list modules: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("list modules: %w", err))
 	}
 
 	items := lo.Map(rows, func(row bobgen.ListModulesRow, _ int) listmodules.ModuleWithProgress {
@@ -119,12 +116,12 @@ func (r *Postgres) ListModules(
 func (r *Postgres) DeleteModule(ctx context.Context, projectID, id int) error {
 	query, args, err := bob.Build(ctx, bobgen.DeleteModule(projectID, id))
 	if err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("build delete module query: %w", err))
+		return postgres.MapError(fmt.Errorf("build delete module query: %w", err))
 	}
 
 	result, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...)
 	if err != nil {
-		return postgres.MapDeleteError(ctx, fmt.Errorf("delete module: %w", err))
+		return postgres.MapDeleteError(fmt.Errorf("delete module: %w", err))
 	}
 
 	if result.RowsAffected() == 0 {

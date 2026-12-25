@@ -11,6 +11,7 @@ import (
 	"github.com/labstack/echo/v5"
 	echomiddleware "github.com/oapi-codegen/echo-v5-middleware"
 
+	"github.com/hedgehog-pm/service-tracker/internal/domain"
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/common"
 	"github.com/hedgehog-pm/service-tracker/internal/usercontext"
 )
@@ -31,7 +32,7 @@ func newUserMiddleware() (*echomiddleware.Options, echo.MiddlewareFunc, error) {
 		Options: openapi3filter.Options{
 			AuthenticationFunc: func(ctx context.Context, input *openapi3filter.AuthenticationInput) error {
 				if err := openapi3filter.ValidateParameter(ctx, input.RequestValidationInput, parameter); err != nil {
-					return echo.NewHTTPError(http.StatusUnauthorized, "authentication required")
+					return echo.NewHTTPError(http.StatusUnauthorized, domain.ErrUnauthorized.Message)
 				}
 
 				return nil
@@ -50,12 +51,12 @@ func (header userIDHeader) middleware(next echo.HandlerFunc) echo.HandlerFunc {
 
 		values := request.Header.Values(string(header))
 		if len(values) != 1 {
-			return echo.NewHTTPError(http.StatusUnauthorized, "authentication required")
+			return domain.ErrUnauthorized
 		}
 
 		userID, err := strconv.ParseInt(values[0], 10, 32)
 		if err != nil || userID <= 0 {
-			return echo.NewHTTPError(http.StatusUnauthorized, "authentication required")
+			return domain.ErrUnauthorized
 		}
 
 		ctx := usercontext.WithUserID(request.Context(), int(userID))

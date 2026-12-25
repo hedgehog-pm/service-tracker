@@ -21,7 +21,6 @@ func (r *Postgres) GetTransition(ctx context.Context, transitionID int) (domain.
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
 		return domain.Transition{}, postgres.MapError(
-			ctx,
 			fmt.Errorf("build transition query: %w", err),
 		)
 	}
@@ -32,7 +31,7 @@ func (r *Postgres) GetTransition(ctx context.Context, transitionID int) (domain.
 	}
 
 	if err != nil {
-		return domain.Transition{}, postgres.MapError(ctx, fmt.Errorf("read transition: %w", err))
+		return domain.Transition{}, postgres.MapError(fmt.Errorf("read transition: %w", err))
 	}
 
 	return transitionToDomain(row), nil
@@ -46,12 +45,12 @@ func (r *Postgres) ListTransitions(
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build transitions query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build transitions query: %w", err))
 	}
 
 	rows, err := pgxscan.All(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("list transitions: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("list transitions: %w", err))
 	}
 
 	items := lo.Map(rows, func(row bobgen.ListTransitionsRow, _ int) domain.Transition {
@@ -73,7 +72,6 @@ func (r *Postgres) GetInitialStatus(
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
 		return domain.InitialStatus{}, postgres.MapError(
-			ctx,
 			fmt.Errorf("build initial status query: %w", err),
 		)
 	}
@@ -85,7 +83,6 @@ func (r *Postgres) GetInitialStatus(
 
 	if err != nil {
 		return domain.InitialStatus{}, postgres.MapError(
-			ctx,
 			fmt.Errorf("read initial status: %w", err),
 		)
 	}
@@ -98,12 +95,12 @@ func (r *Postgres) GetDefaultWorkflowScheme(ctx context.Context) (int, error) {
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return 0, postgres.MapError(ctx, fmt.Errorf("build default workflow scheme query: %w", err))
+		return 0, postgres.MapError(fmt.Errorf("build default workflow scheme query: %w", err))
 	}
 
 	value, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return 0, postgres.MapError(ctx, fmt.Errorf("read default workflow scheme: %w", err))
+		return 0, postgres.MapError(fmt.Errorf("read default workflow scheme: %w", err))
 	}
 
 	return value, nil

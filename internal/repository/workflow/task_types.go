@@ -22,12 +22,12 @@ func (r *Postgres) ListTaskTypes(
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build task types query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build task types query: %w", err))
 	}
 
 	rows, err := pgxscan.All(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("list task types: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("list task types: %w", err))
 	}
 
 	items := lo.Map(rows, func(row bobgen.ListTaskTypesRow, _ int) domain.TaskTypeWithInitialStatus {

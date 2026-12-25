@@ -18,12 +18,12 @@ func (r *Postgres) GetDefaultPriority(ctx context.Context, schemeID int) (int, e
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return 0, postgres.MapError(ctx, fmt.Errorf("build default priority query: %w", err))
+		return 0, postgres.MapError(fmt.Errorf("build default priority query: %w", err))
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return 0, postgres.MapError(ctx, fmt.Errorf("read default priority: %w", err))
+		return 0, postgres.MapError(fmt.Errorf("read default priority: %w", err))
 	}
 
 	return row, nil
@@ -36,12 +36,12 @@ func (r *Postgres) ListPriorities(ctx context.Context, schemeID int) ([]domain.P
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build priorities query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build priorities query: %w", err))
 	}
 
 	rows, err := pgxscan.All(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("list priorities: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("list priorities: %w", err))
 	}
 
 	items := lo.Map(rows, func(row bobgen.ListPrioritiesRow, _ int) domain.Priority {
@@ -56,12 +56,12 @@ func (r *Postgres) GetDefaultPriorityScheme(ctx context.Context) (int, error) {
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return 0, postgres.MapError(ctx, fmt.Errorf("build default priority scheme query: %w", err))
+		return 0, postgres.MapError(fmt.Errorf("build default priority scheme query: %w", err))
 	}
 
 	value, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return 0, postgres.MapError(ctx, fmt.Errorf("read default priority scheme: %w", err))
+		return 0, postgres.MapError(fmt.Errorf("read default priority scheme: %w", err))
 	}
 
 	return value, nil

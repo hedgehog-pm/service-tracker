@@ -19,12 +19,12 @@ func (r *Postgres) ListStatuses(ctx context.Context, schemeID int) ([]domain.Sta
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build statuses query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build statuses query: %w", err))
 	}
 
 	rows, err := pgxscan.All(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("list statuses: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("list statuses: %w", err))
 	}
 
 	items := lo.Map(rows, func(row bobgen.ListStatusesRow, _ int) domain.Status {
@@ -39,12 +39,12 @@ func (r *Postgres) ListProjectStatuses(ctx context.Context, projectID int) ([]do
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build statuses query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build statuses query: %w", err))
 	}
 
 	rows, err := pgxscan.All(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("list statuses: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("list statuses: %w", err))
 	}
 
 	items := lo.Map(rows, func(row bobgen.ListProjectStatusesRow, _ int) domain.Status {

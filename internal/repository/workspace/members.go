@@ -19,7 +19,7 @@ func (r *Postgres) ListWorkspaceMembers(ctx context.Context, workspaceID, limit,
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build workspace members query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build workspace members query: %w", err))
 	}
 
 	members, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -28,7 +28,7 @@ func (r *Postgres) ListWorkspaceMembers(ctx context.Context, workspaceID, limit,
 	}
 
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("list workspace members: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("list workspace members: %w", err))
 	}
 
 	return members, nil
@@ -37,12 +37,12 @@ func (r *Postgres) ListWorkspaceMembers(ctx context.Context, workspaceID, limit,
 func (r *Postgres) AddWorkspaceMember(ctx context.Context, workspaceID, userID int) error {
 	query, args, err := bob.Build(ctx, bobgen.AddWorkspaceMember(workspaceID, userID))
 	if err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("build add workspace member query: %w", err))
+		return postgres.MapError(fmt.Errorf("build add workspace member query: %w", err))
 	}
 
 	result, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...)
 	if err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("add workspace member: %w", err))
+		return postgres.MapError(fmt.Errorf("add workspace member: %w", err))
 	}
 
 	if result.RowsAffected() == 0 {
@@ -55,12 +55,12 @@ func (r *Postgres) AddWorkspaceMember(ctx context.Context, workspaceID, userID i
 func (r *Postgres) DeleteWorkspaceMember(ctx context.Context, workspaceID, userID int) error {
 	query, args, err := bob.Build(ctx, bobgen.DeleteWorkspaceMember(workspaceID, userID))
 	if err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("build delete workspace member query: %w", err))
+		return postgres.MapError(fmt.Errorf("build delete workspace member query: %w", err))
 	}
 
 	result, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...)
 	if err != nil {
-		return postgres.MapDeleteError(ctx, fmt.Errorf("delete workspace member: %w", err))
+		return postgres.MapDeleteError(fmt.Errorf("delete workspace member: %w", err))
 	}
 
 	if result.RowsAffected() == 0 {

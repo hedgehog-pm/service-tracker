@@ -1,9 +1,7 @@
 package postgres
 
 import (
-	"context"
 	"errors"
-	"log/slog"
 
 	"github.com/jackc/pgx/v5/pgconn"
 
@@ -11,8 +9,7 @@ import (
 )
 
 // MapError переводит известные ошибки PostgreSQL в доменные и сохраняет исходные доменные ошибки.
-// Неизвестную ошибку логирует и заменяет на ErrInternalServerError.
-func MapError(ctx context.Context, err error) error {
+func MapError(err error) error {
 	if err == nil {
 		return nil
 	}
@@ -39,15 +36,13 @@ func MapError(ctx context.Context, err error) error {
 		}
 	}
 
-	slog.ErrorContext(ctx, "database operation failed", "error", err)
-
-	return domain.ErrInternalServerError
+	return err
 }
 
 // MapDeleteError трактует нарушение внешнего ключа при удалении как ErrResourceInUse.
 // Остальные ошибки обрабатывает по правилам MapError.
-func MapDeleteError(ctx context.Context, err error) error {
-	mapped := MapError(ctx, err)
+func MapDeleteError(err error) error {
+	mapped := MapError(err)
 	if errors.Is(mapped, domain.ErrInvalidReference) {
 		return domain.ErrResourceInUse
 	}

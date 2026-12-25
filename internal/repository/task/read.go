@@ -24,7 +24,7 @@ func (r *Postgres) GetTask(ctx context.Context, projectID, taskID int) (domain.T
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return domain.Task{}, postgres.MapError(ctx, fmt.Errorf("build task query: %w", err))
+		return domain.Task{}, postgres.MapError(fmt.Errorf("build task query: %w", err))
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -33,7 +33,7 @@ func (r *Postgres) GetTask(ctx context.Context, projectID, taskID int) (domain.T
 	}
 
 	if err != nil {
-		return domain.Task{}, postgres.MapError(ctx, fmt.Errorf("read task %d: %w", taskID, err))
+		return domain.Task{}, postgres.MapError(fmt.Errorf("read task %d: %w", taskID, err))
 	}
 
 	return taskToDomain(row), nil
@@ -49,7 +49,7 @@ func (r *Postgres) GetTaskForUpdate(
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return domain.Task{}, postgres.MapError(ctx, fmt.Errorf("build task query: %w", err))
+		return domain.Task{}, postgres.MapError(fmt.Errorf("build task query: %w", err))
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -58,7 +58,7 @@ func (r *Postgres) GetTaskForUpdate(
 	}
 
 	if err != nil {
-		return domain.Task{}, postgres.MapError(ctx, fmt.Errorf("read task %d: %w", taskID, err))
+		return domain.Task{}, postgres.MapError(fmt.Errorf("read task %d: %w", taskID, err))
 	}
 
 	return taskToDomain(row), nil
@@ -93,12 +93,12 @@ func (r *Postgres) ListTasks(ctx context.Context, params listtasks.Query) ([]dom
 
 	query, args, err := q.Build(ctx)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build tasks query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build tasks query: %w", err))
 	}
 
 	rows, err := pgxscan.All(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("list tasks: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("list tasks: %w", err))
 	}
 
 	tasks := lo.Map(rows, func(row bobgen.ListTasksRow, _ int) domain.Task {
@@ -141,12 +141,12 @@ func (r *Postgres) ListBoardColumnTasks(
 
 	query, args, err := q.Build(ctx)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build column tasks query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build column tasks query: %w", err))
 	}
 
 	rows, err := pgxscan.All(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("read column tasks: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("read column tasks: %w", err))
 	}
 
 	tasks := lo.Map(rows, func(row bobgen.ListBoardColumnTasksRow, _ int) domain.Task {

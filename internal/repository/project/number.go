@@ -22,7 +22,7 @@ func (r *Postgres) ReserveTaskNumber(ctx context.Context, projectID int) (int, s
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return 0, "", postgres.MapError(ctx, fmt.Errorf("build task number query: %w", err))
+		return 0, "", postgres.MapError(fmt.Errorf("build task number query: %w", err))
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -32,7 +32,6 @@ func (r *Postgres) ReserveTaskNumber(ctx context.Context, projectID int) (int, s
 
 	if err != nil {
 		return 0, "", postgres.MapError(
-			ctx,
 			fmt.Errorf("reserve task number in project %d: %w", projectID, err),
 		)
 	}
@@ -45,7 +44,7 @@ func (r *Postgres) LockProject(ctx context.Context, projectID int) error {
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("build lock project query: %w", err))
+		return postgres.MapError(fmt.Errorf("build lock project query: %w", err))
 	}
 
 	_, err = pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -54,7 +53,7 @@ func (r *Postgres) LockProject(ctx context.Context, projectID int) error {
 	}
 
 	if err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("lock project: %w", err))
+		return postgres.MapError(fmt.Errorf("lock project: %w", err))
 	}
 
 	return nil

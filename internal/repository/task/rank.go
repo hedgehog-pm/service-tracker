@@ -20,7 +20,7 @@ func (r *Postgres) GetLastRank(ctx context.Context, projectID int) (*int, error)
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build rank query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build rank query: %w", err))
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -29,7 +29,7 @@ func (r *Postgres) GetLastRank(ctx context.Context, projectID int) (*int, error)
 	}
 
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("read rank: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("read rank: %w", err))
 	}
 
 	return &row, nil
@@ -40,7 +40,7 @@ func (r *Postgres) GetPreviousRank(ctx context.Context, projectID, taskID, rank 
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build rank query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build rank query: %w", err))
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -49,7 +49,7 @@ func (r *Postgres) GetPreviousRank(ctx context.Context, projectID, taskID, rank 
 	}
 
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("read rank: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("read rank: %w", err))
 	}
 
 	return &row, nil
@@ -60,7 +60,7 @@ func (r *Postgres) GetNextRank(ctx context.Context, projectID, taskID, rank int)
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build rank query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build rank query: %w", err))
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -69,7 +69,7 @@ func (r *Postgres) GetNextRank(ctx context.Context, projectID, taskID, rank int)
 	}
 
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("read rank: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("read rank: %w", err))
 	}
 
 	return &row, nil
@@ -83,7 +83,7 @@ func (r *Postgres) GetLastColumnRank(
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build rank query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build rank query: %w", err))
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -92,7 +92,7 @@ func (r *Postgres) GetLastColumnRank(
 	}
 
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("read rank: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("read rank: %w", err))
 	}
 
 	return &row, nil
@@ -103,12 +103,12 @@ func (r *Postgres) ListTaskOrder(ctx context.Context, projectID int) ([]domain.T
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build task order query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build task order query: %w", err))
 	}
 
 	rows, err := pgxscan.All(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("read task order: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("read task order: %w", err))
 	}
 
 	tasks := lo.Map(rows, func(row bobgen.ListTaskOrderRow, _ int) domain.Task {
@@ -122,11 +122,11 @@ func (r *Postgres) UpdateTaskRanks(ctx context.Context, tasks []domain.Task) err
 	for _, task := range tasks {
 		query, args, err := bob.Build(ctx, bobgen.UpdateRank(task.Rank, task.ProjectID, task.ID))
 		if err != nil {
-			return postgres.MapError(ctx, fmt.Errorf("build update rank query: %w", err))
+			return postgres.MapError(fmt.Errorf("build update rank query: %w", err))
 		}
 
 		if _, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...); err != nil {
-			return postgres.MapError(ctx, fmt.Errorf("update rank: %w", err))
+			return postgres.MapError(fmt.Errorf("update rank: %w", err))
 		}
 	}
 
@@ -138,7 +138,7 @@ func (r *Postgres) UpdatePosition(ctx context.Context, task domain.Task) (domain
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return domain.Task{}, postgres.MapError(ctx, fmt.Errorf("build update position query: %w", err))
+		return domain.Task{}, postgres.MapError(fmt.Errorf("build update position query: %w", err))
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -147,7 +147,7 @@ func (r *Postgres) UpdatePosition(ctx context.Context, task domain.Task) (domain
 	}
 
 	if err != nil {
-		return domain.Task{}, postgres.MapError(ctx, fmt.Errorf("update position: %w", err))
+		return domain.Task{}, postgres.MapError(fmt.Errorf("update position: %w", err))
 	}
 
 	return updatedTaskToDomain(task, row), nil

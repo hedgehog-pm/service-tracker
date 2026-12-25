@@ -8,10 +8,11 @@ import (
 
 type Usecase struct {
 	projects projectRepository
+	members  memberRepository
 }
 
-func New(projects projectRepository) *Usecase {
-	return &Usecase{projects: projects}
+func New(projects projectRepository, members memberRepository) *Usecase {
+	return &Usecase{projects: projects, members: members}
 }
 
 func (u *Usecase) Get(ctx context.Context, id int) (domain.Project, error) {
@@ -39,25 +40,13 @@ func (u *Usecase) Delete(ctx context.Context, id int) error {
 }
 
 func (u *Usecase) ListMembers(ctx context.Context, projectID, limit, offset int) ([]int, error) {
-	if _, err := u.projects.GetProject(ctx, projectID); err != nil {
-		return nil, err
-	}
-
-	return u.projects.ListProjectMembers(ctx, projectID, limit, offset)
+	return u.members.ListProjectMembers(ctx, projectID, limit, offset)
 }
 
 func (u *Usecase) AddMember(ctx context.Context, projectID, userID int) error {
-	if _, err := u.projects.GetProject(ctx, projectID); err != nil {
-		return err
-	}
-
-	return u.projects.AddProjectMember(ctx, projectID, userID)
+	return u.members.AddProjectMember(ctx, projectID, userID)
 }
 
 func (u *Usecase) DeleteMember(ctx context.Context, projectID, userID int) error {
-	if _, err := u.projects.GetProject(ctx, projectID); err != nil {
-		return err
-	}
-
-	return u.projects.DeleteProjectMember(ctx, projectID, userID)
+	return u.members.DeleteProjectMember(ctx, projectID, userID)
 }

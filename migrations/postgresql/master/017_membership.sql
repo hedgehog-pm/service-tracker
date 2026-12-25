@@ -5,6 +5,8 @@ CREATE TABLE workspace_members (
     PRIMARY KEY (workspace_id, user_id)
 );
 
+-- Составные FK связывают участника проекта с тем же workspace.
+-- Для ссылки на пару полей PostgreSQL требует UNIQUE на оба поля.
 ALTER TABLE projects ADD UNIQUE (id, workspace_id);
 
 CREATE TABLE project_members (
@@ -16,6 +18,7 @@ CREATE TABLE project_members (
     FOREIGN KEY (workspace_id, user_id) REFERENCES workspace_members(workspace_id, user_id) ON DELETE CASCADE
 );
 
+-- Оба FK используют project_id, чтобы назначать задачи только участникам проекта.
 ALTER TABLE tasks ADD UNIQUE (id, project_id);
 
 CREATE TABLE task_assignees (

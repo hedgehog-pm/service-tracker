@@ -112,26 +112,26 @@ INSERT INTO
   )
 SELECT
   p.id,
-  $15/* created_by::null */,
+  $1/* created_by::null */,
   p.workflow_scheme_id,
   p.priority_scheme_id,
-  $1/* number */,
-  $2/* rank */,
-  $3/* title */,
-  $4/* description */,
-  $5/* task_type_id */,
-  $6/* workflow_id */,
-  $7/* status_id */,
-  $8/* priority_id */,
-  $9/* module_id::null */,
-  $10/* estimate_seconds::null */,
-  $11/* due_date::null */,
-  $12/* created_at */,
-  $13/* updated_at */
+  $2/* number */,
+  $3/* rank */,
+  $4/* title */,
+  $5/* description */,
+  $6/* task_type_id */,
+  $7/* workflow_id */,
+  $8/* status_id */,
+  $9/* priority_id */,
+  $10/* module_id::null */,
+  $11/* estimate_seconds::null */,
+  $12/* due_date::null */,
+  $13/* created_at */,
+  $14/* updated_at */
 FROM
   projects AS p
 WHERE
-  p.id = $14/* project_id */
+  p.id = $15/* project_id */
 RETURNING
   id,
   created_at,
@@ -323,11 +323,19 @@ LIMIT $4/* limit */
 OFFSET $5/* offset */;
 
 -- AddTaskAssignee
-INSERT INTO task_assignees (task_id, project_id, user_id)
-SELECT t.id, t.project_id, $3/* user_id */::INT FROM tasks AS t
-WHERE t.project_id = $1/* project_id */ AND t.id = $2/* task_id */
-ON CONFLICT (task_id, user_id) DO NOTHING;
+WITH task AS (
+  SELECT id, project_id FROM tasks
+  WHERE project_id = $1/* project_id */ AND id = $2/* task_id */
+), added AS (
+  INSERT INTO task_assignees (task_id, project_id, user_id)
+  SELECT id, project_id, $3/* user_id */::INT FROM task
+  ON CONFLICT (task_id, user_id) DO NOTHING
+)
+SELECT id FROM task;
 
 -- DeleteTaskAssignee
-DELETE FROM task_assignees
-WHERE project_id = $1 AND task_id = $2 AND user_id = $3;
+WITH removed AS (
+  DELETE FROM task_assignees
+  WHERE project_id = $1 AND task_id = $2 AND user_id = $3
+)
+SELECT id FROM tasks WHERE project_id = $1 AND id = $2;

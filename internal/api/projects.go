@@ -150,8 +150,12 @@ func projectToAPI(value domain.Project) generated.Project {
 	}
 }
 
-func (h *ProjectHandler) ListProjectMembers(ctx context.Context, request generated.ListProjectMembersRequestObject) (generated.ListProjectMembersResponseObject, error) {
+func (h *ProjectHandler) ListProjectMembers(
+	ctx context.Context,
+	request generated.ListProjectMembersRequestObject,
+) (generated.ListProjectMembersResponseObject, error) {
 	limit, offset := *request.Params.Limit, *request.Params.Offset
+
 	members, err := h.projects.ListMembers(ctx, request.ProjectID, limit, offset)
 	if err != nil {
 		return nil, err
@@ -162,13 +166,16 @@ func (h *ProjectHandler) ListProjectMembers(ctx context.Context, request generat
 	})
 
 	return generated.ListProjectMembers200JSONResponse(common.MemberList{
-		Items: items,
-		Limit: limit,
+		Items:  items,
+		Limit:  limit,
 		Offset: offset,
 	}), nil
 }
 
-func (h *ProjectHandler) AddProjectMember(ctx context.Context, request generated.AddProjectMemberRequestObject) (generated.AddProjectMemberResponseObject, error) {
+func (h *ProjectHandler) AddProjectMember(
+	ctx context.Context,
+	request generated.AddProjectMemberRequestObject,
+) (generated.AddProjectMemberResponseObject, error) {
 	if err := h.projects.AddMember(ctx, request.ProjectID, request.Body.UserID); err != nil {
 		return nil, err
 	}
@@ -176,7 +183,10 @@ func (h *ProjectHandler) AddProjectMember(ctx context.Context, request generated
 	return generated.AddProjectMember204Response{}, nil
 }
 
-func (h *ProjectHandler) DeleteProjectMember(ctx context.Context, request generated.DeleteProjectMemberRequestObject) (generated.DeleteProjectMemberResponseObject, error) {
+func (h *ProjectHandler) DeleteProjectMember(
+	ctx context.Context,
+	request generated.DeleteProjectMemberRequestObject,
+) (generated.DeleteProjectMemberResponseObject, error) {
 	if err := h.projects.DeleteMember(ctx, request.ProjectID, request.UserID); err != nil {
 		return nil, err
 	}

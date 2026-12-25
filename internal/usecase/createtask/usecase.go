@@ -29,6 +29,7 @@ type Params struct {
 //     используется приоритет по умолчанию из схемы приоритетов проекта.
 type Usecase struct {
 	tasks      taskRepository
+	order      taskOrderReader
 	projects   projectRepository
 	workflows  workflowReader
 	priorities priorityReader
@@ -37,6 +38,7 @@ type Usecase struct {
 
 func New(
 	tasks taskRepository,
+	order taskOrderReader,
 	projects projectRepository,
 	workflows workflowReader,
 	priorities priorityReader,
@@ -44,6 +46,7 @@ func New(
 ) *Usecase {
 	return &Usecase{
 		tasks:      tasks,
+		order:      order,
 		projects:   projects,
 		workflows:  workflows,
 		priorities: priorities,
@@ -103,6 +106,7 @@ func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
 		}
 
 		now := time.Now().UTC()
+
 		task, err = u.tasks.InsertTask(ctx, domain.Task{
 			CreatedBy:  &userID,
 			ProjectID:  params.ProjectID,
@@ -116,7 +120,6 @@ func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
 			CreatedAt:  now,
 			UpdatedAt:  now,
 		})
-
 		if err != nil {
 			return err
 		}
@@ -147,7 +150,7 @@ func (u *Usecase) priorityID(ctx context.Context, requested *int, schemeID int) 
 }
 
 func (u *Usecase) nextRank(ctx context.Context, projectID int) (int, error) {
-	last, err := u.tasks.GetLastRank(ctx, projectID)
+	last, err := u.order.GetLastRank(ctx, projectID)
 	if err != nil {
 		return 0, err
 	}
@@ -157,7 +160,7 @@ func (u *Usecase) nextRank(ctx context.Context, projectID int) (int, error) {
 		return rank, err
 	}
 
-	tasks, err := u.tasks.ListTaskOrder(ctx, projectID)
+	tasks, err := u.order.ListTaskOrder(ctx, projectID)
 	if err != nil {
 		return 0, err
 	}

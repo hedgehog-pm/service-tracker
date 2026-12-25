@@ -29,6 +29,7 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createboardcolumn"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createproject"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createtask"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/createworkspace"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/deleteboardcolumn"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/listboardcolumntasks"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/listboards"
@@ -84,7 +85,7 @@ func run(ctx context.Context) error {
 	priorities := priorityrepository.NewPostgres(db)
 	taskHandler := api.NewTaskHandler(
 		taskusecase.New(tasks),
-		createtask.New(tasks, projects, workflows, priorities, transactor),
+		createtask.New(tasks, tasks, projects, workflows, priorities, transactor),
 		listtasks.New(tasks),
 		updatetask.New(tasks, transactor),
 	)
@@ -99,7 +100,7 @@ func run(ctx context.Context) error {
 	modules := modulerepository.NewPostgres(db)
 	boards := boardrepository.NewPostgres(db)
 	projectHandler := api.NewProjectHandler(
-		projectusecase.New(projects),
+		projectusecase.New(projects, projects),
 		createproject.New(projects, boards, workflows, priorities, transactor),
 		projectsummary.New(projects),
 	)
@@ -127,7 +128,10 @@ func run(ctx context.Context) error {
 	)
 
 	workspaces := workspacerepository.NewPostgres(db)
-	workspaceHandler := api.NewWorkspaceHandler(workspace.New(workspaces, transactor))
+	workspaceHandler := api.NewWorkspaceHandler(
+		workspace.New(workspaces, workspaces),
+		createworkspace.New(workspaces, transactor),
+	)
 
 	server, err := api.NewServer(
 		projectHandler,

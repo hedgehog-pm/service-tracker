@@ -61,13 +61,13 @@ func (r *Postgres) ListProjectWorklogs(
 
 			return projectworklogs.Entry{
 				ID:               row.ID.V,
-				UserID:           userIDToPointer(row.UserID),
+				UserID:           nullToPointer(row.UserID),
 				TaskID:           row.TaskID.V,
 				TaskKey:          row.TaskKey.V,
 				TaskTitle:        row.TaskTitle.V,
 				StartedAt:        row.StartedAt.V,
 				TimeSpentSeconds: row.TimeSpentSeconds.V,
-				Comment:          commentToPointer(row.Comment),
+				Comment:          nullToPointer(row.Comment),
 			}, true
 		},
 	)

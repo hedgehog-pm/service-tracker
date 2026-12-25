@@ -61,17 +61,6 @@ components:
         error:
           type: string
   parameters:
-    UserID:
-      name: X-UserId
-      in: header
-      required: true
-      schema:
-        type: array
-        minItems: 1
-        maxItems: 1
-        items:
-          type: string
-          pattern: '^[1-9][0-9]*$'
     Limit:
       name: limit
       in: query

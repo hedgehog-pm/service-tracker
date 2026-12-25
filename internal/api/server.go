@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/labstack/echo/v5"
-	echomiddleware "github.com/oapi-codegen/echo-v5-middleware"
 
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/boards"
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/modules"
@@ -60,72 +59,43 @@ func NewServer(
 		return nil, fmt.Errorf("load priorities OpenAPI contract: %w", err)
 	}
 
-	validation, userMiddleware, err := newUserMiddleware()
-	if err != nil {
-		return nil, err
-	}
-
 	server := echo.New()
 	server.HTTPErrorHandler = HTTPErrorHandler
 	projects.RegisterHandlers(
-		server.Group(
-			"",
-			echomiddleware.OapiRequestValidatorWithOptions(projectSpec, validation),
-			userMiddleware,
-		),
+		server.Group("", requestValidator(projectSpec)),
 		projects.NewStrictHandler(projectHandler, nil),
 	)
 	statuses.RegisterHandlers(
-		server.Group(
-			"",
-			echomiddleware.OapiRequestValidatorWithOptions(statusSpec, validation),
-			userMiddleware,
-		),
+		server.Group("", requestValidator(statusSpec)),
 		statuses.NewStrictHandler(statusHandler, nil),
 	)
 	modules.RegisterHandlers(
-		server.Group(
-			"",
-			echomiddleware.OapiRequestValidatorWithOptions(moduleSpec, validation),
-			userMiddleware,
-		),
+		server.Group("", requestValidator(moduleSpec)),
 		modules.NewStrictHandler(moduleHandler, nil),
 	)
 
-	if err := registerTasks(server, taskHandler, taskWorklogHandler, validation, userMiddleware); err != nil {
+	if err := registerTasks(server, taskHandler, taskWorklogHandler); err != nil {
 		return nil, err
 	}
 
 	transitions.RegisterHandlers(
-		server.Group(
-			"",
-			echomiddleware.OapiRequestValidatorWithOptions(transitionsSpec, validation),
-			userMiddleware,
-		),
+		server.Group("", requestValidator(transitionsSpec)),
 		transitions.NewStrictHandler(transitionHandler, nil),
 	)
 	tasktypes.RegisterHandlers(
-		server.Group(
-			"",
-			echomiddleware.OapiRequestValidatorWithOptions(tasktypesSpec, validation),
-			userMiddleware,
-		),
+		server.Group("", requestValidator(tasktypesSpec)),
 		tasktypes.NewStrictHandler(taskTypeHandler, nil),
 	)
 	priorities.RegisterHandlers(
-		server.Group(
-			"",
-			echomiddleware.OapiRequestValidatorWithOptions(prioritiesSpec, validation),
-			userMiddleware,
-		),
+		server.Group("", requestValidator(prioritiesSpec)),
 		priorities.NewStrictHandler(priorityHandler, nil),
 	)
 
-	if err := registerBoards(server, boardHandler, validation, userMiddleware); err != nil {
+	if err := registerBoards(server, boardHandler); err != nil {
 		return nil, err
 	}
 
-	if err := registerWorkspaces(server, workspaceHandler, validation, userMiddleware); err != nil {
+	if err := registerWorkspaces(server, workspaceHandler); err != nil {
 		return nil, err
 	}
 
@@ -135,8 +105,6 @@ func NewServer(
 func registerBoards(
 	server *echo.Echo,
 	handler boards.StrictServerInterface,
-	validation *echomiddleware.Options,
-	userMiddleware echo.MiddlewareFunc,
 ) error {
 	boardSpec, err := boards.GetSpec()
 	if err != nil {
@@ -144,11 +112,7 @@ func registerBoards(
 	}
 
 	boards.RegisterHandlers(
-		server.Group(
-			"",
-			echomiddleware.OapiRequestValidatorWithOptions(boardSpec, validation),
-			userMiddleware,
-		),
+		server.Group("", requestValidator(boardSpec)),
 		boards.NewStrictHandler(handler, nil),
 	)
 
@@ -158,8 +122,6 @@ func registerBoards(
 func registerWorkspaces(
 	server *echo.Echo,
 	handler workspaces.StrictServerInterface,
-	validation *echomiddleware.Options,
-	userMiddleware echo.MiddlewareFunc,
 ) error {
 	workspaceSpec, err := workspaces.GetSpec()
 	if err != nil {
@@ -167,11 +129,7 @@ func registerWorkspaces(
 	}
 
 	workspaces.RegisterHandlers(
-		server.Group(
-			"",
-			echomiddleware.OapiRequestValidatorWithOptions(workspaceSpec, validation),
-			userMiddleware,
-		),
+		server.Group("", requestValidator(workspaceSpec)),
 		workspaces.NewStrictHandler(handler, nil),
 	)
 
@@ -182,8 +140,6 @@ func registerTasks(
 	server *echo.Echo,
 	taskHandler tasks.StrictServerInterface,
 	taskWorklogHandler taskworklogs.StrictServerInterface,
-	validation *echomiddleware.Options,
-	userMiddleware echo.MiddlewareFunc,
 ) error {
 	taskSpec, err := tasks.GetSpec()
 	if err != nil {
@@ -196,19 +152,11 @@ func registerTasks(
 	}
 
 	tasks.RegisterHandlers(
-		server.Group(
-			"",
-			echomiddleware.OapiRequestValidatorWithOptions(taskSpec, validation),
-			userMiddleware,
-		),
+		server.Group("", requestValidator(taskSpec)),
 		tasks.NewStrictHandler(taskHandler, nil),
 	)
 	taskworklogs.RegisterHandlers(
-		server.Group(
-			"",
-			echomiddleware.OapiRequestValidatorWithOptions(worklogSpec, validation),
-			userMiddleware,
-		),
+		server.Group("", requestValidator(worklogSpec)),
 		taskworklogs.NewStrictHandler(taskWorklogHandler, nil),
 	)
 

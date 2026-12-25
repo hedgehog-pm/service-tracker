@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/labstack/echo/v5"
-	echomiddleware "github.com/oapi-codegen/echo-v5-middleware"
 
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/boards"
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/modules"
@@ -45,16 +44,6 @@ func NewServer(
 		return nil, fmt.Errorf("load modules OpenAPI contract: %w", err)
 	}
 
-	taskSpec, err := tasks.GetSpec()
-	if err != nil {
-		return nil, fmt.Errorf("load tasks OpenAPI contract: %w", err)
-	}
-
-	worklogSpec, err := taskworklogs.GetSpec()
-	if err != nil {
-		return nil, fmt.Errorf("load task worklogs OpenAPI contract: %w", err)
-	}
-
 	transitionsSpec, err := transitions.GetSpec()
 	if err != nil {
 		return nil, fmt.Errorf("load transitions OpenAPI contract: %w", err)
@@ -73,36 +62,32 @@ func NewServer(
 	server := echo.New()
 	server.HTTPErrorHandler = HTTPErrorHandler
 	projects.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(projectSpec)),
+		server.Group("", requestValidator(projectSpec)),
 		projects.NewStrictHandler(projectHandler, nil),
 	)
 	statuses.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(statusSpec)),
+		server.Group("", requestValidator(statusSpec)),
 		statuses.NewStrictHandler(statusHandler, nil),
 	)
 	modules.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(moduleSpec)),
+		server.Group("", requestValidator(moduleSpec)),
 		modules.NewStrictHandler(moduleHandler, nil),
 	)
-	tasks.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(taskSpec)),
-		tasks.NewStrictHandler(taskHandler, nil),
-	)
-	taskworklogs.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(worklogSpec)),
-		taskworklogs.NewStrictHandler(taskWorklogHandler, nil),
-	)
+
+	if err := registerTasks(server, taskHandler, taskWorklogHandler); err != nil {
+		return nil, err
+	}
 
 	transitions.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(transitionsSpec)),
+		server.Group("", requestValidator(transitionsSpec)),
 		transitions.NewStrictHandler(transitionHandler, nil),
 	)
 	tasktypes.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(tasktypesSpec)),
+		server.Group("", requestValidator(tasktypesSpec)),
 		tasktypes.NewStrictHandler(taskTypeHandler, nil),
 	)
 	priorities.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(prioritiesSpec)),
+		server.Group("", requestValidator(prioritiesSpec)),
 		priorities.NewStrictHandler(priorityHandler, nil),
 	)
 
@@ -117,29 +102,62 @@ func NewServer(
 	return server, nil
 }
 
-func registerBoards(server *echo.Echo, handler boards.StrictServerInterface) error {
+func registerBoards(
+	server *echo.Echo,
+	handler boards.StrictServerInterface,
+) error {
 	boardSpec, err := boards.GetSpec()
 	if err != nil {
 		return fmt.Errorf("load boards OpenAPI contract: %w", err)
 	}
 
 	boards.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(boardSpec)),
+		server.Group("", requestValidator(boardSpec)),
 		boards.NewStrictHandler(handler, nil),
 	)
 
 	return nil
 }
 
-func registerWorkspaces(server *echo.Echo, handler workspaces.StrictServerInterface) error {
+func registerWorkspaces(
+	server *echo.Echo,
+	handler workspaces.StrictServerInterface,
+) error {
 	workspaceSpec, err := workspaces.GetSpec()
 	if err != nil {
 		return fmt.Errorf("load workspaces OpenAPI contract: %w", err)
 	}
 
 	workspaces.RegisterHandlers(
-		server.Group("", echomiddleware.OapiRequestValidator(workspaceSpec)),
+		server.Group("", requestValidator(workspaceSpec)),
 		workspaces.NewStrictHandler(handler, nil),
+	)
+
+	return nil
+}
+
+func registerTasks(
+	server *echo.Echo,
+	taskHandler tasks.StrictServerInterface,
+	taskWorklogHandler taskworklogs.StrictServerInterface,
+) error {
+	taskSpec, err := tasks.GetSpec()
+	if err != nil {
+		return fmt.Errorf("load tasks OpenAPI contract: %w", err)
+	}
+
+	worklogSpec, err := taskworklogs.GetSpec()
+	if err != nil {
+		return fmt.Errorf("load task worklogs OpenAPI contract: %w", err)
+	}
+
+	tasks.RegisterHandlers(
+		server.Group("", requestValidator(taskSpec)),
+		tasks.NewStrictHandler(taskHandler, nil),
+	)
+	taskworklogs.RegisterHandlers(
+		server.Group("", requestValidator(worklogSpec)),
+		taskworklogs.NewStrictHandler(taskWorklogHandler, nil),
 	)
 
 	return nil

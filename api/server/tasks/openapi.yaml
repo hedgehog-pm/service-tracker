@@ -7,6 +7,8 @@ paths:
     $ref: "#/x-paths/collection"
   /projects/{project_id}/tasks/{task_id}:
     $ref: "#/x-paths/item"
+  /projects/{project_id}/tasks/{task_id}/assignees/{user_id}:
+    $ref: "#/x-paths/assignee"
 components:
   schemas:
     Task:
@@ -14,6 +16,8 @@ components:
       additionalProperties: false
       required:
       - id
+      - created_by
+      - assignee_ids
       - project_id
       - number
       - key
@@ -28,6 +32,21 @@ components:
       - task_type_id
       - priority_id
       properties:
+        assignee_ids:
+          x-go-name: AssigneeIDs
+          type: array
+          uniqueItems: true
+          items:
+            type: integer
+            format: int32
+            x-go-type: int
+            minimum: 1
+        created_by:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+          nullable: true
         id:
           type: integer
           format: int32
@@ -95,6 +114,15 @@ components:
       - title
       - task_type_id
       properties:
+        assignee_ids:
+          x-go-name: AssigneeIDs
+          type: array
+          uniqueItems: true
+          items:
+            type: integer
+            format: int32
+            x-go-type: int
+            minimum: 1
         title:
           type: string
           minLength: 1
@@ -200,6 +228,20 @@ x-paths:
           minimum: 1
       - $ref: ../common/openapi.yaml#/components/parameters/Limit
       - $ref: ../common/openapi.yaml#/components/parameters/Offset
+      - name: created_by
+        in: query
+        schema:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+      - name: assignee_id
+        in: query
+        schema:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
       - name: status_id
         in: query
         schema:
@@ -384,5 +426,61 @@ x-paths:
           $ref: ../common/openapi.yaml#/components/responses/BadRequest
         '404':
           $ref: ../common/openapi.yaml#/components/responses/NotFound
+        '500':
+          $ref: ../common/openapi.yaml#/components/responses/InternalError
+
+  assignee:
+    put:
+      operationId: addTaskAssignee
+      tags:
+      - tasks
+      summary: Назначить исполнителя
+      parameters:
+      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
+      - $ref: ../common/openapi.yaml#/components/parameters/TaskID
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+      responses:
+        '204':
+          description: ""
+        '400':
+          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ../common/openapi.yaml#/components/responses/NotFound
+        '409':
+          $ref: ../common/openapi.yaml#/components/responses/Conflict
+        '500':
+          $ref: ../common/openapi.yaml#/components/responses/InternalError
+    delete:
+      operationId: deleteTaskAssignee
+      tags:
+      - tasks
+      summary: Снять назначение исполнителя
+      parameters:
+      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
+      - $ref: ../common/openapi.yaml#/components/parameters/TaskID
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+      responses:
+        '204':
+          description: ""
+        '400':
+          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ../common/openapi.yaml#/components/responses/NotFound
+        '409':
+          $ref: ../common/openapi.yaml#/components/responses/Conflict
         '500':
           $ref: ../common/openapi.yaml#/components/responses/InternalError

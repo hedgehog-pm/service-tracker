@@ -12,6 +12,8 @@ WHERE
 -- GetTask
 SELECT
   t.id,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids,
   t.project_id,
   p.key AS project_key,
   t.number,
@@ -37,6 +39,8 @@ WHERE
 -- GetTaskForUpdate
 SELECT
   t.id,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids,
   t.project_id,
   p.key AS project_key,
   t.number,
@@ -63,6 +67,8 @@ FOR UPDATE OF t;
 -- ListTasks
 SELECT
   t.id,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids,
   t.project_id,
   p.key AS project_key,
   t.number,
@@ -90,6 +96,7 @@ ORDER BY
 INSERT INTO
   tasks (
     project_id,
+    created_by,
     workflow_scheme_id,
     priority_scheme_id,
     number,
@@ -108,9 +115,9 @@ INSERT INTO
   )
 SELECT
   p.id,
+  $1,
   p.workflow_scheme_id,
   p.priority_scheme_id,
-  $1,
   $2,
   $3,
   $4,
@@ -122,11 +129,12 @@ SELECT
   $10,
   $11,
   $12,
-  $13
+  $13,
+  $14
 FROM
   projects AS p
 WHERE
-  p.id = $14
+  p.id = $15
 RETURNING
   id,
   created_at,
@@ -173,6 +181,8 @@ WHERE
 -- ListTaskOrder
 SELECT
   t.id,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids,
   t.project_id,
   p.key AS project_key,
   t.number,
@@ -277,6 +287,8 @@ RETURNING
 -- ListBoardColumnTasks
 SELECT
   t.id,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids,
   t.project_id,
   p.key AS project_key,
   t.number,
@@ -311,3 +323,30 @@ ORDER BY
   t.number
 LIMIT $5
 OFFSET $4;
+
+-- AddTaskAssignee
+WITH task AS (
+  SELECT id, project_id FROM tasks
+  WHERE project_id = $1 AND id = $2
+), added AS (
+  INSERT INTO task_assignees (task_id, project_id, user_id)
+  SELECT id, project_id, $3::INT FROM task
+  ON CONFLICT (task_id, user_id) DO NOTHING
+)
+SELECT id FROM task;
+
+-- DeleteTaskAssignee
+WITH removed AS (
+  DELETE FROM task_assignees
+  WHERE project_id = $1 AND task_id = $2 AND user_id = $3
+)
+SELECT id FROM tasks WHERE project_id = $1 AND id = $2;
+
+-- DeleteProjectAssignees
+DELETE FROM task_assignees WHERE project_id = $1 AND user_id = $2;
+
+-- DeleteWorkspaceAssignees
+DELETE FROM task_assignees AS a
+USING project_members AS m
+WHERE m.workspace_id = $1 AND m.user_id = $2
+  AND a.project_id = m.project_id AND a.user_id = m.user_id;

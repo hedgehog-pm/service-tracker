@@ -9,6 +9,8 @@ WHERE
 -- GetTask
 SELECT
   t.id,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids/* :[]int:notnull */,
   t.project_id,
   p.key AS project_key,
   t.number,
@@ -34,6 +36,8 @@ WHERE
 -- GetTaskForUpdate
 SELECT
   t.id,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids/* :[]int:notnull */,
   t.project_id,
   p.key AS project_key,
   t.number,
@@ -60,6 +64,8 @@ FOR UPDATE OF t;
 -- ListTasks
 SELECT
   t.id,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids/* :[]int:notnull */,
   t.project_id,
   p.key AS project_key,
   t.number,
@@ -87,6 +93,7 @@ ORDER BY
 INSERT INTO
   tasks (
     project_id,
+    created_by,
     workflow_scheme_id,
     priority_scheme_id,
     number,
@@ -105,25 +112,26 @@ INSERT INTO
   )
 SELECT
   p.id,
+  $1/* created_by::null */,
   p.workflow_scheme_id,
   p.priority_scheme_id,
-  $1/* number */,
-  $2/* rank */,
-  $3/* title */,
-  $4/* description */,
-  $5/* task_type_id */,
-  $6/* workflow_id */,
-  $7/* status_id */,
-  $8/* priority_id */,
-  $9/* module_id::null */,
-  $10/* estimate_seconds::null */,
-  $11/* due_date::null */,
-  $12/* created_at */,
-  $13/* updated_at */
+  $2/* number */,
+  $3/* rank */,
+  $4/* title */,
+  $5/* description */,
+  $6/* task_type_id */,
+  $7/* workflow_id */,
+  $8/* status_id */,
+  $9/* priority_id */,
+  $10/* module_id::null */,
+  $11/* estimate_seconds::null */,
+  $12/* due_date::null */,
+  $13/* created_at */,
+  $14/* updated_at */
 FROM
   projects AS p
 WHERE
-  p.id = $14/* project_id */
+  p.id = $15/* project_id */
 RETURNING
   id,
   created_at,
@@ -170,6 +178,8 @@ WHERE
 -- ListTaskOrder
 SELECT
   t.id,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids/* :[]int:notnull */,
   t.project_id,
   p.key AS project_key,
   t.number,
@@ -275,6 +285,8 @@ RETURNING
 -- ListBoardColumnTasks
 SELECT
   t.id,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids/* :[]int:notnull */,
   t.project_id,
   p.key AS project_key,
   t.number,
@@ -309,3 +321,30 @@ ORDER BY
   t.number
 LIMIT $4/* limit */
 OFFSET $5/* offset */;
+
+-- AddTaskAssignee
+WITH task AS (
+  SELECT id, project_id FROM tasks
+  WHERE project_id = $1/* project_id */ AND id = $2/* task_id */
+), added AS (
+  INSERT INTO task_assignees (task_id, project_id, user_id)
+  SELECT id, project_id, $3/* user_id */::INT FROM task
+  ON CONFLICT (task_id, user_id) DO NOTHING
+)
+SELECT id FROM task;
+
+-- DeleteTaskAssignee
+WITH removed AS (
+  DELETE FROM task_assignees
+  WHERE project_id = $1 AND task_id = $2 AND user_id = $3
+)
+SELECT id FROM tasks WHERE project_id = $1 AND id = $2;
+
+-- DeleteProjectAssignees
+DELETE FROM task_assignees WHERE project_id = $1 AND user_id = $2;
+
+-- DeleteWorkspaceAssignees
+DELETE FROM task_assignees AS a
+USING project_members AS m
+WHERE m.workspace_id = $1 AND m.user_id = $2
+  AND a.project_id = m.project_id AND a.user_id = m.user_id;

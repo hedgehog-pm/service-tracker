@@ -1,0 +1,128 @@
+package e2e
+
+import (
+	"net/http"
+	"testing"
+
+	"github.com/hedgehog-pm/service-tracker/internal/generated/api/projects"
+)
+
+func TestMembership(t *testing.T) {
+	db := StartPostgres(t).Migrate(t)
+	api := db.StartService(t).API()
+
+	t.Run("project membership", func(t *testing.T) {
+		checkProjectMembership(t, api)
+	})
+	t.Run("delete project member", func(t *testing.T) {
+		checkDeleteProjectMember(t, api)
+	})
+	t.Run("delete workspace member", func(t *testing.T) {
+		checkDeleteWorkspaceMember(t, api)
+	})
+	t.Run("rollback", func(t *testing.T) {
+		checkMembershipRollback(t, api, db)
+	})
+}
+
+func checkProjectMembership(t *testing.T, api *Client) {
+	workspaceID := api.CreateWorkspace(t, "Design")
+	workspace := api.WorkspaceMembers(workspaceID)
+	project := api.CreateProject(t, projects.CreateProject{
+		WorkspaceID: workspaceID,
+		Key:         "WEB",
+		Name:        "Website",
+	})
+	members := project.Members()
+
+	workspace.ExpectUsers(t, 1)
+	members.ExpectUsers(t, 1)
+	members.ExpectAddStatus(t, 2, http.StatusBadRequest)
+
+	workspace.Add(t, 2)
+	workspace.Add(t, 2)
+	workspace.ExpectUsers(t, 1, 2)
+
+	members.Add(t, 2)
+	members.Add(t, 2)
+	members.ExpectUsers(t, 1, 2)
+
+	api.Project(999999).Members().ExpectDeleteStatus(t, 2, http.StatusNotFound)
+	api.WorkspaceMembers(999999).ExpectDeleteStatus(t, 2, http.StatusNotFound)
+}
+
+func checkDeleteProjectMember(t *testing.T, api *Client) {
+	workspaceID := api.CreateWorkspace(t, "Engineering")
+	workspace := api.WorkspaceMembers(workspaceID)
+	workspace.Add(t, 2)
+
+	web := sharedTask(t, api, workspaceID, "WEB")
+	mobile := sharedTask(t, api, workspaceID, "MOBILE")
+	members := web.project.Members()
+
+	members.Delete(t, 2)
+	members.Delete(t, 2)
+
+	members.ExpectUsers(t, 1)
+	web.ExpectAddAssigneeStatus(t, 2, http.StatusBadRequest)
+	web.ExpectAssignees(t, 1)
+	mobile.ExpectAssignees(t, 1, 2)
+	workspace.ExpectUsers(t, 1, 2)
+}
+
+func checkDeleteWorkspaceMember(t *testing.T, api *Client) {
+	workspaceID := api.CreateWorkspace(t, "Engineering")
+	workspace := api.WorkspaceMembers(workspaceID)
+	workspace.Add(t, 2)
+
+	otherID := api.CreateWorkspace(t, "Support")
+	api.WorkspaceMembers(otherID).Add(t, 2)
+
+	web := sharedTask(t, api, workspaceID, "WEB")
+	mobile := sharedTask(t, api, workspaceID, "MOBILE")
+	support := sharedTask(t, api, otherID, "HELP")
+
+	workspace.Delete(t, 2)
+	workspace.Delete(t, 2)
+
+	workspace.ExpectUsers(t, 1)
+	web.project.Members().ExpectUsers(t, 1)
+	mobile.project.Members().ExpectUsers(t, 1)
+	web.ExpectAssignees(t, 1)
+	mobile.ExpectAssignees(t, 1)
+
+	support.project.Members().ExpectUsers(t, 1, 2)
+	support.ExpectAssignees(t, 1, 2)
+}
+
+func checkMembershipRollback(t *testing.T, api *Client, db MigratedPostgres) {
+	workspaceID := api.CreateWorkspace(t, "Engineering")
+	workspace := api.WorkspaceMembers(workspaceID)
+	workspace.Add(t, 2)
+	task := sharedTask(t, api, workspaceID, "WEB")
+
+	db.ApplyFixture(t, "testdata/protect_member.sql")
+	defer db.ApplyFixture(t, "testdata/unprotect_member.sql")
+
+	workspace.ExpectDeleteStatus(t, 2, http.StatusConflict)
+
+	workspace.ExpectUsers(t, 1, 2)
+	task.project.Members().ExpectUsers(t, 1, 2)
+	task.ExpectAssignees(t, 1, 2)
+}
+
+func sharedTask(t *testing.T, api *Client, workspaceID int, key string) *Task {
+	t.Helper()
+
+	project := api.CreateProject(t, projects.CreateProject{
+		WorkspaceID: workspaceID,
+		Key:         key,
+		Name:        key,
+	})
+	project.Members().Add(t, 2)
+
+	return project.AddTask(t, TaskSpec{
+		Title:       "Shared task",
+		AssigneeIDs: []int{1, 2},
+	})
+}

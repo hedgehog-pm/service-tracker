@@ -16,6 +16,7 @@ import (
 
 func (r *Postgres) InsertTask(ctx context.Context, task domain.Task) (domain.Task, error) {
 	q := bobgen.InsertTask(
+		pointerToNull(task.CreatedBy),
 		task.Number,
 		task.Rank,
 		task.Title,
@@ -34,12 +35,12 @@ func (r *Postgres) InsertTask(ctx context.Context, task domain.Task) (domain.Tas
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return domain.Task{}, postgres.MapError(ctx, fmt.Errorf("build insert task query: %w", err))
+		return domain.Task{}, postgres.MapError(fmt.Errorf("build insert task query: %w", err))
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return domain.Task{}, postgres.MapError(ctx, fmt.Errorf("insert task: %w", err))
+		return domain.Task{}, postgres.MapError(fmt.Errorf("insert task: %w", err))
 	}
 
 	return insertedTaskToDomain(task, row), nil
@@ -60,7 +61,7 @@ func (r *Postgres) UpdateTask(ctx context.Context, task domain.Task) (domain.Tas
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return domain.Task{}, postgres.MapError(ctx, fmt.Errorf("build update task query: %w", err))
+		return domain.Task{}, postgres.MapError(fmt.Errorf("build update task query: %w", err))
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -69,7 +70,7 @@ func (r *Postgres) UpdateTask(ctx context.Context, task domain.Task) (domain.Tas
 	}
 
 	if err != nil {
-		return domain.Task{}, postgres.MapError(ctx, fmt.Errorf("update task %d: %w", task.ID, err))
+		return domain.Task{}, postgres.MapError(fmt.Errorf("update task %d: %w", task.ID, err))
 	}
 
 	return updatedTaskToDomain(task, row), nil
@@ -86,7 +87,6 @@ func (r *Postgres) UpdateStatus(ctx context.Context, task domain.Task) (domain.T
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
 		return domain.Task{}, postgres.MapError(
-			ctx,
 			fmt.Errorf("build update task status query: %w", err),
 		)
 	}
@@ -97,7 +97,7 @@ func (r *Postgres) UpdateStatus(ctx context.Context, task domain.Task) (domain.T
 	}
 
 	if err != nil {
-		return domain.Task{}, postgres.MapError(ctx, fmt.Errorf("update task %d: %w", task.ID, err))
+		return domain.Task{}, postgres.MapError(fmt.Errorf("update task %d: %w", task.ID, err))
 	}
 
 	return updatedTaskToDomain(task, row), nil
@@ -106,12 +106,12 @@ func (r *Postgres) UpdateStatus(ctx context.Context, task domain.Task) (domain.T
 func (r *Postgres) DeleteTask(ctx context.Context, projectID, taskID int) error {
 	query, args, err := bob.Build(ctx, bobgen.DeleteTask(projectID, taskID))
 	if err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("build delete task query: %w", err))
+		return postgres.MapError(fmt.Errorf("build delete task query: %w", err))
 	}
 
 	result, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...)
 	if err != nil {
-		return postgres.MapDeleteError(ctx, fmt.Errorf("delete task %d: %w", taskID, err))
+		return postgres.MapDeleteError(fmt.Errorf("delete task %d: %w", taskID, err))
 	}
 
 	if result.RowsAffected() == 0 {

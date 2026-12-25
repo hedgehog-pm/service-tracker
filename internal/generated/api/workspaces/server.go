@@ -50,11 +50,20 @@ type ListWorkspacesParams struct {
 	Offset *externalRef0.Offset `form:"offset,omitempty" json:"offset,omitempty"`
 }
 
+// ListWorkspaceMembersParams defines parameters for ListWorkspaceMembers.
+type ListWorkspaceMembersParams struct {
+	Limit  *externalRef0.Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+	Offset *externalRef0.Offset `form:"offset,omitempty" json:"offset,omitempty"`
+}
+
 // CreateWorkspaceJSONRequestBody defines body for CreateWorkspace for application/json ContentType.
 type CreateWorkspaceJSONRequestBody = CreateWorkspace
 
 // UpdateWorkspaceJSONRequestBody defines body for UpdateWorkspace for application/json ContentType.
 type UpdateWorkspaceJSONRequestBody = UpdateWorkspace
+
+// AddWorkspaceMemberJSONRequestBody defines body for AddWorkspaceMember for application/json ContentType.
+type AddWorkspaceMemberJSONRequestBody = externalRef0.Member
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
@@ -73,6 +82,15 @@ type ServerInterface interface {
 	// UpdateWorkspace Переименовать рабочее пространство
 	// (PUT /workspaces/{workspace_id})
 	UpdateWorkspace(ctx *echo.Context, workspaceID int) error
+	// ListWorkspaceMembers Получить участников
+	// (GET /workspaces/{workspace_id}/members)
+	ListWorkspaceMembers(ctx *echo.Context, workspaceID int, params ListWorkspaceMembersParams) error
+	// AddWorkspaceMember Добавить участника
+	// (POST /workspaces/{workspace_id}/members)
+	AddWorkspaceMember(ctx *echo.Context, workspaceID int) error
+	// DeleteWorkspaceMember Исключить участника
+	// (DELETE /workspaces/{workspace_id}/members/{user_id})
+	DeleteWorkspaceMember(ctx *echo.Context, workspaceID int, userID int) error
 }
 
 // ServerInterfaceWrapper converts echo contexts to parameters.
@@ -162,6 +180,78 @@ func (w *ServerInterfaceWrapper) UpdateWorkspace(ctx *echo.Context) error {
 	return err
 }
 
+// ListWorkspaceMembers converts echo context to params.
+func (w *ServerInterfaceWrapper) ListWorkspaceMembers(ctx *echo.Context) error {
+	var err error
+	// ------------- Path parameter "workspace_id" -------------
+	var workspaceID int
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspace_id", ctx.Param("workspace_id"), &workspaceID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter workspace_id: %s", err))
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListWorkspaceMembersParams
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", ctx.QueryParams(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int32"})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter limit: %s", err))
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", ctx.QueryParams(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: "int32"})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter offset: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListWorkspaceMembers(ctx, workspaceID, params)
+	return err
+}
+
+// AddWorkspaceMember converts echo context to params.
+func (w *ServerInterfaceWrapper) AddWorkspaceMember(ctx *echo.Context) error {
+	var err error
+	// ------------- Path parameter "workspace_id" -------------
+	var workspaceID int
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspace_id", ctx.Param("workspace_id"), &workspaceID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter workspace_id: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.AddWorkspaceMember(ctx, workspaceID)
+	return err
+}
+
+// DeleteWorkspaceMember converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteWorkspaceMember(ctx *echo.Context) error {
+	var err error
+	// ------------- Path parameter "workspace_id" -------------
+	var workspaceID int
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspace_id", ctx.Param("workspace_id"), &workspaceID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter workspace_id: %s", err))
+	}
+
+	// ------------- Path parameter "user_id" -------------
+	var userID int
+
+	err = runtime.BindStyledParameterWithOptions("simple", "user_id", ctx.Param("user_id"), &userID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter user_id: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteWorkspaceMember(ctx, workspaceID, userID)
+	return err
+}
+
 // This is a simple interface which specifies echo.Route addition functions which
 // are present on both echo.Echo and echo.Group, since we want to allow using
 // either of them for path registration
@@ -214,6 +304,9 @@ func RegisterHandlersWithOptions(router EchoRouter, si ServerInterface, options 
 	router.DELETE(options.BaseURL+"/workspaces/:workspace_id", wrapper.DeleteWorkspace, options.OperationMiddlewares["deleteWorkspace"]...)
 	router.GET(options.BaseURL+"/workspaces/:workspace_id", wrapper.GetWorkspace, options.OperationMiddlewares["getWorkspace"]...)
 	router.PUT(options.BaseURL+"/workspaces/:workspace_id", wrapper.UpdateWorkspace, options.OperationMiddlewares["updateWorkspace"]...)
+	router.DELETE(options.BaseURL+"/workspaces/:workspace_id/members/:user_id", wrapper.DeleteWorkspaceMember, options.OperationMiddlewares["deleteWorkspaceMember"]...)
+	router.GET(options.BaseURL+"/workspaces/:workspace_id/members", wrapper.ListWorkspaceMembers, options.OperationMiddlewares["listWorkspaceMembers"]...)
+	router.POST(options.BaseURL+"/workspaces/:workspace_id/members", wrapper.AddWorkspaceMember, options.OperationMiddlewares["addWorkspaceMember"]...)
 
 }
 
@@ -251,6 +344,22 @@ func (response ListWorkspaces400JSONResponse) VisitListWorkspacesResponse(w http
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWorkspaces401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response ListWorkspaces401JSONResponse) VisitListWorkspacesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -305,6 +414,22 @@ func (response CreateWorkspace400JSONResponse) VisitCreateWorkspaceResponse(w ht
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateWorkspace401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response CreateWorkspace401JSONResponse) VisitCreateWorkspaceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -369,6 +494,22 @@ func (response DeleteWorkspace400JSONResponse) VisitDeleteWorkspaceResponse(w ht
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteWorkspace401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response DeleteWorkspace401JSONResponse) VisitDeleteWorkspaceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -459,6 +600,22 @@ func (response GetWorkspace400JSONResponse) VisitGetWorkspaceResponse(w http.Res
 	return err
 }
 
+type GetWorkspace401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response GetWorkspace401JSONResponse) VisitGetWorkspaceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetWorkspace404JSONResponse struct {
 	externalRef0.NotFoundJSONResponse
 }
@@ -530,6 +687,22 @@ func (response UpdateWorkspace400JSONResponse) VisitUpdateWorkspaceResponse(w ht
 	return err
 }
 
+type UpdateWorkspace401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response UpdateWorkspace401JSONResponse) VisitUpdateWorkspaceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type UpdateWorkspace404JSONResponse struct {
 	externalRef0.NotFoundJSONResponse
 }
@@ -578,6 +751,255 @@ func (response UpdateWorkspace500JSONResponse) VisitUpdateWorkspaceResponse(w ht
 	return err
 }
 
+type ListWorkspaceMembersRequestObject struct {
+	WorkspaceID int `json:"workspace_id"`
+	Params      ListWorkspaceMembersParams
+}
+
+type ListWorkspaceMembersResponseObject interface {
+	VisitListWorkspaceMembersResponse(w http.ResponseWriter) error
+}
+
+type ListWorkspaceMembers200JSONResponse externalRef0.MemberList
+
+func (response ListWorkspaceMembers200JSONResponse) VisitListWorkspaceMembersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWorkspaceMembers400JSONResponse struct {
+	externalRef0.BadRequestJSONResponse
+}
+
+func (response ListWorkspaceMembers400JSONResponse) VisitListWorkspaceMembersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWorkspaceMembers401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response ListWorkspaceMembers401JSONResponse) VisitListWorkspaceMembersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWorkspaceMembers404JSONResponse struct {
+	externalRef0.NotFoundJSONResponse
+}
+
+func (response ListWorkspaceMembers404JSONResponse) VisitListWorkspaceMembersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWorkspaceMembers500JSONResponse struct {
+	externalRef0.InternalErrorJSONResponse
+}
+
+func (response ListWorkspaceMembers500JSONResponse) VisitListWorkspaceMembersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddWorkspaceMemberRequestObject struct {
+	WorkspaceID int `json:"workspace_id"`
+	Body        *AddWorkspaceMemberJSONRequestBody
+}
+
+type AddWorkspaceMemberResponseObject interface {
+	VisitAddWorkspaceMemberResponse(w http.ResponseWriter) error
+}
+
+type AddWorkspaceMember204Response struct {
+}
+
+func (response AddWorkspaceMember204Response) VisitAddWorkspaceMemberResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type AddWorkspaceMember400JSONResponse struct {
+	externalRef0.BadRequestJSONResponse
+}
+
+func (response AddWorkspaceMember400JSONResponse) VisitAddWorkspaceMemberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddWorkspaceMember401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response AddWorkspaceMember401JSONResponse) VisitAddWorkspaceMemberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddWorkspaceMember404JSONResponse struct {
+	externalRef0.NotFoundJSONResponse
+}
+
+func (response AddWorkspaceMember404JSONResponse) VisitAddWorkspaceMemberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddWorkspaceMember500JSONResponse struct {
+	externalRef0.InternalErrorJSONResponse
+}
+
+func (response AddWorkspaceMember500JSONResponse) VisitAddWorkspaceMemberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteWorkspaceMemberRequestObject struct {
+	WorkspaceID int `json:"workspace_id"`
+	UserID      int `json:"user_id"`
+}
+
+type DeleteWorkspaceMemberResponseObject interface {
+	VisitDeleteWorkspaceMemberResponse(w http.ResponseWriter) error
+}
+
+type DeleteWorkspaceMember204Response struct {
+}
+
+func (response DeleteWorkspaceMember204Response) VisitDeleteWorkspaceMemberResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteWorkspaceMember400JSONResponse struct {
+	externalRef0.BadRequestJSONResponse
+}
+
+func (response DeleteWorkspaceMember400JSONResponse) VisitDeleteWorkspaceMemberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteWorkspaceMember401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response DeleteWorkspaceMember401JSONResponse) VisitDeleteWorkspaceMemberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteWorkspaceMember404JSONResponse struct {
+	externalRef0.NotFoundJSONResponse
+}
+
+func (response DeleteWorkspaceMember404JSONResponse) VisitDeleteWorkspaceMemberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteWorkspaceMember500JSONResponse struct {
+	externalRef0.InternalErrorJSONResponse
+}
+
+func (response DeleteWorkspaceMember500JSONResponse) VisitDeleteWorkspaceMemberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 	// ListWorkspaces Получить список рабочих пространств
@@ -595,6 +1017,15 @@ type StrictServerInterface interface {
 	// UpdateWorkspace Переименовать рабочее пространство
 	// (PUT /workspaces/{workspace_id})
 	UpdateWorkspace(ctx context.Context, request UpdateWorkspaceRequestObject) (UpdateWorkspaceResponseObject, error)
+	// ListWorkspaceMembers Получить участников
+	// (GET /workspaces/{workspace_id}/members)
+	ListWorkspaceMembers(ctx context.Context, request ListWorkspaceMembersRequestObject) (ListWorkspaceMembersResponseObject, error)
+	// AddWorkspaceMember Добавить участника
+	// (POST /workspaces/{workspace_id}/members)
+	AddWorkspaceMember(ctx context.Context, request AddWorkspaceMemberRequestObject) (AddWorkspaceMemberResponseObject, error)
+	// DeleteWorkspaceMember Исключить участника
+	// (DELETE /workspaces/{workspace_id}/members/{user_id})
+	DeleteWorkspaceMember(ctx context.Context, request DeleteWorkspaceMemberRequestObject) (DeleteWorkspaceMemberResponseObject, error)
 }
 
 type StrictHandlerFunc func(ctx *echo.Context, request any) (any, error)
@@ -764,30 +1195,129 @@ func (sh *strictHandler) UpdateWorkspace(ctx *echo.Context, workspaceID int) err
 	return nil
 }
 
+// ListWorkspaceMembers operation middleware
+func (sh *strictHandler) ListWorkspaceMembers(ctx *echo.Context, workspaceID int, params ListWorkspaceMembersParams) error {
+	var request ListWorkspaceMembersRequestObject
+
+	request.WorkspaceID = workspaceID
+	request.Params = params
+
+	handler := func(ctx *echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListWorkspaceMembers(ctx.Request().Context(), request.(ListWorkspaceMembersRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListWorkspaceMembers")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListWorkspaceMembersResponseObject); ok {
+		return validResponse.VisitListWorkspaceMembersResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// AddWorkspaceMember operation middleware
+func (sh *strictHandler) AddWorkspaceMember(ctx *echo.Context, workspaceID int) error {
+	var request AddWorkspaceMemberRequestObject
+
+	request.WorkspaceID = workspaceID
+
+	var body AddWorkspaceMemberJSONRequestBody
+	var err error
+	if _, ok := ctx.Echo().Binder.(*echo.DefaultBinder); ok {
+		// Bind only the request body, so that path and query parameters
+		// are not also bound into the body struct.
+		err = echo.BindBody(ctx, &body)
+	} else {
+		// A custom binder is installed on the Echo instance; defer to it
+		// entirely, since echo.Binder does not expose body-only binding.
+		err = ctx.Bind(&body)
+	}
+	if err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx *echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.AddWorkspaceMember(ctx.Request().Context(), request.(AddWorkspaceMemberRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AddWorkspaceMember")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(AddWorkspaceMemberResponseObject); ok {
+		return validResponse.VisitAddWorkspaceMemberResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteWorkspaceMember operation middleware
+func (sh *strictHandler) DeleteWorkspaceMember(ctx *echo.Context, workspaceID int, userID int) error {
+	var request DeleteWorkspaceMemberRequestObject
+
+	request.WorkspaceID = workspaceID
+	request.UserID = userID
+
+	handler := func(ctx *echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteWorkspaceMember(ctx.Request().Context(), request.(DeleteWorkspaceMemberRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteWorkspaceMember")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteWorkspaceMemberResponseObject); ok {
+		return validResponse.VisitDeleteWorkspaceMemberResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // Base64 encoded, compressed with deflate, json marshaled OpenAPI spec.
 // Stored as a slice of fixed-width chunks rather than one concatenated
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"7Jjdbts2FMdfJTjbJWupaXoxXbb7QIFgG4YNvQgCg5OOHbYSqVBUVsMQkI8Nu9k7FMNeoCtqzGhX5xWo",
-	"NxpI+UNWLMeJ1cQZchNYInV4ePjjOeefPvgiigVHrhLw+hBTSSNUKO0TjVk7QXmEsu2LKBK8LWLk5u0u",
-	"i5gyUxgHDw5TlD0gwGmE4EFoBwkk/gFG1MwKsEPTUIH32CXQETKiCjxgXD3aBgIRfcWiNAJv23UJRIwX",
-	"Tw8JqF6MxUTsogQCrx50xYPZW8gyssTL7zqdBGvdFMXoQj8XujlxzF3JsYyAxCQWPMFLgvmEBj/gYYqJ",
-	"ddUXXCFXxSdxyHyqmODOi0Rw827m7OcSO+DBZ87sCJ1iNHHqF/tKSiEL9wJMfMliYx48gKWhfCp4J2T+",
-	"Bnv4jCuUnIbF5xvr5rdCfS1SHtyuh9mEeovmU4lU4XMhXyYx9dH6EwTMzKbh91LEKBUzFHdomCCBuPSq",
-	"P75OfXM/dpF31UH56iZKMt6F4jYcpkxiAN5e8c3+dJb4+QX6ygTupzjYFFeu6wSzZ1ufPlbKa+Rae2EB",
-	"kBU2tMsSddVNKYzmfyxjcha6bOoHlZL2zHM4qR2NFgIyyedef+3UXQmq3TGZlrXxOosifNldvFrMfRFY",
-	"ApAb1/eA8SMasqDNeJwaR7hQ7Y7NJQT8SX4mwMaJsI12zf0qNPM7npBEACcuLmfMekWganwSBDOd8Y6w",
-	"hpgKzdiPkvovUW79MsHChPMIZVKkI7e13XLtCRbBAg8etdzWIyAQU3VgY+GUvvX60C0O2kTL5sxnAXhg",
-	"sH5eXqLczewtJnY2xbms28nIGibGrUi2X+kKtl23sUowf79rKtOO69bZmTrmrNSrZAQer2dsvmTbopRG",
-	"EZU98EC/1iP9IT/Lf9fD/DT/Yys/0ed6mJ/okX6/lR/rN/pvPbKjv23p8/xYj/KT/NQOfDS/9FsgoGjX",
-	"nD2U6NnPCMQiWcBPtQwW3GOinoig19gpVVfJ5i+YkilmFyB52DwkNwLIjvvFOsamXecnZu1PPdL/6Hf6",
-	"TUHaDK6BHtTApUd1eGWknK2c/vR3mwVZoTJCVHiRvy/t+zJ/lQRmVYxJiTMRUzYOVY7K0mbNfmRB4top",
-	"9vKJ+dlZx9i02b47KP5lMNQfxklPn+dnlreRHqzLJVlcNb9BdWeQc+9sGmwM4xstuasBt6XPzZ+hfqcH",
-	"+mN+qof5r3qo35t0qkf5cX62pBKnC5CsisDNo7L5tqC655Xagvv7cFfS+ms9yI/1QA/1v+aS6JF+21C3",
-	"kRlIpzrJF2GIfnFuNTIpXE0mtVpOsUFnvMFWj0ZhnfK5IJGu9vmGyqMVNjEjY5k0upKhDZNF/r0sahKM",
-	"+YR1JUP1yao5vpqWQua/Z8tET/A/FD1r0bFzXUP1VXHjILtxkdO9FznkDmB7Y0XzloRNei9sNlzY3Kfu",
-	"xLktIZP9NwA=",
+	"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",
+	"6DQ53QKGTvjSD51Ko3aBA6clrAvAeo4BUxT9OwA=",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

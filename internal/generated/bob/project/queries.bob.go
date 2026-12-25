@@ -791,3 +791,468 @@ func (o getProjectSummary) subExpr(from, to int) bob.Expression {
 func (o getProjectSummary) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
 	return o.subExpr(0, len(getProjectSummarySQL)).WriteSQL(ctx, w, d, start)
 }
+
+var listProjectMembersSQL = formattedQueries_queries[2671:2836]
+
+type ListProjectMembersQuery = orm.ModQuery[*dialect.SelectQuery, listProjectMembers, []int, [][]int, listProjectMembersTransformer]
+
+func ListProjectMembers(Offset int, Limit int, ProjectID int) *ListProjectMembersQuery {
+	var expressionTypArgs listProjectMembers
+
+	expressionTypArgs.Offset = psql.Arg(Offset)
+	expressionTypArgs.Limit = psql.Arg(Limit)
+	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
+
+	return &ListProjectMembersQuery{
+		Query: orm.Query[listProjectMembers, []int, [][]int, listProjectMembersTransformer]{
+			ExecQuery: orm.ExecQuery[listProjectMembers]{
+				BaseQuery: bob.BaseQuery[listProjectMembers]{
+					Expression: expressionTypArgs,
+					Dialect:    dialect.Dialect,
+					QueryType:  bob.QueryTypeSelect,
+				},
+			},
+			Scanner: scan.ColumnMapper[[]int]("members"),
+		},
+		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
+			q.AppendSelect(expressionTypArgs.subExpr(7, 130))
+			q.SetTable(expressionTypArgs.subExpr(136, 149))
+			q.AppendWhere(expressionTypArgs.subExpr(156, 165))
+		}),
+		Build: psql.Select,
+	}
+}
+
+type ListProjectMembersRow = struct {
+	Members []int `db:"members"`
+}
+
+type listProjectMembersTransformer = bob.SliceTransformer[[]int, [][]int]
+
+type listProjectMembers struct {
+	Offset    bob.Expression
+	Limit     bob.Expression
+	ProjectID bob.Expression
+}
+
+func (o listProjectMembers) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "offset",
+			Start:      106,
+			Stop:       108,
+			Expression: o.Offset,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "limit",
+			Start:      115,
+			Stop:       117,
+			Expression: o.Limit,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "projectID",
+			Start:      163,
+			Stop:       165,
+			Expression: o.ProjectID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o listProjectMembers) raw(from, to int) string {
+	return listProjectMembersSQL[from:to]
+}
+
+func (o listProjectMembers) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(listProjectMembersSQL, from, to, o.args())
+}
+
+func (o listProjectMembers) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(listProjectMembersSQL)).WriteSQL(ctx, w, d, start)
+}
+
+var addProjectMemberSQL = formattedQueries_queries[2859:3136]
+
+type AddProjectMemberQuery = orm.ModQuery[*dialect.SelectQuery, addProjectMember, int, []int, addProjectMemberTransformer]
+
+func AddProjectMember(ProjectID int, UserID int) *AddProjectMemberQuery {
+	var expressionTypArgs addProjectMember
+
+	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
+	expressionTypArgs.UserID = psql.Arg(UserID)
+
+	return &AddProjectMemberQuery{
+		Query: orm.Query[addProjectMember, int, []int, addProjectMemberTransformer]{
+			ExecQuery: orm.ExecQuery[addProjectMember]{
+				BaseQuery: bob.BaseQuery[addProjectMember]{
+					Expression: expressionTypArgs,
+					Dialect:    dialect.Dialect,
+					QueryType:  bob.QueryTypeSelect,
+				},
+			},
+			Scanner: scan.ColumnMapper[int]("id"),
+		},
+		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
+			q.AppendCTE(expressionTypArgs.subExpr(5, 72))
+			q.AppendCTE(expressionTypArgs.subExpr(74, 255))
+			q.AppendSelect(expressionTypArgs.subExpr(263, 265))
+			q.SetTable(expressionTypArgs.subExpr(271, 277))
+		}),
+		Build: psql.Select,
+	}
+}
+
+type AddProjectMemberRow = struct {
+	ID int `db:"id"`
+}
+
+type addProjectMemberTransformer = bob.SliceTransformer[int, []int]
+
+type addProjectMember struct {
+	ProjectID bob.Expression
+	UserID    bob.Expression
+}
+
+func (o addProjectMember) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "projectID",
+			Start:      68,
+			Stop:       70,
+			Expression: o.ProjectID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      182,
+			Stop:       184,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o addProjectMember) raw(from, to int) string {
+	return addProjectMemberSQL[from:to]
+}
+
+func (o addProjectMember) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(addProjectMemberSQL, from, to, o.args())
+}
+
+func (o addProjectMember) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(addProjectMemberSQL)).WriteSQL(ctx, w, d, start)
+}
+
+var deleteProjectMemberSQL = formattedQueries_queries[3162:3288]
+
+type DeleteProjectMemberQuery = orm.ModQuery[*dialect.SelectQuery, deleteProjectMember, int, []int, deleteProjectMemberTransformer]
+
+func DeleteProjectMember(ID int, UserID int) *DeleteProjectMemberQuery {
+	var expressionTypArgs deleteProjectMember
+
+	expressionTypArgs.ID = psql.Arg(ID)
+	expressionTypArgs.UserID = psql.Arg(UserID)
+
+	return &DeleteProjectMemberQuery{
+		Query: orm.Query[deleteProjectMember, int, []int, deleteProjectMemberTransformer]{
+			ExecQuery: orm.ExecQuery[deleteProjectMember]{
+				BaseQuery: bob.BaseQuery[deleteProjectMember]{
+					Expression: expressionTypArgs,
+					Dialect:    dialect.Dialect,
+					QueryType:  bob.QueryTypeSelect,
+				},
+			},
+			Scanner: scan.ColumnMapper[int]("id"),
+		},
+		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
+			q.AppendCTE(expressionTypArgs.subExpr(5, 88))
+			q.AppendSelect(expressionTypArgs.subExpr(96, 98))
+			q.SetTable(expressionTypArgs.subExpr(104, 112))
+			q.AppendWhere(expressionTypArgs.subExpr(119, 126))
+		}),
+		Build: psql.Select,
+	}
+}
+
+type DeleteProjectMemberRow = struct {
+	ID int `db:"id"`
+}
+
+type deleteProjectMemberTransformer = bob.SliceTransformer[int, []int]
+
+type deleteProjectMember struct {
+	ID     bob.Expression
+	UserID bob.Expression
+}
+
+func (o deleteProjectMember) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "id",
+			Start:      67,
+			Stop:       69,
+			Expression: o.ID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      84,
+			Stop:       86,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "id",
+			Start:      124,
+			Stop:       126,
+			Expression: o.ID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o deleteProjectMember) raw(from, to int) string {
+	return deleteProjectMemberSQL[from:to]
+}
+
+func (o deleteProjectMember) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(deleteProjectMemberSQL, from, to, o.args())
+}
+
+func (o deleteProjectMember) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(deleteProjectMemberSQL)).WriteSQL(ctx, w, d, start)
+}
+
+var lockProjectMemberSQL = formattedQueries_queries[3312:3397]
+
+type LockProjectMemberQuery = orm.ModQuery[*dialect.SelectQuery, lockProjectMember, int, []int, lockProjectMemberTransformer]
+
+func LockProjectMember(ProjectID int, UserID int) *LockProjectMemberQuery {
+	var expressionTypArgs lockProjectMember
+
+	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
+	expressionTypArgs.UserID = psql.Arg(UserID)
+
+	return &LockProjectMemberQuery{
+		Query: orm.Query[lockProjectMember, int, []int, lockProjectMemberTransformer]{
+			ExecQuery: orm.ExecQuery[lockProjectMember]{
+				BaseQuery: bob.BaseQuery[lockProjectMember]{
+					Expression: expressionTypArgs,
+					Dialect:    dialect.Dialect,
+					QueryType:  bob.QueryTypeSelect,
+				},
+			},
+			Scanner: scan.ColumnMapper[int]("user_id"),
+		},
+		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
+			q.AppendLock(clause.Lock{Strength: "UPDATE", Tables: []interface{}(nil), Wait: ""})
+			q.AppendSelect(expressionTypArgs.subExpr(7, 14))
+			q.SetTable(expressionTypArgs.subExpr(20, 35))
+			q.AppendWhere(expressionTypArgs.subExpr(42, 74))
+		}),
+		Build: psql.Select,
+	}
+}
+
+type LockProjectMemberRow = struct {
+	UserID int `db:"user_id"`
+}
+
+type lockProjectMemberTransformer = bob.SliceTransformer[int, []int]
+
+type lockProjectMember struct {
+	ProjectID bob.Expression
+	UserID    bob.Expression
+}
+
+func (o lockProjectMember) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "projectID",
+			Start:      55,
+			Stop:       57,
+			Expression: o.ProjectID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      72,
+			Stop:       74,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o lockProjectMember) raw(from, to int) string {
+	return lockProjectMemberSQL[from:to]
+}
+
+func (o lockProjectMember) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(lockProjectMemberSQL, from, to, o.args())
+}
+
+func (o lockProjectMember) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(lockProjectMemberSQL)).WriteSQL(ctx, w, d, start)
+}
+
+var lockWorkspaceProjectMembersSQL = formattedQueries_queries[3431:3541]
+
+type LockWorkspaceProjectMembersQuery = orm.ModQuery[*dialect.SelectQuery, lockWorkspaceProjectMembers, int, []int, lockWorkspaceProjectMembersTransformer]
+
+func LockWorkspaceProjectMembers(WorkspaceID int, UserID int) *LockWorkspaceProjectMembersQuery {
+	var expressionTypArgs lockWorkspaceProjectMembers
+
+	expressionTypArgs.WorkspaceID = psql.Arg(WorkspaceID)
+	expressionTypArgs.UserID = psql.Arg(UserID)
+
+	return &LockWorkspaceProjectMembersQuery{
+		Query: orm.Query[lockWorkspaceProjectMembers, int, []int, lockWorkspaceProjectMembersTransformer]{
+			ExecQuery: orm.ExecQuery[lockWorkspaceProjectMembers]{
+				BaseQuery: bob.BaseQuery[lockWorkspaceProjectMembers]{
+					Expression: expressionTypArgs,
+					Dialect:    dialect.Dialect,
+					QueryType:  bob.QueryTypeSelect,
+				},
+			},
+			Scanner: scan.ColumnMapper[int]("project_id"),
+		},
+		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
+			q.AppendLock(clause.Lock{Strength: "UPDATE", Tables: []interface{}(nil), Wait: ""})
+			q.AppendSelect(expressionTypArgs.subExpr(7, 17))
+			q.SetTable(expressionTypArgs.subExpr(23, 38))
+			q.AppendWhere(expressionTypArgs.subExpr(45, 79))
+			q.AppendOrder(expressionTypArgs.subExpr(89, 99))
+		}),
+		Build: psql.Select,
+	}
+}
+
+type LockWorkspaceProjectMembersRow = struct {
+	ProjectID int `db:"project_id"`
+}
+
+type lockWorkspaceProjectMembersTransformer = bob.SliceTransformer[int, []int]
+
+type lockWorkspaceProjectMembers struct {
+	WorkspaceID bob.Expression
+	UserID      bob.Expression
+}
+
+func (o lockWorkspaceProjectMembers) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "workspaceID",
+			Start:      60,
+			Stop:       62,
+			Expression: o.WorkspaceID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      77,
+			Stop:       79,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o lockWorkspaceProjectMembers) raw(from, to int) string {
+	return lockWorkspaceProjectMembersSQL[from:to]
+}
+
+func (o lockWorkspaceProjectMembers) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(lockWorkspaceProjectMembersSQL, from, to, o.args())
+}
+
+func (o lockWorkspaceProjectMembers) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(lockWorkspaceProjectMembersSQL)).WriteSQL(ctx, w, d, start)
+}
+
+var deleteWorkspaceProjectMembersSQL = formattedQueries_queries[3577:3645]
+
+type DeleteWorkspaceProjectMembersQuery = orm.ModExecQuery[*dialect.DeleteQuery, deleteWorkspaceProjectMembers]
+
+func DeleteWorkspaceProjectMembers(WorkspaceID int, UserID int) *DeleteWorkspaceProjectMembersQuery {
+	var expressionTypArgs deleteWorkspaceProjectMembers
+
+	expressionTypArgs.WorkspaceID = psql.Arg(WorkspaceID)
+	expressionTypArgs.UserID = psql.Arg(UserID)
+
+	return &DeleteWorkspaceProjectMembersQuery{
+		ExecQuery: orm.ExecQuery[deleteWorkspaceProjectMembers]{
+			BaseQuery: bob.BaseQuery[deleteWorkspaceProjectMembers]{
+				Expression: expressionTypArgs,
+				Dialect:    dialect.Dialect,
+				QueryType:  bob.QueryTypeDelete,
+			},
+		},
+		Mod: bob.ModFunc[*dialect.DeleteQuery](func(q *dialect.DeleteQuery) {
+			q.Table.Expression = expressionTypArgs.subExpr(12, 27)
+			q.AppendWhere(expressionTypArgs.subExpr(34, 68))
+		}),
+		Build: psql.Delete,
+	}
+}
+
+type deleteWorkspaceProjectMembers struct {
+	WorkspaceID bob.Expression
+	UserID      bob.Expression
+}
+
+func (o deleteWorkspaceProjectMembers) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "workspaceID",
+			Start:      49,
+			Stop:       51,
+			Expression: o.WorkspaceID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      66,
+			Stop:       68,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o deleteWorkspaceProjectMembers) raw(from, to int) string {
+	return deleteWorkspaceProjectMembersSQL[from:to]
+}
+
+func (o deleteWorkspaceProjectMembers) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(deleteWorkspaceProjectMembersSQL, from, to, o.args())
+}
+
+func (o deleteWorkspaceProjectMembers) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(deleteWorkspaceProjectMembersSQL)).WriteSQL(ctx, w, d, start)
+}

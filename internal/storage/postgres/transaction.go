@@ -46,7 +46,7 @@ func (t *Transactor) InTx(ctx context.Context, fn func(context.Context) error) e
 		return fn(context.WithValue(ctx, txKey{}, tx))
 	})
 	if err != nil {
-		return MapError(ctx, fmt.Errorf("transaction: %w", err))
+		return MapError(fmt.Errorf("transaction: %w", err))
 	}
 
 	return nil

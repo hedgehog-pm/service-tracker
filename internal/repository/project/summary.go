@@ -25,7 +25,6 @@ func (r *Postgres) GetProjectSummary(
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
 		return projectsummary.Summary{}, postgres.MapError(
-			ctx,
 			fmt.Errorf("build project summary query: %w", err),
 		)
 	}
@@ -39,7 +38,6 @@ func (r *Postgres) GetProjectSummary(
 	)
 	if err != nil {
 		return projectsummary.Summary{}, postgres.MapError(
-			ctx,
 			fmt.Errorf("get project summary: %w", err),
 		)
 	}

@@ -21,3 +21,11 @@ func (u *Usecase) Get(ctx context.Context, projectID, taskID int) (domain.Task, 
 func (u *Usecase) Delete(ctx context.Context, projectID, taskID int) error {
 	return u.tasks.DeleteTask(ctx, projectID, taskID)
 }
+
+func (u *Usecase) AddAssignee(ctx context.Context, projectID, taskID, userID int) error {
+	return u.tasks.AddTaskAssignee(ctx, projectID, taskID, userID)
+}
+
+func (u *Usecase) DeleteAssignee(ctx context.Context, projectID, taskID, userID int) error {
+	return u.tasks.DeleteTaskAssignee(ctx, projectID, taskID, userID)
+}

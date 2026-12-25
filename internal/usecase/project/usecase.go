@@ -8,10 +8,11 @@ import (
 
 type Usecase struct {
 	projects projectRepository
+	members  memberRepository
 }
 
-func New(projects projectRepository) *Usecase {
-	return &Usecase{projects: projects}
+func New(projects projectRepository, members memberRepository) *Usecase {
+	return &Usecase{projects: projects, members: members}
 }
 
 func (u *Usecase) Get(ctx context.Context, id int) (domain.Project, error) {
@@ -36,4 +37,12 @@ func (u *Usecase) Update(ctx context.Context, id int, name string) (domain.Proje
 
 func (u *Usecase) Delete(ctx context.Context, id int) error {
 	return u.projects.DeleteProject(ctx, id)
+}
+
+func (u *Usecase) ListMembers(ctx context.Context, projectID, limit, offset int) ([]int, error) {
+	return u.members.ListProjectMembers(ctx, projectID, limit, offset)
+}
+
+func (u *Usecase) AddMember(ctx context.Context, projectID, userID int) error {
+	return u.members.AddProjectMember(ctx, projectID, userID)
 }

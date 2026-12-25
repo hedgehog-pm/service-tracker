@@ -7,6 +7,10 @@ paths:
     $ref: "#/x-paths/collection"
   /workspaces/{workspace_id}:
     $ref: "#/x-paths/item"
+  /workspaces/{workspace_id}/members:
+    $ref: "#/x-paths/members"
+  /workspaces/{workspace_id}/members/{user_id}:
+    $ref: "#/x-paths/member"
 components:
   schemas:
     Workspace:
@@ -196,5 +200,97 @@ x-paths:
           $ref: ../common/openapi.yaml#/components/responses/NotFound
         '409':
           $ref: ../common/openapi.yaml#/components/responses/Conflict
+        '500':
+          $ref: ../common/openapi.yaml#/components/responses/InternalError
+
+  members:
+    get:
+      operationId: listWorkspaceMembers
+      tags:
+      - workspaces
+      summary: Получить участников
+      parameters:
+      - name: workspace_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+      - $ref: ../common/openapi.yaml#/components/parameters/Limit
+      - $ref: ../common/openapi.yaml#/components/parameters/Offset
+      responses:
+        '200':
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: ../common/openapi.yaml#/components/schemas/MemberList
+        '400':
+          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ../common/openapi.yaml#/components/responses/NotFound
+        '500':
+          $ref: ../common/openapi.yaml#/components/responses/InternalError
+    post:
+      operationId: addWorkspaceMember
+      tags:
+      - workspaces
+      summary: Добавить участника
+      parameters:
+      - name: workspace_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../common/openapi.yaml#/components/schemas/Member
+      responses:
+        '204':
+          description: ""
+        '400':
+          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ../common/openapi.yaml#/components/responses/NotFound
+        '500':
+          $ref: ../common/openapi.yaml#/components/responses/InternalError
+  member:
+    delete:
+      operationId: deleteWorkspaceMember
+      tags:
+      - workspaces
+      summary: Исключить участника
+      parameters:
+      - name: workspace_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+      responses:
+        '204':
+          description: ""
+        '400':
+          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ../common/openapi.yaml#/components/responses/NotFound
         '500':
           $ref: ../common/openapi.yaml#/components/responses/InternalError

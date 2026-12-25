@@ -6,9 +6,11 @@ import (
 	"time"
 
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
+	"github.com/hedgehog-pm/service-tracker/internal/usercontext"
 )
 
 type Params struct {
+	AssigneeIDs     []int
 	ProjectID       int
 	TaskTypeID      int
 	PriorityID      *int
@@ -27,6 +29,7 @@ type Params struct {
 //     используется приоритет по умолчанию из схемы приоритетов проекта.
 type Usecase struct {
 	tasks      taskRepository
+	order      taskOrderReader
 	projects   projectRepository
 	workflows  workflowReader
 	priorities priorityReader
@@ -35,6 +38,7 @@ type Usecase struct {
 
 func New(
 	tasks taskRepository,
+	order taskOrderReader,
 	projects projectRepository,
 	workflows workflowReader,
 	priorities priorityReader,
@@ -42,6 +46,7 @@ func New(
 ) *Usecase {
 	return &Usecase{
 		tasks:      tasks,
+		order:      order,
 		projects:   projects,
 		workflows:  workflows,
 		priorities: priorities,
@@ -50,6 +55,11 @@ func New(
 }
 
 func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
+	userID, ok := usercontext.UserID(ctx)
+	if !ok {
+		return domain.Task{}, domain.ErrUnauthorized
+	}
+
 	fields := domain.TaskFields{
 		Title:           params.Title,
 		Description:     params.Description,
@@ -96,7 +106,9 @@ func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
 		}
 
 		now := time.Now().UTC()
+
 		task, err = u.tasks.InsertTask(ctx, domain.Task{
+			CreatedBy:  &userID,
 			ProjectID:  params.ProjectID,
 			ProjectKey: key,
 			Number:     number,
@@ -108,6 +120,17 @@ func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
 			CreatedAt:  now,
 			UpdatedAt:  now,
 		})
+		if err != nil {
+			return err
+		}
+
+		for _, assigneeID := range params.AssigneeIDs {
+			if err := u.tasks.AddTaskAssignee(ctx, task.ProjectID, task.ID, assigneeID); err != nil {
+				return err
+			}
+		}
+
+		task, err = u.tasks.GetTask(ctx, task.ProjectID, task.ID)
 
 		return err
 	})
@@ -127,7 +150,7 @@ func (u *Usecase) priorityID(ctx context.Context, requested *int, schemeID int) 
 }
 
 func (u *Usecase) nextRank(ctx context.Context, projectID int) (int, error) {
-	last, err := u.tasks.GetLastRank(ctx, projectID)
+	last, err := u.order.GetLastRank(ctx, projectID)
 	if err != nil {
 		return 0, err
 	}
@@ -137,7 +160,7 @@ func (u *Usecase) nextRank(ctx context.Context, projectID int) (int, error) {
 		return rank, err
 	}
 
-	tasks, err := u.tasks.ListTaskOrder(ctx, projectID)
+	tasks, err := u.order.ListTaskOrder(ctx, projectID)
 	if err != nil {
 		return 0, err
 	}

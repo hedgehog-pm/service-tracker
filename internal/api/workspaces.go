@@ -6,16 +6,29 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
+	"github.com/hedgehog-pm/service-tracker/internal/generated/api/common"
 	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api/workspaces"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/createworkspace"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/deleteworkspacemember"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/workspace"
 )
 
 type WorkspaceHandler struct {
-	workspaces *workspace.Usecase
+	workspaces            *workspace.Usecase
+	createWorkspace       *createworkspace.Usecase
+	deleteWorkspaceMember *deleteworkspacemember.Usecase
 }
 
-func NewWorkspaceHandler(workspaces *workspace.Usecase) *WorkspaceHandler {
-	return &WorkspaceHandler{workspaces: workspaces}
+func NewWorkspaceHandler(
+	workspaces *workspace.Usecase,
+	createWorkspace *createworkspace.Usecase,
+	deleteWorkspaceMember *deleteworkspacemember.Usecase,
+) *WorkspaceHandler {
+	return &WorkspaceHandler{
+		workspaces:            workspaces,
+		createWorkspace:       createWorkspace,
+		deleteWorkspaceMember: deleteWorkspaceMember,
+	}
 }
 
 func (h *WorkspaceHandler) CreateWorkspace(
@@ -24,7 +37,7 @@ func (h *WorkspaceHandler) CreateWorkspace(
 ) (generated.CreateWorkspaceResponseObject, error) {
 	body := request.Body
 
-	value, err := h.workspaces.Create(ctx, body.Name)
+	value, err := h.createWorkspace.Do(ctx, body.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -94,4 +107,48 @@ func workspaceToAPI(value domain.Workspace) generated.Workspace {
 		ID:   value.ID,
 		Name: value.Name,
 	}
+}
+
+func (h *WorkspaceHandler) ListWorkspaceMembers(
+	ctx context.Context,
+	request generated.ListWorkspaceMembersRequestObject,
+) (generated.ListWorkspaceMembersResponseObject, error) {
+	limit, offset := *request.Params.Limit, *request.Params.Offset
+
+	members, err := h.workspaces.ListMembers(ctx, request.WorkspaceID, limit, offset)
+	if err != nil {
+		return nil, err
+	}
+
+	items := lo.Map(members, func(userID int, _ int) common.Member {
+		return common.Member{UserID: userID}
+	})
+
+	return generated.ListWorkspaceMembers200JSONResponse(common.MemberList{
+		Items:  items,
+		Limit:  limit,
+		Offset: offset,
+	}), nil
+}
+
+func (h *WorkspaceHandler) AddWorkspaceMember(
+	ctx context.Context,
+	request generated.AddWorkspaceMemberRequestObject,
+) (generated.AddWorkspaceMemberResponseObject, error) {
+	if err := h.workspaces.AddMember(ctx, request.WorkspaceID, request.Body.UserID); err != nil {
+		return nil, err
+	}
+
+	return generated.AddWorkspaceMember204Response{}, nil
+}
+
+func (h *WorkspaceHandler) DeleteWorkspaceMember(
+	ctx context.Context,
+	request generated.DeleteWorkspaceMemberRequestObject,
+) (generated.DeleteWorkspaceMemberResponseObject, error) {
+	if err := h.deleteWorkspaceMember.Do(ctx, request.WorkspaceID, request.UserID); err != nil {
+		return nil, err
+	}
+
+	return generated.DeleteWorkspaceMember204Response{}, nil
 }

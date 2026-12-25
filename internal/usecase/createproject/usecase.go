@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
+	"github.com/hedgehog-pm/service-tracker/internal/usercontext"
 )
 
 type Params struct {
@@ -53,11 +54,20 @@ func (u *Usecase) Do(ctx context.Context, params Params) (domain.Project, error)
 		return domain.Project{}, err
 	}
 
+	userID, ok := usercontext.UserID(ctx)
+	if !ok {
+		return domain.Project{}, domain.ErrUnauthorized
+	}
+
 	err := u.transactor.InTx(ctx, func(ctx context.Context) error {
 		var err error
 
 		project, err = u.insertProject(ctx, project)
 		if err != nil {
+			return err
+		}
+
+		if err := u.projects.AddProjectMember(ctx, project.ID, userID); err != nil {
 			return err
 		}
 

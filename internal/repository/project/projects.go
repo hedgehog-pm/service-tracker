@@ -31,14 +31,13 @@ func (r *Postgres) InsertProject(
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
 		return domain.Project{}, postgres.MapError(
-			ctx,
 			fmt.Errorf("build insert project query: %w", err),
 		)
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return domain.Project{}, postgres.MapError(ctx, fmt.Errorf("insert project: %w", err))
+		return domain.Project{}, postgres.MapError(fmt.Errorf("insert project: %w", err))
 	}
 
 	return projectToDomain(row), nil
@@ -50,7 +49,6 @@ func (r *Postgres) GetProject(ctx context.Context, id int) (domain.Project, erro
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
 		return domain.Project{}, postgres.MapError(
-			ctx,
 			fmt.Errorf("build get project query: %w", err),
 		)
 	}
@@ -61,7 +59,7 @@ func (r *Postgres) GetProject(ctx context.Context, id int) (domain.Project, erro
 	}
 
 	if err != nil {
-		return domain.Project{}, postgres.MapError(ctx, fmt.Errorf("get project: %w", err))
+		return domain.Project{}, postgres.MapError(fmt.Errorf("get project: %w", err))
 	}
 
 	return projectToDomain(row), nil
@@ -76,7 +74,6 @@ func (r *Postgres) UpdateProject(
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
 		return domain.Project{}, postgres.MapError(
-			ctx,
 			fmt.Errorf("build update project query: %w", err),
 		)
 	}
@@ -87,7 +84,7 @@ func (r *Postgres) UpdateProject(
 	}
 
 	if err != nil {
-		return domain.Project{}, postgres.MapError(ctx, fmt.Errorf("update project: %w", err))
+		return domain.Project{}, postgres.MapError(fmt.Errorf("update project: %w", err))
 	}
 
 	return projectToDomain(row), nil
@@ -102,12 +99,12 @@ func (r *Postgres) ListProjects(
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build projects query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build projects query: %w", err))
 	}
 
 	rows, err := pgxscan.All(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("list projects: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("list projects: %w", err))
 	}
 
 	items := lo.Map(rows, func(row bobgen.ListProjectsRow, _ int) domain.Project {
@@ -120,12 +117,12 @@ func (r *Postgres) ListProjects(
 func (r *Postgres) DeleteProject(ctx context.Context, id int) error {
 	query, args, err := bob.Build(ctx, bobgen.DeleteProject(id))
 	if err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("build delete project query: %w", err))
+		return postgres.MapError(fmt.Errorf("build delete project query: %w", err))
 	}
 
 	result, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...)
 	if err != nil {
-		return postgres.MapDeleteError(ctx, fmt.Errorf("delete project: %w", err))
+		return postgres.MapDeleteError(fmt.Errorf("delete project: %w", err))
 	}
 
 	if result.RowsAffected() == 0 {

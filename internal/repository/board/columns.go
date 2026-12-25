@@ -18,7 +18,6 @@ func (r *Postgres) SaveColumns(ctx context.Context, board domain.Board) (domain.
 	query, args, err := bob.Build(ctx, bobgen.DeleteSchemeStatuses(board.SchemeID))
 	if err != nil {
 		return domain.Board{}, postgres.MapError(
-			ctx,
 			fmt.Errorf(
 				"build delete scheme statuses query: %w",
 				err,
@@ -27,7 +26,7 @@ func (r *Postgres) SaveColumns(ctx context.Context, board domain.Board) (domain.
 	}
 
 	if _, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...); err != nil {
-		return domain.Board{}, postgres.MapError(ctx, fmt.Errorf("delete scheme statuses: %w", err))
+		return domain.Board{}, postgres.MapError(fmt.Errorf("delete scheme statuses: %w", err))
 	}
 
 	ids := lo.FilterMap(board.Columns, func(column domain.BoardColumn, _ int) (string, bool) {
@@ -37,7 +36,6 @@ func (r *Postgres) SaveColumns(ctx context.Context, board domain.Board) (domain.
 	query, args, err = bob.Build(ctx, bobgen.DeleteRemovedColumns(board.SchemeID, ids))
 	if err != nil {
 		return domain.Board{}, postgres.MapError(
-			ctx,
 			fmt.Errorf(
 				"build delete removed columns query: %w",
 				err,
@@ -46,7 +44,7 @@ func (r *Postgres) SaveColumns(ctx context.Context, board domain.Board) (domain.
 	}
 
 	if _, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...); err != nil {
-		return domain.Board{}, postgres.MapError(ctx, fmt.Errorf("delete removed columns: %w", err))
+		return domain.Board{}, postgres.MapError(fmt.Errorf("delete removed columns: %w", err))
 	}
 
 	for i := range board.Columns {
@@ -68,12 +66,12 @@ func (r *Postgres) saveColumn(ctx context.Context, schemeID int, column *domain.
 
 		query, args, err := bob.Build(ctx, q)
 		if err != nil {
-			return postgres.MapError(ctx, fmt.Errorf("build insert column query: %w", err))
+			return postgres.MapError(fmt.Errorf("build insert column query: %w", err))
 		}
 
 		row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 		if err != nil {
-			return postgres.MapError(ctx, fmt.Errorf("insert column: %w", err))
+			return postgres.MapError(fmt.Errorf("insert column: %w", err))
 		}
 
 		column.ID = row
@@ -88,11 +86,11 @@ func (r *Postgres) saveColumn(ctx context.Context, schemeID int, column *domain.
 			),
 		)
 		if err != nil {
-			return postgres.MapError(ctx, fmt.Errorf("build update column query: %w", err))
+			return postgres.MapError(fmt.Errorf("build update column query: %w", err))
 		}
 
 		if _, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...); err != nil {
-			return postgres.MapError(ctx, fmt.Errorf("update column: %w", err))
+			return postgres.MapError(fmt.Errorf("update column: %w", err))
 		}
 	}
 
@@ -114,11 +112,11 @@ func (r *Postgres) saveColumnStatuses(
 			}}),
 		)
 		if err != nil {
-			return postgres.MapError(ctx, fmt.Errorf("build insert column status query: %w", err))
+			return postgres.MapError(fmt.Errorf("build insert column status query: %w", err))
 		}
 
 		if _, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...); err != nil {
-			return postgres.MapError(ctx, fmt.Errorf("insert column status: %w", err))
+			return postgres.MapError(fmt.Errorf("insert column status: %w", err))
 		}
 	}
 

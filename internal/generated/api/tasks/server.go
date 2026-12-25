@@ -25,6 +25,7 @@ import (
 
 // CreateTask defines model for CreateTask.
 type CreateTask struct {
+	AssigneeIDs     *[]int              `json:"assignee_ids,omitempty"`
 	Description     *string             `json:"description,omitempty"`
 	DueDate         *openapi_types.Date `json:"due_date,omitempty"`
 	EstimateSeconds *int                `json:"estimate_seconds,omitempty"`
@@ -36,7 +37,9 @@ type CreateTask struct {
 
 // Task defines model for Task.
 type Task struct {
+	AssigneeIDs     []int               `json:"assignee_ids"`
 	CreatedAt       time.Time           `json:"created_at"`
+	CreatedBy       *int                `json:"created_by"`
 	Description     string              `json:"description"`
 	DueDate         *openapi_types.Date `json:"due_date"`
 	EstimateSeconds *int                `json:"estimate_seconds"`
@@ -75,6 +78,8 @@ type UpdateTask struct {
 type ListTasksParams struct {
 	Limit      *externalRef0.Limit  `form:"limit,omitempty" json:"limit,omitempty"`
 	Offset     *externalRef0.Offset `form:"offset,omitempty" json:"offset,omitempty"`
+	CreatedBy  *int                 `form:"created_by,omitempty" json:"created_by,omitempty"`
+	AssigneeID *int                 `form:"assignee_id,omitempty" json:"assignee_id,omitempty"`
 	StatusID   *int                 `form:"status_id,omitempty" json:"status_id,omitempty"`
 	ModuleID   *int                 `form:"module_id,omitempty" json:"module_id,omitempty"`
 	TaskTypeID *int                 `form:"task_type_id,omitempty" json:"task_type_id,omitempty"`
@@ -104,6 +109,12 @@ type ServerInterface interface {
 	// UpdateTask Заменить редактируемые поля задачи
 	// (PUT /projects/{project_id}/tasks/{task_id})
 	UpdateTask(ctx *echo.Context, projectID int, taskID int) error
+	// DeleteTaskAssignee Снять назначение исполнителя
+	// (DELETE /projects/{project_id}/tasks/{task_id}/assignees/{user_id})
+	DeleteTaskAssignee(ctx *echo.Context, projectID externalRef0.ProjectID, taskID externalRef0.TaskID, userID int) error
+	// AddTaskAssignee Назначить исполнителя
+	// (PUT /projects/{project_id}/tasks/{task_id}/assignees/{user_id})
+	AddTaskAssignee(ctx *echo.Context, projectID externalRef0.ProjectID, taskID externalRef0.TaskID, userID int) error
 }
 
 // ServerInterfaceWrapper converts echo contexts to parameters.
@@ -136,6 +147,20 @@ func (w *ServerInterfaceWrapper) ListTasks(ctx *echo.Context) error {
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", ctx.QueryParams(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: "int32"})
 	if err != nil {
 		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter offset: %s", err))
+	}
+
+	// ------------- Optional query parameter "created_by" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "created_by", ctx.QueryParams(), &params.CreatedBy, runtime.BindQueryParameterOptions{Type: "integer", Format: "int32"})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter created_by: %s", err))
+	}
+
+	// ------------- Optional query parameter "assignee_id" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "assignee_id", ctx.QueryParams(), &params.AssigneeID, runtime.BindQueryParameterOptions{Type: "integer", Format: "int32"})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter assignee_id: %s", err))
 	}
 
 	// ------------- Optional query parameter "status_id" -------------
@@ -259,6 +284,70 @@ func (w *ServerInterfaceWrapper) UpdateTask(ctx *echo.Context) error {
 	return err
 }
 
+// DeleteTaskAssignee converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteTaskAssignee(ctx *echo.Context) error {
+	var err error
+	// ------------- Path parameter "project_id" -------------
+	var projectID externalRef0.ProjectID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "project_id", ctx.Param("project_id"), &projectID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter project_id: %s", err))
+	}
+
+	// ------------- Path parameter "task_id" -------------
+	var taskID externalRef0.TaskID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "task_id", ctx.Param("task_id"), &taskID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter task_id: %s", err))
+	}
+
+	// ------------- Path parameter "user_id" -------------
+	var userID int
+
+	err = runtime.BindStyledParameterWithOptions("simple", "user_id", ctx.Param("user_id"), &userID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter user_id: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteTaskAssignee(ctx, projectID, taskID, userID)
+	return err
+}
+
+// AddTaskAssignee converts echo context to params.
+func (w *ServerInterfaceWrapper) AddTaskAssignee(ctx *echo.Context) error {
+	var err error
+	// ------------- Path parameter "project_id" -------------
+	var projectID externalRef0.ProjectID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "project_id", ctx.Param("project_id"), &projectID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter project_id: %s", err))
+	}
+
+	// ------------- Path parameter "task_id" -------------
+	var taskID externalRef0.TaskID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "task_id", ctx.Param("task_id"), &taskID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter task_id: %s", err))
+	}
+
+	// ------------- Path parameter "user_id" -------------
+	var userID int
+
+	err = runtime.BindStyledParameterWithOptions("simple", "user_id", ctx.Param("user_id"), &userID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter user_id: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.AddTaskAssignee(ctx, projectID, taskID, userID)
+	return err
+}
+
 // This is a simple interface which specifies echo.Route addition functions which
 // are present on both echo.Echo and echo.Group, since we want to allow using
 // either of them for path registration
@@ -306,6 +395,8 @@ func RegisterHandlersWithOptions(router EchoRouter, si ServerInterface, options 
 		Handler: si,
 	}
 
+	router.DELETE(options.BaseURL+"/projects/:project_id/tasks/:task_id/assignees/:user_id", wrapper.DeleteTaskAssignee, options.OperationMiddlewares["deleteTaskAssignee"]...)
+	router.PUT(options.BaseURL+"/projects/:project_id/tasks/:task_id/assignees/:user_id", wrapper.AddTaskAssignee, options.OperationMiddlewares["addTaskAssignee"]...)
 	router.GET(options.BaseURL+"/projects/:project_id/tasks", wrapper.ListTasks, options.OperationMiddlewares["listTasks"]...)
 	router.POST(options.BaseURL+"/projects/:project_id/tasks", wrapper.CreateTask, options.OperationMiddlewares["createTask"]...)
 	router.DELETE(options.BaseURL+"/projects/:project_id/tasks/:task_id", wrapper.DeleteTask, options.OperationMiddlewares["deleteTask"]...)
@@ -349,6 +440,22 @@ func (response ListTasks400JSONResponse) VisitListTasksResponse(w http.ResponseW
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTasks401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response ListTasks401JSONResponse) VisitListTasksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -420,6 +527,22 @@ func (response CreateTask400JSONResponse) VisitCreateTaskResponse(w http.Respons
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTask401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response CreateTask401JSONResponse) VisitCreateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -505,6 +628,22 @@ func (response DeleteTask400JSONResponse) VisitDeleteTaskResponse(w http.Respons
 	return err
 }
 
+type DeleteTask401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response DeleteTask401JSONResponse) VisitDeleteTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type DeleteTask404JSONResponse struct {
 	externalRef0.NotFoundJSONResponse
 }
@@ -572,6 +711,22 @@ func (response GetTask400JSONResponse) VisitGetTaskResponse(w http.ResponseWrite
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTask401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response GetTask401JSONResponse) VisitGetTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -648,6 +803,22 @@ func (response UpdateTask400JSONResponse) VisitUpdateTaskResponse(w http.Respons
 	return err
 }
 
+type UpdateTask401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response UpdateTask401JSONResponse) VisitUpdateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type UpdateTask404JSONResponse struct {
 	externalRef0.NotFoundJSONResponse
 }
@@ -696,6 +867,202 @@ func (response UpdateTask500JSONResponse) VisitUpdateTaskResponse(w http.Respons
 	return err
 }
 
+type DeleteTaskAssigneeRequestObject struct {
+	ProjectID externalRef0.ProjectID `json:"project_id"`
+	TaskID    externalRef0.TaskID    `json:"task_id"`
+	UserID    int                    `json:"user_id"`
+}
+
+type DeleteTaskAssigneeResponseObject interface {
+	VisitDeleteTaskAssigneeResponse(w http.ResponseWriter) error
+}
+
+type DeleteTaskAssignee204Response struct {
+}
+
+func (response DeleteTaskAssignee204Response) VisitDeleteTaskAssigneeResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTaskAssignee400JSONResponse struct {
+	externalRef0.BadRequestJSONResponse
+}
+
+func (response DeleteTaskAssignee400JSONResponse) VisitDeleteTaskAssigneeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTaskAssignee401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response DeleteTaskAssignee401JSONResponse) VisitDeleteTaskAssigneeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTaskAssignee404JSONResponse struct {
+	externalRef0.NotFoundJSONResponse
+}
+
+func (response DeleteTaskAssignee404JSONResponse) VisitDeleteTaskAssigneeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTaskAssignee409JSONResponse struct {
+	externalRef0.ConflictJSONResponse
+}
+
+func (response DeleteTaskAssignee409JSONResponse) VisitDeleteTaskAssigneeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTaskAssignee500JSONResponse struct {
+	externalRef0.InternalErrorJSONResponse
+}
+
+func (response DeleteTaskAssignee500JSONResponse) VisitDeleteTaskAssigneeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddTaskAssigneeRequestObject struct {
+	ProjectID externalRef0.ProjectID `json:"project_id"`
+	TaskID    externalRef0.TaskID    `json:"task_id"`
+	UserID    int                    `json:"user_id"`
+}
+
+type AddTaskAssigneeResponseObject interface {
+	VisitAddTaskAssigneeResponse(w http.ResponseWriter) error
+}
+
+type AddTaskAssignee204Response struct {
+}
+
+func (response AddTaskAssignee204Response) VisitAddTaskAssigneeResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type AddTaskAssignee400JSONResponse struct {
+	externalRef0.BadRequestJSONResponse
+}
+
+func (response AddTaskAssignee400JSONResponse) VisitAddTaskAssigneeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddTaskAssignee401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response AddTaskAssignee401JSONResponse) VisitAddTaskAssigneeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddTaskAssignee404JSONResponse struct {
+	externalRef0.NotFoundJSONResponse
+}
+
+func (response AddTaskAssignee404JSONResponse) VisitAddTaskAssigneeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddTaskAssignee409JSONResponse struct {
+	externalRef0.ConflictJSONResponse
+}
+
+func (response AddTaskAssignee409JSONResponse) VisitAddTaskAssigneeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddTaskAssignee500JSONResponse struct {
+	externalRef0.InternalErrorJSONResponse
+}
+
+func (response AddTaskAssignee500JSONResponse) VisitAddTaskAssigneeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 	// ListTasks Получить задачи проекта с учётом фильтров
@@ -713,6 +1080,12 @@ type StrictServerInterface interface {
 	// UpdateTask Заменить редактируемые поля задачи
 	// (PUT /projects/{project_id}/tasks/{task_id})
 	UpdateTask(ctx context.Context, request UpdateTaskRequestObject) (UpdateTaskResponseObject, error)
+	// DeleteTaskAssignee Снять назначение исполнителя
+	// (DELETE /projects/{project_id}/tasks/{task_id}/assignees/{user_id})
+	DeleteTaskAssignee(ctx context.Context, request DeleteTaskAssigneeRequestObject) (DeleteTaskAssigneeResponseObject, error)
+	// AddTaskAssignee Назначить исполнителя
+	// (PUT /projects/{project_id}/tasks/{task_id}/assignees/{user_id})
+	AddTaskAssignee(ctx context.Context, request AddTaskAssigneeRequestObject) (AddTaskAssigneeResponseObject, error)
 }
 
 type StrictHandlerFunc func(ctx *echo.Context, request any) (any, error)
@@ -888,35 +1261,95 @@ func (sh *strictHandler) UpdateTask(ctx *echo.Context, projectID int, taskID int
 	return nil
 }
 
+// DeleteTaskAssignee operation middleware
+func (sh *strictHandler) DeleteTaskAssignee(ctx *echo.Context, projectID externalRef0.ProjectID, taskID externalRef0.TaskID, userID int) error {
+	var request DeleteTaskAssigneeRequestObject
+
+	request.ProjectID = projectID
+	request.TaskID = taskID
+	request.UserID = userID
+
+	handler := func(ctx *echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteTaskAssignee(ctx.Request().Context(), request.(DeleteTaskAssigneeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTaskAssignee")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteTaskAssigneeResponseObject); ok {
+		return validResponse.VisitDeleteTaskAssigneeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// AddTaskAssignee operation middleware
+func (sh *strictHandler) AddTaskAssignee(ctx *echo.Context, projectID externalRef0.ProjectID, taskID externalRef0.TaskID, userID int) error {
+	var request AddTaskAssigneeRequestObject
+
+	request.ProjectID = projectID
+	request.TaskID = taskID
+	request.UserID = userID
+
+	handler := func(ctx *echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.AddTaskAssignee(ctx.Request().Context(), request.(AddTaskAssigneeRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "AddTaskAssignee")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(AddTaskAssigneeResponseObject); ok {
+		return validResponse.VisitAddTaskAssigneeResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // Base64 encoded, compressed with deflate, json marshaled OpenAPI spec.
 // Stored as a slice of fixed-width chunks rather than one concatenated
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"7FjfjtPGF36V1flx9etk412WC3xXKK2QUFtVVJW6SqPBPgnD2jNmPEZEkSXYrdSLIlW96mWp+gIr1BWo",
-	"wCLxBOM3qmacP3biZBPilFBysxuP7TNnjr/vzDdfHzwRRoIjVzG4fYiopCEqlPaKRqwdo3yAsu2JMBS8",
-	"LSLkZvQWC5kyjzAOLtxPUPaAAKchgguBvUkg9u5iSM1TPnZoEihwrzgEOkKGVIELjKvL+0AgpA9ZmITg",
-	"7jsOgZDx/GqPgOpFmD+IXZRA4GGjKxrjUUhTMifLrzqdGGemKfK7lXlWpjlMzFkosZSAxDgSPMYLinmN",
-	"+t/g/QRjm6onuEKu8leigHlUMcGb92LBzdg42UsSO+DC/5rjT9jM78bN2ZPdkFLIPD0fY0+yyIQHF2Bu",
-	"Ka8L3gmYt8EZ3uQKJadB/vrGpvmlUJ+LhPvvN8N0iHoLzesSqcLbND6yqfg+Mw/S4GspIpSKGQB3aBAj",
-	"gagw1C+H7Q9ZESvJeNeUwU+w7VOF5uaIT3aAAE+CgN4JEFwlEyTTL2OsWEgVtmP0BPfjUpAhKWdEmUNM",
-	"AqHwkwDbzK+MWOw/7xI9kkxIpnqLxF8knqLxUdsM1RaQqcB+kZDxW8i76m7x1WH9bfu6nzCJPriHg5cm",
-	"smmN3hJ37qFno78DijwLP79N1RROGoqFCKNpCsj6IJFX0xc8wp6Jgw9pGJkE4Lsb1xp7QCCiSqHk4MIP",
-	"h582vm+ZP07jauuTxuFe42rr0Pz+/6Wqeq6XEzwJ76CsZe110yuSwkC3rnCxoiqJP3DuE0gif0lKTvQL",
-	"5kOptiMM5OgtAq6CbwX+FktKRm2oSH9SbCCl1CcKWAbPrOZ1i8VqyQbGFIblH/M2bDMJpKPZqZS0Z66D",
-	"oaauVSCToc51+ytL2olPbBdLRnJ/ME9VXb+132QrMDZTYKyiB8pELJL6Iq5dpFuX1BDCt2tAblZ+CIw/",
-	"oAHz24xHiTKfUah2x+puAt7wLEOADQ4NbbRztiaXXS5YATrDFOdXyWZFYDL4sAjmccY7wgbKvwLcltQ7",
-	"QrljOpdh1wOUca7and39XccSOq8TuHB519m9nO/7d20ZmoOWGzf74+abNvNgbh+6eSMwlbNnjZs+uGA6",
-	"3u3BdEUD4HBwbjbRx8fmUlMfLzbH7/jIsiIsU1LdRMf5NS9yJ1YKMbAOUjKowYR3UNyTal1z1WRFVq19",
-	"sokdc+3zFdtEndO1JuyXfcep7cg9kgkzTv8HjjMrxCin5kJ+kA12sEqwkd+QEriyWl5lh8UsPU7CkMoe",
-	"uKB/1+f6ZXaS/aRfZMfZkx39XJ/qv/SpGdjRb7JH+lyf6b+zY326kz1++9Q8mv2aHetz/Won+1G/0C+z",
-	"J9mxfe6ZVW7d2G40tjG1zL4n4ormVfAuNqh7tfLgGKtrwu/VBrzCYtM0nVxAOgX5vVoh/6HB/cC5ukqo",
-	"keW5Zub8oc/1c0uVMm+ykx397O1T/dpc6FPDD/06p8tjQ6PsODvJHuuzCrKkZK4SaPbNP3Oda+wAFU4z",
-	"6zM7vmnMIpWTD9azfk6X6HUwdUT5aNv/nwaz+uVU889OKnt5pQ79AtUWbf+Wftlql0W0S3YyoV2qlUlS",
-	"geaC57EF9PokUaHMC0kiZyuJNl8S/aZP9St9pl8PCJk90md2gzEcfJE9yk70mX6V/azPdvQbS95fSgeO",
-	"KkmUGlCOjBJPBAF6Q1+xcjsKNtsW2d1t5iVtDkq626NhMMvpmLJElnt9a4ds7ZCa7JAFgDfuH/Ma4VKB",
-	"ZkuJpcJspAXibS2QzbJA3j/Ey/v8UmFm7/H1MWU9lgdTGM4zNPytoVGHofHfbeB1mBjdrYmxaSbGx6g4",
-	"VjAukq1xsTUutkJmIQKuxahI/xkA",
+	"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",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

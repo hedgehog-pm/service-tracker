@@ -13,6 +13,7 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 	bobgen "github.com/hedgehog-pm/service-tracker/internal/generated/bob/taskworklog"
 	"github.com/hedgehog-pm/service-tracker/internal/storage/postgres"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/taskworklog"
 )
 
 func (r *Postgres) GetTaskWorklog(ctx context.Context, projectID, taskID, worklogID int) (domain.TaskWorklog, error) {
@@ -20,7 +21,7 @@ func (r *Postgres) GetTaskWorklog(ctx context.Context, projectID, taskID, worklo
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return domain.TaskWorklog{}, postgres.MapError(ctx, fmt.Errorf("build get task worklog query: %w", err))
+		return domain.TaskWorklog{}, postgres.MapError(fmt.Errorf("build get task worklog query: %w", err))
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -29,23 +30,32 @@ func (r *Postgres) GetTaskWorklog(ctx context.Context, projectID, taskID, worklo
 	}
 
 	if err != nil {
-		return domain.TaskWorklog{}, postgres.MapError(ctx, fmt.Errorf("get task worklog: %w", err))
+		return domain.TaskWorklog{}, postgres.MapError(fmt.Errorf("get task worklog: %w", err))
 	}
 
 	return worklogToDomain(row), nil
 }
 
-func (r *Postgres) ListTaskWorklogs(ctx context.Context, projectID, taskID, limit, offset int) ([]domain.TaskWorklog, int64, error) {
-	q := bobgen.ListTaskWorklogs(projectID, taskID, offset, limit)
+func (r *Postgres) ListTaskWorklogs(
+	ctx context.Context,
+	params taskworklog.Query,
+) ([]domain.TaskWorklog, int64, error) {
+	q := bobgen.ListTaskWorklogs(
+		params.ProjectID,
+		params.TaskID,
+		params.UserID,
+		params.Offset,
+		params.Limit,
+	)
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, 0, postgres.MapError(ctx, fmt.Errorf("build task worklogs query: %w", err))
+		return nil, 0, postgres.MapError(fmt.Errorf("build task worklogs query: %w", err))
 	}
 
 	rows, err := pgxscan.All(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return nil, 0, postgres.MapError(ctx, fmt.Errorf("list task worklogs: %w", err))
+		return nil, 0, postgres.MapError(fmt.Errorf("list task worklogs: %w", err))
 	}
 
 	if len(rows) == 0 {
@@ -62,9 +72,10 @@ func (r *Postgres) ListTaskWorklogs(ctx context.Context, projectID, taskID, limi
 		return domain.TaskWorklog{
 			ID:               row.ID.V,
 			TaskID:           row.TaskID.V,
+			UserID:           nullToPointer(row.UserID),
 			StartedAt:        row.StartedAt.V,
 			TimeSpentSeconds: row.TimeSpentSeconds.V,
-			Comment:          commentToPointer(row.Comment),
+			Comment:          nullToPointer(row.Comment),
 			CreatedAt:        row.CreatedAt.V,
 			UpdatedAt:        row.UpdatedAt.V,
 		}, true
@@ -75,9 +86,10 @@ func (r *Postgres) ListTaskWorklogs(ctx context.Context, projectID, taskID, limi
 
 func (r *Postgres) InsertTaskWorklog(ctx context.Context, projectID int, worklog domain.TaskWorklog) (domain.TaskWorklog, error) {
 	q := bobgen.InsertTaskWorklog(
+		pointerToNull(worklog.UserID),
 		worklog.StartedAt,
 		worklog.TimeSpentSeconds,
-		commentToNull(worklog.Comment),
+		pointerToNull(worklog.Comment),
 		worklog.CreatedAt,
 		worklog.UpdatedAt,
 		projectID,
@@ -86,7 +98,7 @@ func (r *Postgres) InsertTaskWorklog(ctx context.Context, projectID int, worklog
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return domain.TaskWorklog{}, postgres.MapError(ctx, fmt.Errorf("build insert task worklog query: %w", err))
+		return domain.TaskWorklog{}, postgres.MapError(fmt.Errorf("build insert task worklog query: %w", err))
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -95,7 +107,7 @@ func (r *Postgres) InsertTaskWorklog(ctx context.Context, projectID int, worklog
 	}
 
 	if err != nil {
-		return domain.TaskWorklog{}, postgres.MapError(ctx, fmt.Errorf("insert task worklog: %w", err))
+		return domain.TaskWorklog{}, postgres.MapError(fmt.Errorf("insert task worklog: %w", err))
 	}
 
 	return worklogToDomain(row), nil
@@ -105,16 +117,17 @@ func (r *Postgres) UpdateTaskWorklog(ctx context.Context, projectID int, worklog
 	q := bobgen.UpdateTaskWorklog(
 		worklog.StartedAt,
 		worklog.TimeSpentSeconds,
-		commentToNull(worklog.Comment),
+		pointerToNull(worklog.Comment),
 		worklog.UpdatedAt,
 		worklog.TaskID,
 		worklog.ID,
+		lo.FromPtr(worklog.UserID),
 		projectID,
 	)
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return domain.TaskWorklog{}, postgres.MapError(ctx, fmt.Errorf("build update task worklog query: %w", err))
+		return domain.TaskWorklog{}, postgres.MapError(fmt.Errorf("build update task worklog query: %w", err))
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
@@ -123,21 +136,24 @@ func (r *Postgres) UpdateTaskWorklog(ctx context.Context, projectID int, worklog
 	}
 
 	if err != nil {
-		return domain.TaskWorklog{}, postgres.MapError(ctx, fmt.Errorf("update task worklog: %w", err))
+		return domain.TaskWorklog{}, postgres.MapError(fmt.Errorf("update task worklog: %w", err))
 	}
 
 	return worklogToDomain(row), nil
 }
 
-func (r *Postgres) DeleteTaskWorklog(ctx context.Context, projectID, taskID, worklogID int) error {
-	query, args, err := bob.Build(ctx, bobgen.DeleteTaskWorklog(taskID, worklogID, projectID))
+func (r *Postgres) DeleteTaskWorklog(ctx context.Context, projectID, taskID, worklogID, userID int) error {
+	query, args, err := bob.Build(
+		ctx,
+		bobgen.DeleteTaskWorklog(taskID, worklogID, userID, projectID),
+	)
 	if err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("build delete task worklog query: %w", err))
+		return postgres.MapError(fmt.Errorf("build delete task worklog query: %w", err))
 	}
 
 	result, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...)
 	if err != nil {
-		return postgres.MapDeleteError(ctx, fmt.Errorf("delete task worklog: %w", err))
+		return postgres.MapDeleteError(fmt.Errorf("delete task worklog: %w", err))
 	}
 
 	if result.RowsAffected() == 0 {

@@ -20,6 +20,7 @@ func (r *Postgres) ListProjectWorklogs(
 ) (projectworklogs.Page[projectworklogs.Entry], error) {
 	q := bobgen.ListProjectWorklogs(
 		params.ProjectID,
+		params.UserID,
 		params.From,
 		params.To,
 		params.Search,
@@ -31,7 +32,7 @@ func (r *Postgres) ListProjectWorklogs(
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return page, postgres.MapError(ctx, fmt.Errorf("build project worklogs query: %w", err))
+		return page, postgres.MapError(fmt.Errorf("build project worklogs query: %w", err))
 	}
 
 	rows, err := pgxscan.All(
@@ -42,7 +43,7 @@ func (r *Postgres) ListProjectWorklogs(
 		args...,
 	)
 	if err != nil {
-		return page, postgres.MapError(ctx, fmt.Errorf("list project worklogs: %w", err))
+		return page, postgres.MapError(fmt.Errorf("list project worklogs: %w", err))
 	}
 
 	if len(rows) == 0 {
@@ -60,12 +61,13 @@ func (r *Postgres) ListProjectWorklogs(
 
 			return projectworklogs.Entry{
 				ID:               row.ID.V,
+				UserID:           nullToPointer(row.UserID),
 				TaskID:           row.TaskID.V,
 				TaskKey:          row.TaskKey.V,
 				TaskTitle:        row.TaskTitle.V,
 				StartedAt:        row.StartedAt.V,
 				TimeSpentSeconds: row.TimeSpentSeconds.V,
-				Comment:          commentToPointer(row.Comment),
+				Comment:          nullToPointer(row.Comment),
 			}, true
 		},
 	)
@@ -79,6 +81,7 @@ func (r *Postgres) ListProjectWorklogsByTask(
 ) (projectworklogs.Page[projectworklogs.TaskTotal], error) {
 	q := bobgen.ListProjectWorklogsByTask(
 		params.ProjectID,
+		params.UserID,
 		params.From,
 		params.To,
 		params.Search,
@@ -91,7 +94,6 @@ func (r *Postgres) ListProjectWorklogsByTask(
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
 		return page, postgres.MapError(
-			ctx,
 			fmt.Errorf("build project worklogs by task query: %w", err),
 		)
 	}
@@ -104,7 +106,7 @@ func (r *Postgres) ListProjectWorklogsByTask(
 		args...,
 	)
 	if err != nil {
-		return page, postgres.MapError(ctx, fmt.Errorf("list project worklogs by task: %w", err))
+		return page, postgres.MapError(fmt.Errorf("list project worklogs by task: %w", err))
 	}
 
 	if len(rows) == 0 {

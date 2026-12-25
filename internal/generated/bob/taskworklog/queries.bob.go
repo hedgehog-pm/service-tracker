@@ -21,7 +21,7 @@ import (
 //go:embed queries.bob.sql
 var formattedQueries_queries string
 
-var getTaskWorklogSQL = formattedQueries_queries[152:385]
+var getTaskWorklogSQL = formattedQueries_queries[152:398]
 
 type GetTaskWorklogQuery = orm.ModQuery[*dialect.SelectQuery, getTaskWorklog, GetTaskWorklogRow, []GetTaskWorklogRow, getTaskWorklogTransformer]
 
@@ -46,11 +46,12 @@ func GetTaskWorklog(ProjectID int, ID int, ID2 int) *GetTaskWorklogQuery {
 						var t GetTaskWorklogRow
 						row.ScheduleScanByIndex(0, &t.ID)
 						row.ScheduleScanByIndex(1, &t.TaskID)
-						row.ScheduleScanByIndex(2, &t.StartedAt)
-						row.ScheduleScanByIndex(3, &t.TimeSpentSeconds)
-						row.ScheduleScanByIndex(4, &t.Comment)
-						row.ScheduleScanByIndex(5, &t.CreatedAt)
-						row.ScheduleScanByIndex(6, &t.UpdatedAt)
+						row.ScheduleScanByIndex(2, &t.UserID)
+						row.ScheduleScanByIndex(3, &t.StartedAt)
+						row.ScheduleScanByIndex(4, &t.TimeSpentSeconds)
+						row.ScheduleScanByIndex(5, &t.Comment)
+						row.ScheduleScanByIndex(6, &t.CreatedAt)
+						row.ScheduleScanByIndex(7, &t.UpdatedAt)
 						return &t, nil
 					}, func(v any) (GetTaskWorklogRow, error) {
 						return *v.(*GetTaskWorklogRow), nil
@@ -58,9 +59,9 @@ func GetTaskWorklog(ProjectID int, ID int, ID2 int) *GetTaskWorklogQuery {
 			},
 		},
 		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
-			q.AppendSelect(expressionTypArgs.subExpr(9, 111))
-			q.SetTable(expressionTypArgs.subExpr(119, 175))
-			q.AppendWhere(expressionTypArgs.subExpr(184, 233))
+			q.AppendSelect(expressionTypArgs.subExpr(9, 124))
+			q.SetTable(expressionTypArgs.subExpr(132, 188))
+			q.AppendWhere(expressionTypArgs.subExpr(197, 246))
 		}),
 		Build: psql.Select,
 	}
@@ -69,6 +70,7 @@ func GetTaskWorklog(ProjectID int, ID int, ID2 int) *GetTaskWorklogQuery {
 type GetTaskWorklogRow = struct {
 	ID               int              `db:"id"`
 	TaskID           int              `db:"task_id"`
+	UserID           sql.Null[int]    `db:"user_id"`
 	StartedAt        time.Time        `db:"started_at"`
 	TimeSpentSeconds int              `db:"time_spent_seconds"`
 	Comment          sql.Null[string] `db:"comment"`
@@ -88,8 +90,8 @@ func (o getTaskWorklog) args() iter.Seq[orm.ArgWithPosition] {
 	return func(yield func(arg orm.ArgWithPosition) bool) {
 		if !yield(orm.ArgWithPosition{
 			Name:       "projectID",
-			Start:      199,
-			Stop:       201,
+			Start:      212,
+			Stop:       214,
 			Expression: o.ProjectID,
 		}) {
 			return
@@ -97,8 +99,8 @@ func (o getTaskWorklog) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "id",
-			Start:      215,
-			Stop:       217,
+			Start:      228,
+			Stop:       230,
 			Expression: o.ID,
 		}) {
 			return
@@ -106,8 +108,8 @@ func (o getTaskWorklog) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "id2",
-			Start:      231,
-			Stop:       233,
+			Start:      244,
+			Stop:       246,
 			Expression: o.ID2,
 		}) {
 			return
@@ -127,15 +129,16 @@ func (o getTaskWorklog) WriteSQL(ctx context.Context, w io.StringWriter, d bob.D
 	return o.subExpr(0, len(getTaskWorklogSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var listTaskWorklogsSQL = formattedQueries_queries[408:1123]
+var listTaskWorklogsSQL = formattedQueries_queries[421:1265]
 
 type ListTaskWorklogsQuery = orm.ModQuery[*dialect.SelectQuery, listTaskWorklogs, ListTaskWorklogsRow, []ListTaskWorklogsRow, listTaskWorklogsTransformer]
 
-func ListTaskWorklogs(ProjectID int, TaskID int, Offset int, Limit int) *ListTaskWorklogsQuery {
+func ListTaskWorklogs(ProjectID int, TaskID int, UserID *int, Offset int, Limit int) *ListTaskWorklogsQuery {
 	var expressionTypArgs listTaskWorklogs
 
 	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
 	expressionTypArgs.TaskID = psql.Arg(TaskID)
+	expressionTypArgs.UserID = psql.Arg(UserID)
 	expressionTypArgs.Offset = psql.Arg(Offset)
 	expressionTypArgs.Limit = psql.Arg(Limit)
 
@@ -153,12 +156,13 @@ func ListTaskWorklogs(ProjectID int, TaskID int, Offset int, Limit int) *ListTas
 						var t ListTaskWorklogsRow
 						row.ScheduleScanByIndex(0, &t.ID)
 						row.ScheduleScanByIndex(1, &t.TaskID)
-						row.ScheduleScanByIndex(2, &t.StartedAt)
-						row.ScheduleScanByIndex(3, &t.TimeSpentSeconds)
-						row.ScheduleScanByIndex(4, &t.Comment)
-						row.ScheduleScanByIndex(5, &t.CreatedAt)
-						row.ScheduleScanByIndex(6, &t.UpdatedAt)
-						row.ScheduleScanByIndex(7, &t.TotalTimeSpentSeconds)
+						row.ScheduleScanByIndex(2, &t.UserID)
+						row.ScheduleScanByIndex(3, &t.StartedAt)
+						row.ScheduleScanByIndex(4, &t.TimeSpentSeconds)
+						row.ScheduleScanByIndex(5, &t.Comment)
+						row.ScheduleScanByIndex(6, &t.CreatedAt)
+						row.ScheduleScanByIndex(7, &t.UpdatedAt)
+						row.ScheduleScanByIndex(8, &t.TotalTimeSpentSeconds)
 						return &t, nil
 					}, func(v any) (ListTaskWorklogsRow, error) {
 						return *v.(*ListTaskWorklogsRow), nil
@@ -167,9 +171,9 @@ func ListTaskWorklogs(ProjectID int, TaskID int, Offset int, Limit int) *ListTas
 		},
 		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
 			q.AppendCTE(expressionTypArgs.subExpr(5, 77))
-			q.AppendSelect(expressionTypArgs.subExpr(87, 372))
-			q.SetTable(expressionTypArgs.subExpr(380, 673))
-			q.AppendOrder(expressionTypArgs.subExpr(685, 715))
+			q.AppendSelect(expressionTypArgs.subExpr(87, 442))
+			q.SetTable(expressionTypArgs.subExpr(450, 802))
+			q.AppendOrder(expressionTypArgs.subExpr(814, 844))
 		}),
 		Build: psql.Select,
 	}
@@ -178,6 +182,7 @@ func ListTaskWorklogs(ProjectID int, TaskID int, Offset int, Limit int) *ListTas
 type ListTaskWorklogsRow = struct {
 	ID                    sql.Null[int]       `db:"id"`
 	TaskID                sql.Null[int]       `db:"task_id"`
+	UserID                sql.Null[int]       `db:"user_id"`
 	StartedAt             sql.Null[time.Time] `db:"started_at"`
 	TimeSpentSeconds      sql.Null[int]       `db:"time_spent_seconds"`
 	Comment               sql.Null[string]    `db:"comment"`
@@ -191,6 +196,7 @@ type listTaskWorklogsTransformer = bob.SliceTransformer[ListTaskWorklogsRow, []L
 type listTaskWorklogs struct {
 	ProjectID bob.Expression
 	TaskID    bob.Expression
+	UserID    bob.Expression
 	Offset    bob.Expression
 	Limit     bob.Expression
 }
@@ -216,18 +222,54 @@ func (o listTaskWorklogs) args() iter.Seq[orm.ArgWithPosition] {
 		}
 
 		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      365,
+			Stop:       367,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      407,
+			Stop:       409,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
 			Name:       "taskID",
-			Start:      577,
-			Stop:       579,
+			Start:      662,
+			Stop:       664,
 			Expression: o.TaskID,
 		}) {
 			return
 		}
 
 		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      676,
+			Stop:       678,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      705,
+			Stop:       707,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
 			Name:       "offset",
-			Start:      629,
-			Stop:       631,
+			Start:      758,
+			Stop:       760,
 			Expression: o.Offset,
 		}) {
 			return
@@ -235,8 +277,8 @@ func (o listTaskWorklogs) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "limit",
-			Start:      642,
-			Stop:       644,
+			Start:      771,
+			Stop:       773,
 			Expression: o.Limit,
 		}) {
 			return
@@ -256,13 +298,14 @@ func (o listTaskWorklogs) WriteSQL(ctx context.Context, w io.StringWriter, d bob
 	return o.subExpr(0, len(listTaskWorklogsSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var insertTaskWorklogSQL = formattedQueries_queries[1147:1450]
+var insertTaskWorklogSQL = formattedQueries_queries[1289:1618]
 
 type InsertTaskWorklogQuery = orm.ModQuery[*dialect.InsertQuery, insertTaskWorklog, InsertTaskWorklogRow, []InsertTaskWorklogRow, insertTaskWorklogTransformer]
 
-func InsertTaskWorklog(StartedAt time.Time, TimeSpentSeconds int, Comment sql.Null[string], CreatedAt time.Time, UpdatedAt time.Time, ProjectID int, TaskID int) *InsertTaskWorklogQuery {
+func InsertTaskWorklog(UserID sql.Null[int], StartedAt time.Time, TimeSpentSeconds int, Comment sql.Null[string], CreatedAt time.Time, UpdatedAt time.Time, ProjectID int, TaskID int) *InsertTaskWorklogQuery {
 	var expressionTypArgs insertTaskWorklog
 
+	expressionTypArgs.UserID = psql.Arg(UserID)
 	expressionTypArgs.StartedAt = psql.Arg(StartedAt)
 	expressionTypArgs.TimeSpentSeconds = psql.Arg(TimeSpentSeconds)
 	expressionTypArgs.Comment = psql.Arg(Comment)
@@ -285,11 +328,12 @@ func InsertTaskWorklog(StartedAt time.Time, TimeSpentSeconds int, Comment sql.Nu
 						var t InsertTaskWorklogRow
 						row.ScheduleScanByIndex(0, &t.ID)
 						row.ScheduleScanByIndex(1, &t.TaskID)
-						row.ScheduleScanByIndex(2, &t.StartedAt)
-						row.ScheduleScanByIndex(3, &t.TimeSpentSeconds)
-						row.ScheduleScanByIndex(4, &t.Comment)
-						row.ScheduleScanByIndex(5, &t.CreatedAt)
-						row.ScheduleScanByIndex(6, &t.UpdatedAt)
+						row.ScheduleScanByIndex(2, &t.UserID)
+						row.ScheduleScanByIndex(3, &t.StartedAt)
+						row.ScheduleScanByIndex(4, &t.TimeSpentSeconds)
+						row.ScheduleScanByIndex(5, &t.Comment)
+						row.ScheduleScanByIndex(6, &t.CreatedAt)
+						row.ScheduleScanByIndex(7, &t.UpdatedAt)
 						return &t, nil
 					}, func(v any) (InsertTaskWorklogRow, error) {
 						return *v.(*InsertTaskWorklogRow), nil
@@ -297,14 +341,14 @@ func InsertTaskWorklog(StartedAt time.Time, TimeSpentSeconds int, Comment sql.Nu
 			},
 		},
 		Mod: bob.ModFunc[*dialect.InsertQuery](func(q *dialect.InsertQuery) {
-			q.TableRef.Columns = []string{"task_id", "started_at", "time_spent_seconds", "comment", "created_at", "updated_at"}
+			q.TableRef.Columns = []string{"task_id", "user_id", "started_at", "time_spent_seconds", "comment", "created_at", "updated_at"}
 			q.TableRef.Expression = expressionTypArgs.subExpr(12, 25)
 			q.Query = bob.BaseQuery[bob.Expression]{
-				Expression: expressionTypArgs.subExpr(115, 216),
+				Expression: expressionTypArgs.subExpr(126, 233),
 				Dialect:    dialect.Dialect,
 				QueryType:  bob.QueryTypeSelect,
 			}
-			q.AppendReturning(expressionTypArgs.subExpr(227, 303))
+			q.AppendReturning(expressionTypArgs.subExpr(244, 329))
 		}),
 		Build: psql.Insert,
 	}
@@ -313,6 +357,7 @@ func InsertTaskWorklog(StartedAt time.Time, TimeSpentSeconds int, Comment sql.Nu
 type InsertTaskWorklogRow = struct {
 	ID               int              `db:"id"`
 	TaskID           int              `db:"task_id"`
+	UserID           sql.Null[int]    `db:"user_id"`
 	StartedAt        time.Time        `db:"started_at"`
 	TimeSpentSeconds int              `db:"time_spent_seconds"`
 	Comment          sql.Null[string] `db:"comment"`
@@ -323,6 +368,7 @@ type InsertTaskWorklogRow = struct {
 type insertTaskWorklogTransformer = bob.SliceTransformer[InsertTaskWorklogRow, []InsertTaskWorklogRow]
 
 type insertTaskWorklog struct {
+	UserID           bob.Expression
 	StartedAt        bob.Expression
 	TimeSpentSeconds bob.Expression
 	Comment          bob.Expression
@@ -335,9 +381,18 @@ type insertTaskWorklog struct {
 func (o insertTaskWorklog) args() iter.Seq[orm.ArgWithPosition] {
 	return func(yield func(arg orm.ArgWithPosition) bool) {
 		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      143,
+			Stop:       145,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
 			Name:       "startedAt",
-			Start:      132,
-			Stop:       134,
+			Start:      149,
+			Stop:       151,
 			Expression: o.StartedAt,
 		}) {
 			return
@@ -345,8 +400,8 @@ func (o insertTaskWorklog) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "timeSpentSeconds",
-			Start:      138,
-			Stop:       140,
+			Start:      155,
+			Stop:       157,
 			Expression: o.TimeSpentSeconds,
 		}) {
 			return
@@ -354,8 +409,8 @@ func (o insertTaskWorklog) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "comment",
-			Start:      144,
-			Stop:       146,
+			Start:      161,
+			Stop:       163,
 			Expression: o.Comment,
 		}) {
 			return
@@ -363,8 +418,8 @@ func (o insertTaskWorklog) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "createdAt",
-			Start:      150,
-			Stop:       152,
+			Start:      167,
+			Stop:       169,
 			Expression: o.CreatedAt,
 		}) {
 			return
@@ -372,8 +427,8 @@ func (o insertTaskWorklog) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "updatedAt",
-			Start:      156,
-			Stop:       158,
+			Start:      173,
+			Stop:       175,
 			Expression: o.UpdatedAt,
 		}) {
 			return
@@ -381,8 +436,8 @@ func (o insertTaskWorklog) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "projectID",
-			Start:      198,
-			Stop:       200,
+			Start:      215,
+			Stop:       217,
 			Expression: o.ProjectID,
 		}) {
 			return
@@ -390,8 +445,8 @@ func (o insertTaskWorklog) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "taskID",
-			Start:      214,
-			Stop:       216,
+			Start:      231,
+			Stop:       233,
 			Expression: o.TaskID,
 		}) {
 			return
@@ -411,11 +466,11 @@ func (o insertTaskWorklog) WriteSQL(ctx context.Context, w io.StringWriter, d bo
 	return o.subExpr(0, len(insertTaskWorklogSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var updateTaskWorklogSQL = formattedQueries_queries[1474:1820]
+var updateTaskWorklogSQL = formattedQueries_queries[1642:2020]
 
 type UpdateTaskWorklogQuery = orm.ModQuery[*dialect.UpdateQuery, updateTaskWorklog, UpdateTaskWorklogRow, []UpdateTaskWorklogRow, updateTaskWorklogTransformer]
 
-func UpdateTaskWorklog(StartedAt time.Time, TimeSpentSeconds int, Comment sql.Null[string], UpdatedAt time.Time, TaskID int, ID int, ProjectID int) *UpdateTaskWorklogQuery {
+func UpdateTaskWorklog(StartedAt time.Time, TimeSpentSeconds int, Comment sql.Null[string], UpdatedAt time.Time, TaskID int, ID int, UserID int, ProjectID int) *UpdateTaskWorklogQuery {
 	var expressionTypArgs updateTaskWorklog
 
 	expressionTypArgs.StartedAt = psql.Arg(StartedAt)
@@ -424,6 +479,7 @@ func UpdateTaskWorklog(StartedAt time.Time, TimeSpentSeconds int, Comment sql.Nu
 	expressionTypArgs.UpdatedAt = psql.Arg(UpdatedAt)
 	expressionTypArgs.TaskID = psql.Arg(TaskID)
 	expressionTypArgs.ID = psql.Arg(ID)
+	expressionTypArgs.UserID = psql.Arg(UserID)
 	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
 
 	return &UpdateTaskWorklogQuery{
@@ -440,11 +496,12 @@ func UpdateTaskWorklog(StartedAt time.Time, TimeSpentSeconds int, Comment sql.Nu
 						var t UpdateTaskWorklogRow
 						row.ScheduleScanByIndex(0, &t.ID)
 						row.ScheduleScanByIndex(1, &t.TaskID)
-						row.ScheduleScanByIndex(2, &t.StartedAt)
-						row.ScheduleScanByIndex(3, &t.TimeSpentSeconds)
-						row.ScheduleScanByIndex(4, &t.Comment)
-						row.ScheduleScanByIndex(5, &t.CreatedAt)
-						row.ScheduleScanByIndex(6, &t.UpdatedAt)
+						row.ScheduleScanByIndex(2, &t.UserID)
+						row.ScheduleScanByIndex(3, &t.StartedAt)
+						row.ScheduleScanByIndex(4, &t.TimeSpentSeconds)
+						row.ScheduleScanByIndex(5, &t.Comment)
+						row.ScheduleScanByIndex(6, &t.CreatedAt)
+						row.ScheduleScanByIndex(7, &t.UpdatedAt)
 						return &t, nil
 					}, func(v any) (UpdateTaskWorklogRow, error) {
 						return *v.(*UpdateTaskWorklogRow), nil
@@ -454,8 +511,8 @@ func UpdateTaskWorklog(StartedAt time.Time, TimeSpentSeconds int, Comment sql.Nu
 		Mod: bob.ModFunc[*dialect.UpdateQuery](func(q *dialect.UpdateQuery) {
 			q.Table.Expression = expressionTypArgs.subExpr(7, 25)
 			q.AppendSet(expressionTypArgs.subExpr(32, 109))
-			q.AppendWhere(expressionTypArgs.subExpr(118, 245))
-			q.AppendReturning(expressionTypArgs.subExpr(256, 346))
+			q.AppendWhere(expressionTypArgs.subExpr(118, 266))
+			q.AppendReturning(expressionTypArgs.subExpr(277, 378))
 		}),
 		Build: psql.Update,
 	}
@@ -464,6 +521,7 @@ func UpdateTaskWorklog(StartedAt time.Time, TimeSpentSeconds int, Comment sql.Nu
 type UpdateTaskWorklogRow = struct {
 	ID               int              `db:"id"`
 	TaskID           int              `db:"task_id"`
+	UserID           sql.Null[int]    `db:"user_id"`
 	StartedAt        time.Time        `db:"started_at"`
 	TimeSpentSeconds int              `db:"time_spent_seconds"`
 	Comment          sql.Null[string] `db:"comment"`
@@ -480,6 +538,7 @@ type updateTaskWorklog struct {
 	UpdatedAt        bob.Expression
 	TaskID           bob.Expression
 	ID               bob.Expression
+	UserID           bob.Expression
 	ProjectID        bob.Expression
 }
 
@@ -540,9 +599,18 @@ func (o updateTaskWorklog) args() iter.Seq[orm.ArgWithPosition] {
 		}
 
 		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      167,
+			Stop:       169,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
 			Name:       "projectID",
-			Start:      239,
-			Stop:       241,
+			Start:      260,
+			Stop:       262,
 			Expression: o.ProjectID,
 		}) {
 			return
@@ -562,15 +630,16 @@ func (o updateTaskWorklog) WriteSQL(ctx context.Context, w io.StringWriter, d bo
 	return o.subExpr(0, len(updateTaskWorklogSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var deleteTaskWorklogSQL = formattedQueries_queries[1844:2010]
+var deleteTaskWorklogSQL = formattedQueries_queries[2044:2231]
 
 type DeleteTaskWorklogQuery = orm.ModExecQuery[*dialect.DeleteQuery, deleteTaskWorklog]
 
-func DeleteTaskWorklog(TaskID int, ID int, ProjectID int) *DeleteTaskWorklogQuery {
+func DeleteTaskWorklog(TaskID int, ID int, UserID int, ProjectID int) *DeleteTaskWorklogQuery {
 	var expressionTypArgs deleteTaskWorklog
 
 	expressionTypArgs.TaskID = psql.Arg(TaskID)
 	expressionTypArgs.ID = psql.Arg(ID)
+	expressionTypArgs.UserID = psql.Arg(UserID)
 	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
 
 	return &DeleteTaskWorklogQuery{
@@ -583,7 +652,7 @@ func DeleteTaskWorklog(TaskID int, ID int, ProjectID int) *DeleteTaskWorklogQuer
 		},
 		Mod: bob.ModFunc[*dialect.DeleteQuery](func(q *dialect.DeleteQuery) {
 			q.Table.Expression = expressionTypArgs.subExpr(12, 30)
-			q.AppendWhere(expressionTypArgs.subExpr(39, 166))
+			q.AppendWhere(expressionTypArgs.subExpr(39, 187))
 		}),
 		Build: psql.Delete,
 	}
@@ -592,6 +661,7 @@ func DeleteTaskWorklog(TaskID int, ID int, ProjectID int) *DeleteTaskWorklogQuer
 type deleteTaskWorklog struct {
 	TaskID    bob.Expression
 	ID        bob.Expression
+	UserID    bob.Expression
 	ProjectID bob.Expression
 }
 
@@ -616,9 +686,18 @@ func (o deleteTaskWorklog) args() iter.Seq[orm.ArgWithPosition] {
 		}
 
 		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      88,
+			Stop:       90,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
 			Name:       "projectID",
-			Start:      160,
-			Stop:       162,
+			Start:      181,
+			Stop:       183,
 			Expression: o.ProjectID,
 		}) {
 			return
@@ -638,14 +717,15 @@ func (o deleteTaskWorklog) WriteSQL(ctx context.Context, w io.StringWriter, d bo
 	return o.subExpr(0, len(deleteTaskWorklogSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var listProjectWorklogsSQL = formattedQueries_queries[2036:3287]
+var listProjectWorklogsSQL = formattedQueries_queries[2257:3588]
 
 type ListProjectWorklogsQuery = orm.ModQuery[*dialect.SelectQuery, listProjectWorklogs, ListProjectWorklogsRow, []ListProjectWorklogsRow, listProjectWorklogsTransformer]
 
-func ListProjectWorklogs(ProjectID int, FromTime *time.Time, ToTime *time.Time, Search string, Limit int, Offset int) *ListProjectWorklogsQuery {
+func ListProjectWorklogs(ProjectID int, UserID *int, FromTime *time.Time, ToTime *time.Time, Search string, Limit int, Offset int) *ListProjectWorklogsQuery {
 	var expressionTypArgs listProjectWorklogs
 
 	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
+	expressionTypArgs.UserID = psql.Arg(UserID)
 	expressionTypArgs.FromTime = psql.Arg(FromTime)
 	expressionTypArgs.ToTime = psql.Arg(ToTime)
 	expressionTypArgs.Search = psql.Arg(Search)
@@ -667,12 +747,13 @@ func ListProjectWorklogs(ProjectID int, FromTime *time.Time, ToTime *time.Time, 
 						row.ScheduleScanByIndex(0, &t.TotalTimeSpentSeconds)
 						row.ScheduleScanByIndex(1, &t.TotalEstimateSeconds)
 						row.ScheduleScanByIndex(2, &t.ID)
-						row.ScheduleScanByIndex(3, &t.TaskID)
-						row.ScheduleScanByIndex(4, &t.TaskKey)
-						row.ScheduleScanByIndex(5, &t.TaskTitle)
-						row.ScheduleScanByIndex(6, &t.StartedAt)
-						row.ScheduleScanByIndex(7, &t.TimeSpentSeconds)
-						row.ScheduleScanByIndex(8, &t.Comment)
+						row.ScheduleScanByIndex(3, &t.UserID)
+						row.ScheduleScanByIndex(4, &t.TaskID)
+						row.ScheduleScanByIndex(5, &t.TaskKey)
+						row.ScheduleScanByIndex(6, &t.TaskTitle)
+						row.ScheduleScanByIndex(7, &t.StartedAt)
+						row.ScheduleScanByIndex(8, &t.TimeSpentSeconds)
+						row.ScheduleScanByIndex(9, &t.Comment)
 						return &t, nil
 					}, func(v any) (ListProjectWorklogsRow, error) {
 						return *v.(*ListProjectWorklogsRow), nil
@@ -680,13 +761,13 @@ func ListProjectWorklogs(ProjectID int, FromTime *time.Time, ToTime *time.Time, 
 			},
 		},
 		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
-			q.AppendCTE(expressionTypArgs.subExpr(5, 569))
-			q.AppendCTE(expressionTypArgs.subExpr(571, 686))
-			q.AppendCTE(expressionTypArgs.subExpr(688, 858))
-			q.AppendSelect(expressionTypArgs.subExpr(868, 1127))
-			q.SetTable(expressionTypArgs.subExpr(1133, 1191))
-			q.AppendWhere(expressionTypArgs.subExpr(1198, 1207))
-			q.AppendOrder(expressionTypArgs.subExpr(1217, 1251))
+			q.AppendCTE(expressionTypArgs.subExpr(5, 624))
+			q.AppendCTE(expressionTypArgs.subExpr(626, 741))
+			q.AppendCTE(expressionTypArgs.subExpr(743, 922))
+			q.AppendSelect(expressionTypArgs.subExpr(932, 1207))
+			q.SetTable(expressionTypArgs.subExpr(1213, 1271))
+			q.AppendWhere(expressionTypArgs.subExpr(1278, 1287))
+			q.AppendOrder(expressionTypArgs.subExpr(1297, 1331))
 		}),
 		Build: psql.Select,
 	}
@@ -696,6 +777,7 @@ type ListProjectWorklogsRow = struct {
 	TotalTimeSpentSeconds int                 `db:"total_time_spent_seconds"`
 	TotalEstimateSeconds  *int64              `db:"total_estimate_seconds"`
 	ID                    sql.Null[int]       `db:"id"`
+	UserID                sql.Null[int]       `db:"user_id"`
 	TaskID                sql.Null[int]       `db:"task_id"`
 	TaskKey               sql.Null[string]    `db:"task_key"`
 	TaskTitle             sql.Null[string]    `db:"task_title"`
@@ -708,6 +790,7 @@ type listProjectWorklogsTransformer = bob.SliceTransformer[ListProjectWorklogsRo
 
 type listProjectWorklogs struct {
 	ProjectID bob.Expression
+	UserID    bob.Expression
 	FromTime  bob.Expression
 	ToTime    bob.Expression
 	Search    bob.Expression
@@ -719,17 +802,35 @@ func (o listProjectWorklogs) args() iter.Seq[orm.ArgWithPosition] {
 	return func(yield func(arg orm.ArgWithPosition) bool) {
 		if !yield(orm.ArgWithPosition{
 			Name:       "projectID",
-			Start:      301,
-			Stop:       303,
+			Start:      312,
+			Stop:       314,
 			Expression: o.ProjectID,
 		}) {
 			return
 		}
 
 		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      324,
+			Stop:       326,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      355,
+			Stop:       357,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
 			Name:       "fromTime",
-			Start:      313,
-			Stop:       315,
+			Start:      368,
+			Stop:       370,
 			Expression: o.FromTime,
 		}) {
 			return
@@ -737,26 +838,26 @@ func (o listProjectWorklogs) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "fromTime",
-			Start:      356,
-			Stop:       358,
-			Expression: o.FromTime,
-		}) {
-			return
-		}
-
-		if !yield(orm.ArgWithPosition{
-			Name:       "toTime",
-			Start:      369,
-			Stop:       371,
-			Expression: o.ToTime,
-		}) {
-			return
-		}
-
-		if !yield(orm.ArgWithPosition{
-			Name:       "toTime",
 			Start:      411,
 			Stop:       413,
+			Expression: o.FromTime,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "toTime",
+			Start:      424,
+			Stop:       426,
+			Expression: o.ToTime,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "toTime",
+			Start:      466,
+			Stop:       468,
 			Expression: o.ToTime,
 		}) {
 			return
@@ -764,8 +865,8 @@ func (o listProjectWorklogs) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "search",
-			Start:      431,
-			Stop:       433,
+			Start:      486,
+			Stop:       488,
 			Expression: o.Search,
 		}) {
 			return
@@ -773,8 +874,8 @@ func (o listProjectWorklogs) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "search",
-			Start:      483,
-			Stop:       485,
+			Start:      538,
+			Stop:       540,
 			Expression: o.Search,
 		}) {
 			return
@@ -782,8 +883,8 @@ func (o listProjectWorklogs) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "search",
-			Start:      553,
-			Stop:       555,
+			Start:      608,
+			Stop:       610,
 			Expression: o.Search,
 		}) {
 			return
@@ -791,8 +892,8 @@ func (o listProjectWorklogs) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "limit",
-			Start:      842,
-			Stop:       844,
+			Start:      906,
+			Stop:       908,
 			Expression: o.Limit,
 		}) {
 			return
@@ -800,8 +901,8 @@ func (o listProjectWorklogs) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "offset",
-			Start:      854,
-			Stop:       856,
+			Start:      918,
+			Stop:       920,
 			Expression: o.Offset,
 		}) {
 			return
@@ -809,8 +910,8 @@ func (o listProjectWorklogs) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "projectID",
-			Start:      1205,
-			Stop:       1207,
+			Start:      1285,
+			Stop:       1287,
 			Expression: o.ProjectID,
 		}) {
 			return
@@ -830,14 +931,15 @@ func (o listProjectWorklogs) WriteSQL(ctx context.Context, w io.StringWriter, d 
 	return o.subExpr(0, len(listProjectWorklogsSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var listProjectWorklogsByTaskSQL = formattedQueries_queries[3319:4724]
+var listProjectWorklogsByTaskSQL = formattedQueries_queries[3620:5069]
 
 type ListProjectWorklogsByTaskQuery = orm.ModQuery[*dialect.SelectQuery, listProjectWorklogsByTask, ListProjectWorklogsByTaskRow, []ListProjectWorklogsByTaskRow, listProjectWorklogsByTaskTransformer]
 
-func ListProjectWorklogsByTask(ProjectID int, FromTime *time.Time, ToTime *time.Time, Search string, Limit int, Offset int) *ListProjectWorklogsByTaskQuery {
+func ListProjectWorklogsByTask(ProjectID int, UserID *int, FromTime *time.Time, ToTime *time.Time, Search string, Limit int, Offset int) *ListProjectWorklogsByTaskQuery {
 	var expressionTypArgs listProjectWorklogsByTask
 
 	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
+	expressionTypArgs.UserID = psql.Arg(UserID)
 	expressionTypArgs.FromTime = psql.Arg(FromTime)
 	expressionTypArgs.ToTime = psql.Arg(ToTime)
 	expressionTypArgs.Search = psql.Arg(Search)
@@ -870,14 +972,14 @@ func ListProjectWorklogsByTask(ProjectID int, FromTime *time.Time, ToTime *time.
 			},
 		},
 		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
-			q.AppendCTE(expressionTypArgs.subExpr(5, 538))
-			q.AppendCTE(expressionTypArgs.subExpr(540, 733))
-			q.AppendCTE(expressionTypArgs.subExpr(735, 853))
-			q.AppendCTE(expressionTypArgs.subExpr(855, 1027))
-			q.AppendSelect(expressionTypArgs.subExpr(1037, 1273))
-			q.SetTable(expressionTypArgs.subExpr(1279, 1337))
-			q.AppendWhere(expressionTypArgs.subExpr(1344, 1353))
-			q.AppendOrder(expressionTypArgs.subExpr(1363, 1405))
+			q.AppendCTE(expressionTypArgs.subExpr(5, 582))
+			q.AppendCTE(expressionTypArgs.subExpr(584, 777))
+			q.AppendCTE(expressionTypArgs.subExpr(779, 897))
+			q.AppendCTE(expressionTypArgs.subExpr(899, 1071))
+			q.AppendSelect(expressionTypArgs.subExpr(1081, 1317))
+			q.SetTable(expressionTypArgs.subExpr(1323, 1381))
+			q.AppendWhere(expressionTypArgs.subExpr(1388, 1397))
+			q.AppendOrder(expressionTypArgs.subExpr(1407, 1449))
 		}),
 		Build: psql.Select,
 	}
@@ -897,6 +999,7 @@ type listProjectWorklogsByTaskTransformer = bob.SliceTransformer[ListProjectWork
 
 type listProjectWorklogsByTask struct {
 	ProjectID bob.Expression
+	UserID    bob.Expression
 	FromTime  bob.Expression
 	ToTime    bob.Expression
 	Search    bob.Expression
@@ -916,9 +1019,27 @@ func (o listProjectWorklogsByTask) args() iter.Seq[orm.ArgWithPosition] {
 		}
 
 		if !yield(orm.ArgWithPosition{
-			Name:       "fromTime",
+			Name:       "userID",
 			Start:      282,
 			Stop:       284,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      313,
+			Stop:       315,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "fromTime",
+			Start:      326,
+			Stop:       328,
 			Expression: o.FromTime,
 		}) {
 			return
@@ -926,8 +1047,8 @@ func (o listProjectWorklogsByTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "fromTime",
-			Start:      325,
-			Stop:       327,
+			Start:      369,
+			Stop:       371,
 			Expression: o.FromTime,
 		}) {
 			return
@@ -935,8 +1056,8 @@ func (o listProjectWorklogsByTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "toTime",
-			Start:      338,
-			Stop:       340,
+			Start:      382,
+			Stop:       384,
 			Expression: o.ToTime,
 		}) {
 			return
@@ -944,8 +1065,8 @@ func (o listProjectWorklogsByTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "toTime",
-			Start:      380,
-			Stop:       382,
+			Start:      424,
+			Stop:       426,
 			Expression: o.ToTime,
 		}) {
 			return
@@ -953,8 +1074,8 @@ func (o listProjectWorklogsByTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "search",
-			Start:      400,
-			Stop:       402,
+			Start:      444,
+			Stop:       446,
 			Expression: o.Search,
 		}) {
 			return
@@ -962,8 +1083,8 @@ func (o listProjectWorklogsByTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "search",
-			Start:      452,
-			Stop:       454,
+			Start:      496,
+			Stop:       498,
 			Expression: o.Search,
 		}) {
 			return
@@ -971,8 +1092,8 @@ func (o listProjectWorklogsByTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "search",
-			Start:      522,
-			Stop:       524,
+			Start:      566,
+			Stop:       568,
 			Expression: o.Search,
 		}) {
 			return
@@ -980,8 +1101,8 @@ func (o listProjectWorklogsByTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "limit",
-			Start:      1011,
-			Stop:       1013,
+			Start:      1055,
+			Stop:       1057,
 			Expression: o.Limit,
 		}) {
 			return
@@ -989,8 +1110,8 @@ func (o listProjectWorklogsByTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "offset",
-			Start:      1023,
-			Stop:       1025,
+			Start:      1067,
+			Stop:       1069,
 			Expression: o.Offset,
 		}) {
 			return
@@ -998,8 +1119,8 @@ func (o listProjectWorklogsByTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "projectID",
-			Start:      1351,
-			Stop:       1353,
+			Start:      1395,
+			Stop:       1397,
 			Expression: o.ProjectID,
 		}) {
 			return

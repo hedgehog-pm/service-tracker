@@ -136,7 +136,11 @@ func (m MigratedPostgres) StartService(t testing.TB) Service {
 		testcontainers.WithExposedPorts("8080/tcp"),
 		bindLoopback("8080/tcp"),
 		network.WithNetwork(nil, m.db.network),
-		testcontainers.WithWaitStrategy(wait.ForHTTP("/projects").WithPort("8080/tcp")),
+		testcontainers.WithWaitStrategy(
+			wait.ForHTTP("/projects").
+				WithPort("8080/tcp").
+				WithHeaders(map[string]string{"X-UserId": "1"}),
+		),
 	)
 	cleanupContainer(t, service)
 	require.NoError(t, err, "start service")
@@ -152,8 +156,9 @@ func (m MigratedPostgres) StartService(t testing.TB) Service {
 
 func (s Service) API() *Client {
 	return &Client{
-		url:  s.url,
-		http: s.client,
+		userID: 1,
+		url:    s.url,
+		http:   s.client,
 	}
 }
 

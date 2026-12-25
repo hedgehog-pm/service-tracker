@@ -4,7 +4,44 @@ info:
   version: 0.2.0
 paths: {}
 components:
+  securitySchemes:
+    UserID:
+      type: apiKey
+      in: header
+      name: X-UserId
+      description: ID пользователя, установленный доверенным API Gateway.
   schemas:
+    Member:
+      type: object
+      additionalProperties: false
+      required:
+      - user_id
+      properties:
+        user_id:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+    MemberList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - limit
+      - offset
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+        limit:
+          type: integer
+          format: int32
+          x-go-type: int
+        offset:
+          type: integer
+          format: int32
+          x-go-type: int
     Error:
       type: object
       additionalProperties: false
@@ -16,6 +53,7 @@ components:
           type: string
           enum:
           - invalid_input
+          - unauthorized
           - not_found
           - conflict
           - internal_error
@@ -61,6 +99,12 @@ components:
         x-go-type: int
         minimum: 1
   responses:
+    Unauthorized:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
     BadRequest:
       description: ""
       content:

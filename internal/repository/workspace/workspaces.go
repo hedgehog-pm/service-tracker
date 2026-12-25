@@ -26,14 +26,13 @@ func (r *Postgres) InsertWorkspace(
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
 		return domain.Workspace{}, postgres.MapError(
-			ctx,
 			fmt.Errorf("build insert workspace query: %w", err),
 		)
 	}
 
 	row, err := pgxscan.One(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return domain.Workspace{}, postgres.MapError(ctx, fmt.Errorf("insert workspace: %w", err))
+		return domain.Workspace{}, postgres.MapError(fmt.Errorf("insert workspace: %w", err))
 	}
 
 	return workspaceToDomain(row), nil
@@ -45,7 +44,6 @@ func (r *Postgres) GetWorkspace(ctx context.Context, id int) (domain.Workspace, 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
 		return domain.Workspace{}, postgres.MapError(
-			ctx,
 			fmt.Errorf("build get workspace query: %w", err),
 		)
 	}
@@ -56,7 +54,7 @@ func (r *Postgres) GetWorkspace(ctx context.Context, id int) (domain.Workspace, 
 	}
 
 	if err != nil {
-		return domain.Workspace{}, postgres.MapError(ctx, fmt.Errorf("get workspace: %w", err))
+		return domain.Workspace{}, postgres.MapError(fmt.Errorf("get workspace: %w", err))
 	}
 
 	return workspaceToDomain(row), nil
@@ -71,7 +69,6 @@ func (r *Postgres) UpdateWorkspace(
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
 		return domain.Workspace{}, postgres.MapError(
-			ctx,
 			fmt.Errorf("build update workspace query: %w", err),
 		)
 	}
@@ -82,7 +79,7 @@ func (r *Postgres) UpdateWorkspace(
 	}
 
 	if err != nil {
-		return domain.Workspace{}, postgres.MapError(ctx, fmt.Errorf("update workspace: %w", err))
+		return domain.Workspace{}, postgres.MapError(fmt.Errorf("update workspace: %w", err))
 	}
 
 	return workspaceToDomain(row), nil
@@ -97,12 +94,12 @@ func (r *Postgres) ListWorkspaces(
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("build workspaces query: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("build workspaces query: %w", err))
 	}
 
 	rows, err := pgxscan.All(ctx, postgres.Executor(ctx, r.db), q.Scanner, query, args...)
 	if err != nil {
-		return nil, postgres.MapError(ctx, fmt.Errorf("list workspaces: %w", err))
+		return nil, postgres.MapError(fmt.Errorf("list workspaces: %w", err))
 	}
 
 	items := lo.Map(rows, func(row bobgen.ListWorkspacesRow, _ int) domain.Workspace {
@@ -115,12 +112,12 @@ func (r *Postgres) ListWorkspaces(
 func (r *Postgres) DeleteWorkspace(ctx context.Context, id int) error {
 	query, args, err := bob.Build(ctx, bobgen.DeleteWorkspace(id))
 	if err != nil {
-		return postgres.MapError(ctx, fmt.Errorf("build delete workspace query: %w", err))
+		return postgres.MapError(fmt.Errorf("build delete workspace query: %w", err))
 	}
 
 	result, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...)
 	if err != nil {
-		return postgres.MapDeleteError(ctx, fmt.Errorf("delete workspace: %w", err))
+		return postgres.MapDeleteError(fmt.Errorf("delete workspace: %w", err))
 	}
 
 	if result.RowsAffected() == 0 {

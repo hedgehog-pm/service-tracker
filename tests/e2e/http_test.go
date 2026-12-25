@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"testing"
 	"time"
 
@@ -16,8 +17,15 @@ import (
 )
 
 type Client struct {
-	url  string
-	http *http.Client
+	userID int
+	url    string
+	http   *http.Client
+}
+
+func (c Client) AsUser(id int) *Client {
+	c.userID = id
+
+	return &c
 }
 
 func newHTTPClient(t testing.TB) *http.Client {
@@ -96,6 +104,8 @@ func request[T any](
 
 	req.Header.Set("Accept", "application/json")
 
+	req.Header.Set("X-UserId", strconv.Itoa(client.userID))
+
 	if content != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
@@ -117,4 +127,11 @@ func request[T any](
 		method:     method,
 		path:       path,
 	}, nil
+}
+
+func (c *Client) expectStatus(t testing.TB, method, path string, body any, status int) {
+	t.Helper()
+	res, err := request[struct{}](t.Context(), c, method, path, body)
+	require.NoError(t, err)
+	require.Equal(t, status, res.StatusCode, "%s", res)
 }

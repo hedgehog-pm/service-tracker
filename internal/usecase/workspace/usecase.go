@@ -46,7 +46,3 @@ func (u *Usecase) ListMembers(ctx context.Context, workspaceID, limit, offset in
 func (u *Usecase) AddMember(ctx context.Context, workspaceID, userID int) error {
 	return u.members.AddWorkspaceMember(ctx, workspaceID, userID)
 }
-
-func (u *Usecase) DeleteMember(ctx context.Context, workspaceID, userID int) error {
-	return u.members.DeleteWorkspaceMember(ctx, workspaceID, userID)
-}

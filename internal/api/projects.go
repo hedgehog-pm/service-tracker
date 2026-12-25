@@ -10,25 +10,29 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/common"
 	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api/projects"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createproject"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/deleteprojectmember"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/project"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/projectsummary"
 )
 
 type ProjectHandler struct {
-	projects      *project.Usecase
-	createProject *createproject.Usecase
-	summary       *projectsummary.Usecase
+	projects            *project.Usecase
+	createProject       *createproject.Usecase
+	deleteProjectMember *deleteprojectmember.Usecase
+	summary             *projectsummary.Usecase
 }
 
 func NewProjectHandler(
 	projects *project.Usecase,
 	createProject *createproject.Usecase,
+	deleteProjectMember *deleteprojectmember.Usecase,
 	summary *projectsummary.Usecase,
 ) *ProjectHandler {
 	return &ProjectHandler{
-		projects:      projects,
-		createProject: createProject,
-		summary:       summary,
+		projects:            projects,
+		createProject:       createProject,
+		deleteProjectMember: deleteProjectMember,
+		summary:             summary,
 	}
 }
 
@@ -187,7 +191,7 @@ func (h *ProjectHandler) DeleteProjectMember(
 	ctx context.Context,
 	request generated.DeleteProjectMemberRequestObject,
 ) (generated.DeleteProjectMemberResponseObject, error) {
-	if err := h.projects.DeleteMember(ctx, request.ProjectID, request.UserID); err != nil {
+	if err := h.deleteProjectMember.Do(ctx, request.ProjectID, request.UserID); err != nil {
 		return nil, err
 	}
 

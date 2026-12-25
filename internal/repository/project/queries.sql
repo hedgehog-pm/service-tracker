@@ -171,3 +171,18 @@ WITH removed AS (
   DELETE FROM project_members WHERE project_id = $1 AND user_id = $2
 )
 SELECT id FROM projects WHERE id = $1;
+
+-- LockProjectMember
+SELECT user_id FROM project_members
+WHERE project_id = $1 AND user_id = $2
+FOR UPDATE;
+
+-- LockWorkspaceProjectMembers
+SELECT project_id FROM project_members
+WHERE workspace_id = $1 AND user_id = $2
+ORDER BY project_id
+FOR UPDATE;
+
+-- DeleteWorkspaceProjectMembers
+DELETE FROM project_members
+WHERE workspace_id = $1 AND user_id = $2;

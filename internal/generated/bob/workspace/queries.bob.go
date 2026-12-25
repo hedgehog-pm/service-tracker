@@ -10,6 +10,7 @@ import (
 	"iter"
 
 	"github.com/stephenafamo/bob"
+	"github.com/stephenafamo/bob/clause"
 	"github.com/stephenafamo/bob/dialect/psql"
 	"github.com/stephenafamo/bob/dialect/psql/dialect"
 	"github.com/stephenafamo/bob/expr"
@@ -666,4 +667,80 @@ func (o deleteWorkspaceMember) subExpr(from, to int) bob.Expression {
 
 func (o deleteWorkspaceMember) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
 	return o.subExpr(0, len(deleteWorkspaceMemberSQL)).WriteSQL(ctx, w, d, start)
+}
+
+var lockWorkspaceMemberSQL = formattedQueries_queries[1154:1243]
+
+type LockWorkspaceMemberQuery = orm.ModQuery[*dialect.SelectQuery, lockWorkspaceMember, int, []int, lockWorkspaceMemberTransformer]
+
+func LockWorkspaceMember(WorkspaceID int, UserID int) *LockWorkspaceMemberQuery {
+	var expressionTypArgs lockWorkspaceMember
+
+	expressionTypArgs.WorkspaceID = psql.Arg(WorkspaceID)
+	expressionTypArgs.UserID = psql.Arg(UserID)
+
+	return &LockWorkspaceMemberQuery{
+		Query: orm.Query[lockWorkspaceMember, int, []int, lockWorkspaceMemberTransformer]{
+			ExecQuery: orm.ExecQuery[lockWorkspaceMember]{
+				BaseQuery: bob.BaseQuery[lockWorkspaceMember]{
+					Expression: expressionTypArgs,
+					Dialect:    dialect.Dialect,
+					QueryType:  bob.QueryTypeSelect,
+				},
+			},
+			Scanner: scan.ColumnMapper[int]("user_id"),
+		},
+		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
+			q.AppendLock(clause.Lock{Strength: "UPDATE", Tables: []interface{}(nil), Wait: ""})
+			q.AppendSelect(expressionTypArgs.subExpr(7, 14))
+			q.SetTable(expressionTypArgs.subExpr(20, 37))
+			q.AppendWhere(expressionTypArgs.subExpr(44, 78))
+		}),
+		Build: psql.Select,
+	}
+}
+
+type LockWorkspaceMemberRow = struct {
+	UserID int `db:"user_id"`
+}
+
+type lockWorkspaceMemberTransformer = bob.SliceTransformer[int, []int]
+
+type lockWorkspaceMember struct {
+	WorkspaceID bob.Expression
+	UserID      bob.Expression
+}
+
+func (o lockWorkspaceMember) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "workspaceID",
+			Start:      59,
+			Stop:       61,
+			Expression: o.WorkspaceID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      76,
+			Stop:       78,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o lockWorkspaceMember) raw(from, to int) string {
+	return lockWorkspaceMemberSQL[from:to]
+}
+
+func (o lockWorkspaceMember) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(lockWorkspaceMemberSQL, from, to, o.args())
+}
+
+func (o lockWorkspaceMember) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(lockWorkspaceMemberSQL)).WriteSQL(ctx, w, d, start)
 }

@@ -53,3 +53,8 @@ WITH removed AS (
   DELETE FROM workspace_members WHERE workspace_id = $1 AND user_id = $2
 )
 SELECT id FROM workspaces WHERE id = $1;
+
+-- LockWorkspaceMember
+SELECT user_id FROM workspace_members
+WHERE workspace_id = $1 AND user_id = $2
+FOR UPDATE;

@@ -46,7 +46,3 @@ func (u *Usecase) ListMembers(ctx context.Context, projectID, limit, offset int)
 func (u *Usecase) AddMember(ctx context.Context, projectID, userID int) error {
 	return u.members.AddProjectMember(ctx, projectID, userID)
 }
-
-func (u *Usecase) DeleteMember(ctx context.Context, projectID, userID int) error {
-	return u.members.DeleteProjectMember(ctx, projectID, userID)
-}

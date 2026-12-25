@@ -31,6 +31,8 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createtask"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createworkspace"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/deleteboardcolumn"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/deleteprojectmember"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/deleteworkspacemember"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/listboardcolumntasks"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/listboards"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/listmodules"
@@ -102,6 +104,7 @@ func run(ctx context.Context) error {
 	projectHandler := api.NewProjectHandler(
 		projectusecase.New(projects, projects),
 		createproject.New(projects, boards, workflows, priorities, transactor),
+		deleteprojectmember.New(projects, tasks, transactor),
 		projectsummary.New(projects),
 	)
 	statusHandler := api.NewStatusHandler(statususecase.New(statuses, projects))
@@ -131,6 +134,7 @@ func run(ctx context.Context) error {
 	workspaceHandler := api.NewWorkspaceHandler(
 		workspace.New(workspaces, workspaces),
 		createworkspace.New(workspaces, transactor),
+		deleteworkspacemember.New(workspaces, projects, tasks, transactor),
 	)
 
 	server, err := api.NewServer(

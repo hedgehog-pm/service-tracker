@@ -16,5 +16,4 @@ type workspaceRepository interface {
 type memberRepository interface {
 	ListWorkspaceMembers(ctx context.Context, workspaceID, limit, offset int) ([]int, error)
 	AddWorkspaceMember(ctx context.Context, workspaceID, userID int) error
-	DeleteWorkspaceMember(ctx context.Context, workspaceID, userID int) error
 }

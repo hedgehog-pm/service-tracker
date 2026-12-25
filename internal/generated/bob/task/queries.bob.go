@@ -1987,3 +1987,134 @@ func (o deleteTaskAssignee) subExpr(from, to int) bob.Expression {
 func (o deleteTaskAssignee) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
 	return o.subExpr(0, len(deleteTaskAssigneeSQL)).WriteSQL(ctx, w, d, start)
 }
+
+var deleteProjectAssigneesSQL = formattedQueries_queries[5559:5624]
+
+type DeleteProjectAssigneesQuery = orm.ModExecQuery[*dialect.DeleteQuery, deleteProjectAssignees]
+
+func DeleteProjectAssignees(ProjectID int, UserID int) *DeleteProjectAssigneesQuery {
+	var expressionTypArgs deleteProjectAssignees
+
+	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
+	expressionTypArgs.UserID = psql.Arg(UserID)
+
+	return &DeleteProjectAssigneesQuery{
+		ExecQuery: orm.ExecQuery[deleteProjectAssignees]{
+			BaseQuery: bob.BaseQuery[deleteProjectAssignees]{
+				Expression: expressionTypArgs,
+				Dialect:    dialect.Dialect,
+				QueryType:  bob.QueryTypeDelete,
+			},
+		},
+		Mod: bob.ModFunc[*dialect.DeleteQuery](func(q *dialect.DeleteQuery) {
+			q.Table.Expression = expressionTypArgs.subExpr(12, 26)
+			q.AppendWhere(expressionTypArgs.subExpr(33, 65))
+		}),
+		Build: psql.Delete,
+	}
+}
+
+type deleteProjectAssignees struct {
+	ProjectID bob.Expression
+	UserID    bob.Expression
+}
+
+func (o deleteProjectAssignees) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "projectID",
+			Start:      46,
+			Stop:       48,
+			Expression: o.ProjectID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      63,
+			Stop:       65,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o deleteProjectAssignees) raw(from, to int) string {
+	return deleteProjectAssigneesSQL[from:to]
+}
+
+func (o deleteProjectAssignees) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(deleteProjectAssigneesSQL, from, to, o.args())
+}
+
+func (o deleteProjectAssignees) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(deleteProjectAssigneesSQL)).WriteSQL(ctx, w, d, start)
+}
+
+var deleteWorkspaceAssigneesSQL = formattedQueries_queries[5655:5818]
+
+type DeleteWorkspaceAssigneesQuery = orm.ModExecQuery[*dialect.DeleteQuery, deleteWorkspaceAssignees]
+
+func DeleteWorkspaceAssignees(WorkspaceID int, UserID int) *DeleteWorkspaceAssigneesQuery {
+	var expressionTypArgs deleteWorkspaceAssignees
+
+	expressionTypArgs.WorkspaceID = psql.Arg(WorkspaceID)
+	expressionTypArgs.UserID = psql.Arg(UserID)
+
+	return &DeleteWorkspaceAssigneesQuery{
+		ExecQuery: orm.ExecQuery[deleteWorkspaceAssignees]{
+			BaseQuery: bob.BaseQuery[deleteWorkspaceAssignees]{
+				Expression: expressionTypArgs,
+				Dialect:    dialect.Dialect,
+				QueryType:  bob.QueryTypeDelete,
+			},
+		},
+		Mod: bob.ModFunc[*dialect.DeleteQuery](func(q *dialect.DeleteQuery) {
+			q.Table.Expression = expressionTypArgs.subExpr(12, 31)
+			q.AppendTableRef(clause.TableRef{Expression: expressionTypArgs.subExpr(38, 58)})
+			q.AppendWhere(expressionTypArgs.subExpr(65, 163))
+		}),
+		Build: psql.Delete,
+	}
+}
+
+type deleteWorkspaceAssignees struct {
+	WorkspaceID bob.Expression
+	UserID      bob.Expression
+}
+
+func (o deleteWorkspaceAssignees) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "workspaceID",
+			Start:      82,
+			Stop:       84,
+			Expression: o.WorkspaceID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      101,
+			Stop:       103,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o deleteWorkspaceAssignees) raw(from, to int) string {
+	return deleteWorkspaceAssigneesSQL[from:to]
+}
+
+func (o deleteWorkspaceAssignees) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(deleteWorkspaceAssigneesSQL, from, to, o.args())
+}
+
+func (o deleteWorkspaceAssignees) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(deleteWorkspaceAssigneesSQL)).WriteSQL(ctx, w, d, start)
+}

@@ -339,3 +339,12 @@ WITH removed AS (
   WHERE project_id = $1 AND task_id = $2 AND user_id = $3
 )
 SELECT id FROM tasks WHERE project_id = $1 AND id = $2;
+
+-- DeleteProjectAssignees
+DELETE FROM task_assignees WHERE project_id = $1 AND user_id = $2;
+
+-- DeleteWorkspaceAssignees
+DELETE FROM task_assignees AS a
+USING project_members AS m
+WHERE m.workspace_id = $1 AND m.user_id = $2
+  AND a.project_id = m.project_id AND a.user_id = m.user_id;

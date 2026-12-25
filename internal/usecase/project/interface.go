@@ -16,5 +16,4 @@ type projectRepository interface {
 type memberRepository interface {
 	ListProjectMembers(ctx context.Context, projectID, limit, offset int) ([]int, error)
 	AddProjectMember(ctx context.Context, projectID, userID int) error
-	DeleteProjectMember(ctx context.Context, projectID, userID int) error
 }

@@ -9,19 +9,26 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/generated/api/common"
 	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api/workspaces"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createworkspace"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/deleteworkspacemember"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/workspace"
 )
 
 type WorkspaceHandler struct {
-	workspaces      *workspace.Usecase
-	createWorkspace *createworkspace.Usecase
+	workspaces            *workspace.Usecase
+	createWorkspace       *createworkspace.Usecase
+	deleteWorkspaceMember *deleteworkspacemember.Usecase
 }
 
 func NewWorkspaceHandler(
 	workspaces *workspace.Usecase,
 	createWorkspace *createworkspace.Usecase,
+	deleteWorkspaceMember *deleteworkspacemember.Usecase,
 ) *WorkspaceHandler {
-	return &WorkspaceHandler{workspaces: workspaces, createWorkspace: createWorkspace}
+	return &WorkspaceHandler{
+		workspaces:            workspaces,
+		createWorkspace:       createWorkspace,
+		deleteWorkspaceMember: deleteWorkspaceMember,
+	}
 }
 
 func (h *WorkspaceHandler) CreateWorkspace(
@@ -139,7 +146,7 @@ func (h *WorkspaceHandler) DeleteWorkspaceMember(
 	ctx context.Context,
 	request generated.DeleteWorkspaceMemberRequestObject,
 ) (generated.DeleteWorkspaceMemberResponseObject, error) {
-	if err := h.workspaces.DeleteMember(ctx, request.WorkspaceID, request.UserID); err != nil {
+	if err := h.deleteWorkspaceMember.Do(ctx, request.WorkspaceID, request.UserID); err != nil {
 		return nil, err
 	}
 

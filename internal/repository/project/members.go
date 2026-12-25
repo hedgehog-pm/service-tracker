@@ -69,3 +69,42 @@ func (r *Postgres) DeleteProjectMember(ctx context.Context, projectID, userID in
 
 	return nil
 }
+
+func (r *Postgres) LockProjectMember(ctx context.Context, projectID, userID int) error {
+	query, args, err := bob.Build(ctx, bobgen.LockProjectMember(projectID, userID))
+	if err != nil {
+		return postgres.MapError(fmt.Errorf("build lock project member query: %w", err))
+	}
+
+	if _, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...); err != nil {
+		return postgres.MapError(fmt.Errorf("lock project member: %w", err))
+	}
+
+	return nil
+}
+
+func (r *Postgres) LockWorkspaceProjectMembers(ctx context.Context, workspaceID, userID int) error {
+	query, args, err := bob.Build(ctx, bobgen.LockWorkspaceProjectMembers(workspaceID, userID))
+	if err != nil {
+		return postgres.MapError(fmt.Errorf("build lock workspace project members query: %w", err))
+	}
+
+	if _, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...); err != nil {
+		return postgres.MapError(fmt.Errorf("lock workspace project members: %w", err))
+	}
+
+	return nil
+}
+
+func (r *Postgres) DeleteWorkspaceProjectMembers(ctx context.Context, workspaceID, userID int) error {
+	query, args, err := bob.Build(ctx, bobgen.DeleteWorkspaceProjectMembers(workspaceID, userID))
+	if err != nil {
+		return postgres.MapError(fmt.Errorf("build delete workspace project members query: %w", err))
+	}
+
+	if _, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...); err != nil {
+		return postgres.MapError(fmt.Errorf("delete workspace project members: %w", err))
+	}
+
+	return nil
+}

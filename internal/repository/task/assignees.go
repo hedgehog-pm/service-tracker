@@ -46,3 +46,29 @@ func (r *Postgres) DeleteTaskAssignee(ctx context.Context, projectID, taskID, us
 
 	return nil
 }
+
+func (r *Postgres) DeleteProjectAssignees(ctx context.Context, projectID, userID int) error {
+	query, args, err := bob.Build(ctx, bobgen.DeleteProjectAssignees(projectID, userID))
+	if err != nil {
+		return postgres.MapError(fmt.Errorf("build delete project assignees query: %w", err))
+	}
+
+	if _, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...); err != nil {
+		return postgres.MapError(fmt.Errorf("delete project assignees: %w", err))
+	}
+
+	return nil
+}
+
+func (r *Postgres) DeleteWorkspaceAssignees(ctx context.Context, workspaceID, userID int) error {
+	query, args, err := bob.Build(ctx, bobgen.DeleteWorkspaceAssignees(workspaceID, userID))
+	if err != nil {
+		return postgres.MapError(fmt.Errorf("build delete workspace assignees query: %w", err))
+	}
+
+	if _, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...); err != nil {
+		return postgres.MapError(fmt.Errorf("delete workspace assignees: %w", err))
+	}
+
+	return nil
+}

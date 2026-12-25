@@ -69,3 +69,16 @@ func (r *Postgres) DeleteWorkspaceMember(ctx context.Context, workspaceID, userI
 
 	return nil
 }
+
+func (r *Postgres) LockWorkspaceMember(ctx context.Context, workspaceID, userID int) error {
+	query, args, err := bob.Build(ctx, bobgen.LockWorkspaceMember(workspaceID, userID))
+	if err != nil {
+		return postgres.MapError(fmt.Errorf("build lock workspace member query: %w", err))
+	}
+
+	if _, err := postgres.Executor(ctx, r.db).Exec(ctx, query, args...); err != nil {
+		return postgres.MapError(fmt.Errorf("lock workspace member: %w", err))
+	}
+
+	return nil
+}

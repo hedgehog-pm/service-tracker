@@ -13,6 +13,7 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 	bobgen "github.com/hedgehog-pm/service-tracker/internal/generated/bob/taskworklog"
 	"github.com/hedgehog-pm/service-tracker/internal/storage/postgres"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/taskworklog"
 )
 
 func (r *Postgres) GetTaskWorklog(ctx context.Context, projectID, taskID, worklogID int) (domain.TaskWorklog, error) {
@@ -35,8 +36,11 @@ func (r *Postgres) GetTaskWorklog(ctx context.Context, projectID, taskID, worklo
 	return worklogToDomain(row), nil
 }
 
-func (r *Postgres) ListTaskWorklogs(ctx context.Context, projectID, taskID int, userID *int, limit, offset int) ([]domain.TaskWorklog, int64, error) {
-	q := bobgen.ListTaskWorklogs(projectID, taskID, userID, offset, limit)
+func (r *Postgres) ListTaskWorklogs(
+	ctx context.Context,
+	params taskworklog.Query,
+) ([]domain.TaskWorklog, int64, error) {
+	q := bobgen.ListTaskWorklogs(params.ProjectID, params.TaskID, params.UserID, params.Offset, params.Limit)
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {
@@ -62,12 +66,10 @@ func (r *Postgres) ListTaskWorklogs(ctx context.Context, projectID, taskID int, 
 		return domain.TaskWorklog{
 			ID:               row.ID.V,
 			TaskID:           row.TaskID.V,
-			UserID:           userIDToPointer(row.UserID),
-			TaskWorklogFields: domain.TaskWorklogFields{
-				StartedAt:        row.StartedAt.V,
-				TimeSpentSeconds: row.TimeSpentSeconds.V,
-				Comment:          commentToPointer(row.Comment),
-			},
+			UserID:           nullToPointer(row.UserID),
+			StartedAt:        row.StartedAt.V,
+			TimeSpentSeconds: row.TimeSpentSeconds.V,
+			Comment:          nullToPointer(row.Comment),
 			CreatedAt:        row.CreatedAt.V,
 			UpdatedAt:        row.UpdatedAt.V,
 		}, true
@@ -78,10 +80,10 @@ func (r *Postgres) ListTaskWorklogs(ctx context.Context, projectID, taskID int, 
 
 func (r *Postgres) InsertTaskWorklog(ctx context.Context, projectID int, worklog domain.TaskWorklog) (domain.TaskWorklog, error) {
 	q := bobgen.InsertTaskWorklog(
-		sql.Null[int]{V: lo.FromPtr(worklog.UserID), Valid: worklog.UserID != nil},
+		pointerToNull(worklog.UserID),
 		worklog.StartedAt,
 		worklog.TimeSpentSeconds,
-		commentToNull(worklog.Comment),
+		pointerToNull(worklog.Comment),
 		worklog.CreatedAt,
 		worklog.UpdatedAt,
 		projectID,
@@ -109,10 +111,11 @@ func (r *Postgres) UpdateTaskWorklog(ctx context.Context, projectID int, worklog
 	q := bobgen.UpdateTaskWorklog(
 		worklog.StartedAt,
 		worklog.TimeSpentSeconds,
-		commentToNull(worklog.Comment),
+		pointerToNull(worklog.Comment),
 		worklog.UpdatedAt,
 		worklog.TaskID,
 		worklog.ID,
+		lo.FromPtr(worklog.UserID),
 		projectID,
 	)
 
@@ -133,8 +136,8 @@ func (r *Postgres) UpdateTaskWorklog(ctx context.Context, projectID int, worklog
 	return worklogToDomain(row), nil
 }
 
-func (r *Postgres) DeleteTaskWorklog(ctx context.Context, projectID, taskID, worklogID int) error {
-	query, args, err := bob.Build(ctx, bobgen.DeleteTaskWorklog(taskID, worklogID, projectID))
+func (r *Postgres) DeleteTaskWorklog(ctx context.Context, projectID, taskID, worklogID, userID int) error {
+	query, args, err := bob.Build(ctx, bobgen.DeleteTaskWorklog(taskID, worklogID, userID, projectID))
 	if err != nil {
 		return postgres.MapError(ctx, fmt.Errorf("build delete task worklog query: %w", err))
 	}

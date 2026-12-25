@@ -6,7 +6,7 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 )
 
-type Params struct {
+type Query struct {
 	ProjectID  int
 	StatusID   *int
 	ModuleID   *int
@@ -26,21 +26,10 @@ func New(tasks taskReader) *Usecase {
 	return &Usecase{tasks: tasks}
 }
 
-func (u *Usecase) Do(ctx context.Context, params Params) ([]domain.Task, error) {
-	if _, err := u.tasks.GetProjectKey(ctx, params.ProjectID); err != nil {
+func (u *Usecase) Do(ctx context.Context, query Query) ([]domain.Task, error) {
+	if _, err := u.tasks.GetProjectKey(ctx, query.ProjectID); err != nil {
 		return nil, err
 	}
 
-	return u.tasks.ListTasks(
-		ctx,
-		params.ProjectID,
-		params.StatusID,
-		params.ModuleID,
-		params.TaskTypeID,
-		params.PriorityID,
-		params.CreatedBy,
-		params.AssigneeID,
-		params.Limit,
-		params.Offset,
-	)
+	return u.tasks.ListTasks(ctx, query)
 }

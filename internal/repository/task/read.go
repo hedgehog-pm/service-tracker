@@ -16,6 +16,7 @@ import (
 	bobgen "github.com/hedgehog-pm/service-tracker/internal/generated/bob/task"
 	"github.com/hedgehog-pm/service-tracker/internal/storage/postgres"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/listboardcolumntasks"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/listtasks"
 )
 
 func (r *Postgres) GetTask(ctx context.Context, projectID, taskID int) (domain.Task, error) {
@@ -64,26 +65,26 @@ func (r *Postgres) GetTaskForUpdate(
 	return taskToDomain(row), nil
 }
 
-func (r *Postgres) ListTasks(
-	ctx context.Context,
-	projectID int,
-	statusID, moduleID, taskTypeID, priorityID, createdBy, assigneeID *int,
-	limit, offset int,
-) ([]domain.Task, error) {
-	q := bobgen.ListTasks(projectID).With(
-		sm.Limit(psql.Arg(limit)), sm.Offset(psql.Arg(offset)),
+func (r *Postgres) ListTasks(ctx context.Context, params listtasks.Query) ([]domain.Task, error) {
+	q := bobgen.ListTasks(params.ProjectID).With(
+		sm.Limit(psql.Arg(params.Limit)), sm.Offset(psql.Arg(params.Offset)),
 	)
 
-	for _, predicate := range taskFilterPredicates(statusID, moduleID, taskTypeID, priorityID) {
+	for _, predicate := range taskFilterPredicates(
+		params.StatusID, params.ModuleID, params.TaskTypeID, params.PriorityID,
+	) {
 		q.Apply(sm.Where(predicate))
 	}
 
-	if createdBy != nil {
-		q.Apply(sm.Where(psql.Quote("t", "created_by").EQ(psql.Arg(*createdBy))))
+	if params.CreatedBy != nil {
+		q.Apply(sm.Where(psql.Quote("t", "created_by").EQ(psql.Arg(*params.CreatedBy))))
 	}
 
-	if assigneeID != nil {
-		q.Apply(sm.Where(psql.Raw("EXISTS (SELECT 1 FROM task_assignees AS a WHERE a.task_id = t.id AND a.user_id = ?)", *assigneeID)))
+	if params.AssigneeID != nil {
+		q.Apply(sm.Where(psql.Raw(
+			"EXISTS (SELECT 1 FROM task_assignees AS a WHERE a.task_id = t.id AND a.user_id = ?)",
+			*params.AssigneeID,
+		)))
 	}
 
 	query, args, err := q.Build(ctx)

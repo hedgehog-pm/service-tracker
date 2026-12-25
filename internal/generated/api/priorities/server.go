@@ -151,6 +151,22 @@ func (response ListPriorities400JSONResponse) VisitListPrioritiesResponse(w http
 	return err
 }
 
+type ListPriorities401JSONResponse struct {
+	externalRef0.UnauthorizedJSONResponse
+}
+
+func (response ListPriorities401JSONResponse) VisitListPrioritiesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListPriorities404JSONResponse struct {
 	externalRef0.NotFoundJSONResponse
 }
@@ -232,19 +248,21 @@ func (sh *strictHandler) ListPriorities(ctx *echo.Context, projectID externalRef
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"zFXNattKFH4Vc+5dTizdJHej5eW2ECjFlO6CEVPp2JlUmpnMjEKMERRnkUVLX6F9hGwCpj8O9AlGb1Rm",
-	"ZNmOYzs2CTQbY805+s6nb75zzhASkUvBkRsN0RAkVTRHg8o/UclijeocVZyIPBc8FhK5O+0ocYqJOfrf",
-	"pTEOEUhqToAApzm6pzoesxQIKDwrmMIUIqMKJKCTE8ype7MnVE4NRMC4OdgHAjnjLC9yiP4hYAYS6xD2",
-	"UQGBi72+2JufQlmWDlxLwTU+QPg/mr7BswK1cXmJ4Aa5qV+RGUuoYYIHp1pwdzYn+LfCHkTwVzCXKaij",
-	"Olhf7IVSQtX0UtSJYtLBQwRQkg0cj7hBxWlWv/5sab4W5qUoePpnGZaNj/zFdxQTipmBJ5KmzKXRrKOE",
-	"RGWYM0ePZhoJyIWjIbD0CVzYmH7Y5GqjGO+7gBSa1Yw3VQm38vpiHx2Dbyxfd6FKdwYk3rn2cxQaZV4x",
-	"bXZUJ8UeLTITyylE/ERyMYN5LX/zZ5M7ZldbztCpUnRwXxKPRlbSXqXMQ7bbTaxEpN4DyJ0Sx8D4Oc1Y",
-	"GjMuC+PuSpi459uGuK7pZSxxx2za8zH6ml2yZKK7As6dhQ3FpciSJp4VgWXwRgSXznhPeCBmMhd7q2jy",
-	"HlVrKp/7PALnqHTdeWF7vx06BlOxIIKDdtg+AOJXgNcimI5/HQzni6AMFhCjIfTR+9Fp6IfGUQoROJd2",
-	"FgsvLqTj1UaZpwTbLKyyu7Q09sPwyUbZnW5bM1kPw3AdzIxXsNUm82CHjwGbzfKSwL+P43V3e/n5XOQ5",
-	"VQOIwH6xE/u9uqyu7LgaVZ9a9rb6YMd24n6rkb2pRtXH+nBib+y3amSvW3b86+v9vJa9tZNWdWl/eMgr",
-	"e21/2nH1GQgY2ncugQWfdf0dXOzNrJmILMOkmckrPZht58F2O6gVCKYKtAc0z9Y589n6b4vPmN/+Ju/t",
-	"BLTedzvBPFvPlb8HAA==",
+	"zFbRbuNEFP0V68LjNPa2y4vfQAUUgVAErIRURdZg3ySz2DPe8bhsiCwt7cM+7Ao+AT5hhagodNuV+IKZ",
+	"P0Izjh0n26SJWom8VM3MnTNnjs+5MzOIRZYLjlwVEM4gp5JmqFC6XzRnUYHyFGUUiywTPBI5cjs6kOIp",
+	"xqp/bMsYhxByqiZAgNMM7a96PmIJEJD4rGQSEwiVLJFAEU8wo3blSMiMKgiBcXV0CAQyxllWZhA+IqCm",
+	"OdZTOEYJBJ4fjMXBYhSqqrLgRS54gXcQ/oQmX+OzEgtl62LBFXJVL8lTFlPFBPefFoLbsQXBDyWOIIQP",
+	"/IVMfj1b+Os3+1RKIWt6CRaxZLmFhxCgIhs49rlCyWlaL99bml8J9ZkoebK/DJ9wWqqJkOwn/J9ZVo3b",
+	"nT0HkgnJ1NQRSRJmy2g6kCJHqZi18IimBRLIO0MzYMkDZKWJ5qypLZRkfGwnclGwmvGmXYKtEtlN+wm4",
+	"+Lt9O7sMWyDxvW0SlkKjzJesUDuqk+CIlqmK8jlE9EByMYVZLX/zzyZ3tJ+2atGplHT6viQOjdxK+zZl",
+	"7rLdbmLFInEeQG6VOAHGT2nKkojxvFRAoOwmhwAXKhq5rBMbolHKYlvF5o0qQkdhSFY8taznwmjYMF6Z",
+	"WZHIkSSwCt5oYjOFcWlF+8aqX5/sSYGyf7z2My0v2BDmOc7m/tLutZz3/rGn3+kbfWVe67/0jf5DvzFn",
+	"+kJfmV+JZ87Nz+ZMv9HXbuZKX+hrfW1e6b89/acbujAv2sG33seDvvc5Vfgjnfac5hDCBGmCsslUCN8d",
+	"OCoJtCLRnH2B07oZMT4STm2mUjv3raTxDyi9ueWsJQicoixq9kHvsBfYg8+PCSEc9YLekc0uVROnsj+/",
+	"2At/trjiK7+DGM5gjC7D1neu0fYTCMEme9DduPvUOLn9qy1K/G2eItVw5TlwGAQP1v6XOtSaG+lxEKyD",
+	"aXn5W71RHNij+4At3YEO7vF94NpLvyLw0f2OufzMcXEus4zKKYSgf3PxOTcv9aU5M689/c680Jf6xv61",
+	"WTJn5lU9eKMv9D82UJ6+/Pf39+tcFD1zrt86yJcueZfmFyCg6NiaDjq2HVbdvuIc2aT8ZGiN9fygDUEs",
+	"0hTj5sa81e3pdm7v9fxaHH8uTm9Ks3RdBvbW6VscY2GMTS7fCWizw3eCWu/unWD21tnVfwMA",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

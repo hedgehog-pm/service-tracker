@@ -78,7 +78,7 @@ func (h *TaskHandler) ListTasks(
 ) (generated.ListTasksResponseObject, error) {
 	limit, offset := *request.Params.Limit, *request.Params.Offset
 
-	tasks, err := h.listTasks.Do(ctx, listtasks.Params{
+	tasks, err := h.listTasks.Do(ctx, listtasks.Query{
 		ProjectID:  request.ProjectID,
 		StatusID:   request.Params.StatusID,
 		ModuleID:   request.Params.ModuleID,
@@ -136,7 +136,10 @@ func (h *TaskHandler) DeleteTask(
 	return generated.DeleteTask204Response{}, nil
 }
 
-func (h *TaskHandler) AddTaskAssignee(ctx context.Context, request generated.AddTaskAssigneeRequestObject) (generated.AddTaskAssigneeResponseObject, error) {
+func (h *TaskHandler) AddTaskAssignee(
+	ctx context.Context,
+	request generated.AddTaskAssigneeRequestObject,
+) (generated.AddTaskAssigneeResponseObject, error) {
 	if err := h.tasks.AddAssignee(ctx, request.ProjectID, request.TaskID, request.UserID); err != nil {
 		return nil, err
 	}
@@ -144,7 +147,10 @@ func (h *TaskHandler) AddTaskAssignee(ctx context.Context, request generated.Add
 	return generated.AddTaskAssignee204Response{}, nil
 }
 
-func (h *TaskHandler) DeleteTaskAssignee(ctx context.Context, request generated.DeleteTaskAssigneeRequestObject) (generated.DeleteTaskAssigneeResponseObject, error) {
+func (h *TaskHandler) DeleteTaskAssignee(
+	ctx context.Context,
+	request generated.DeleteTaskAssigneeRequestObject,
+) (generated.DeleteTaskAssigneeResponseObject, error) {
 	if err := h.tasks.DeleteAssignee(ctx, request.ProjectID, request.TaskID, request.UserID); err != nil {
 		return nil, err
 	}

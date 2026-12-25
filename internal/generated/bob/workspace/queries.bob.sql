@@ -27,3 +27,29 @@ RETURNING id, name;
 -- DeleteWorkspace
 DELETE FROM workspaces
 WHERE id = $1;
+
+-- ListWorkspaceMembers
+SELECT ARRAY(
+  SELECT user_id FROM workspace_members
+  WHERE workspace_id = p.id
+  ORDER BY user_id
+  OFFSET $1 LIMIT $2
+) AS members
+FROM workspaces AS p
+WHERE p.id = $3;
+
+-- AddWorkspaceMember
+WITH parent AS (
+  SELECT id FROM workspaces WHERE id = $1
+), added AS (
+  INSERT INTO workspace_members (workspace_id, user_id)
+  SELECT p.id, $2::INT FROM parent AS p
+  ON CONFLICT (workspace_id, user_id) DO NOTHING
+)
+SELECT id FROM parent;
+
+-- DeleteWorkspaceMember
+WITH removed AS (
+  DELETE FROM workspace_members WHERE workspace_id = $1 AND user_id = $2
+)
+SELECT id FROM workspaces WHERE id = $1;

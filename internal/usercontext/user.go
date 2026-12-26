@@ -1,18 +1,10 @@
 package usercontext
 
-import (
-	"context"
-	"strconv"
-
-	contracts "github.com/hedgehog-pm/authz-contracts"
-	"github.com/hedgehog-pm/authzed-codegen/pkg/authz"
-)
+import "context"
 
 type userIDKey struct{}
 
 func WithUserID(ctx context.Context, userID int) context.Context {
-	ctx = authz.WithSubject(ctx, contracts.User(strconv.Itoa(userID)))
-
 	return context.WithValue(ctx, userIDKey{}, userID)
 }
 

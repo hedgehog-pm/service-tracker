@@ -95,70 +95,57 @@ func run(ctx context.Context) error {
 	transactor := postgres.NewTransactor(db)
 	workflows := workflowrepository.NewPostgres(db)
 	priorities := priorityrepository.NewPostgres(db)
-	taskHandler := api.NewTaskHandler(
-		taskusecase.New(tasks),
-		createtask.New(tasks, tasks, projects, workflows, priorities, transactor),
-		listtasks.New(tasks),
-		updatetask.New(tasks, transactor),
-	)
-
 	worklogs := taskworklogrepository.NewPostgres(db)
-	taskWorklogHandler := api.NewTaskWorklogHandler(
-		taskworklog.New(worklogs),
-		projectworklogs.New(worklogs),
-	)
-
 	statuses := statusrepository.NewPostgres(db)
 	modules := modulerepository.NewPostgres(db)
 	boards := boardrepository.NewPostgres(db)
-	projectHandler := api.NewProjectHandler(
-		projectusecase.New(projects, projects),
-		createproject.New(projects, boards, workflows, priorities, transactor),
-		deleteprojectmember.New(projects, tasks, transactor),
-		projectsummary.New(projects),
-	)
-	statusHandler := api.NewStatusHandler(statususecase.New(statuses, projects))
-	moduleHandler := api.NewModuleHandler(
-		moduleusecase.New(modules),
-		listmodules.New(modules, projects),
-	)
-
-	transitionHandler := api.NewTransitionHandler(
-		listtasktransitions.New(tasks, workflows),
-		transitiontask.New(tasks, workflows, transactor),
-	)
-	taskTypeHandler := api.NewTaskTypeHandler(tasktype.New(workflows, projects))
-	priorityHandler := api.NewPriorityHandler(priority.New(priorities, projects))
-
-	boardHandler := api.NewBoardHandler(
-		board.New(boards),
-		listboards.New(boards, projects),
-		createboardcolumn.New(boards, statuses, transactor),
-		updateboardcolumn.New(boards, statuses, transactor),
-		deleteboardcolumn.New(boards, transactor),
-		listboardcolumntasks.New(boards, tasks),
-		moveboardtask.New(tasks, tasks, boards, projects, workflows, transactor),
-	)
-
 	workspaces := workspacerepository.NewPostgres(db)
-	workspaceHandler := api.NewWorkspaceHandler(
-		workspace.New(workspaces, workspaces),
-		createworkspace.New(workspaces, transactor),
-		deleteworkspacemember.New(workspaces, projects, tasks, transactor),
-	)
 
-	server, err := api.NewServer(
-		projectHandler,
-		statusHandler,
-		moduleHandler,
-		taskHandler,
-		taskWorklogHandler,
-		transitionHandler,
-		taskTypeHandler,
-		priorityHandler,
-		boardHandler,
-		workspaceHandler,
-	)
+	handler := api.Handler{
+		WorkspaceHandler: api.NewWorkspaceHandler(
+			workspace.New(workspaces, workspaces),
+			createworkspace.New(workspaces, transactor),
+			deleteworkspacemember.New(workspaces, projects, tasks, transactor),
+		),
+		ProjectHandler: api.NewProjectHandler(
+			projectusecase.New(projects, projects),
+			createproject.New(projects, boards, workflows, priorities, transactor),
+			deleteprojectmember.New(projects, tasks, transactor),
+			projectsummary.New(projects),
+		),
+		StatusHandler: api.NewStatusHandler(statususecase.New(statuses, projects)),
+		ModuleHandler: api.NewModuleHandler(
+			moduleusecase.New(modules),
+			listmodules.New(modules, projects),
+		),
+		TaskHandler: api.NewTaskHandler(
+			taskusecase.New(tasks),
+			createtask.New(tasks, tasks, projects, workflows, priorities, transactor),
+			listtasks.New(tasks),
+			updatetask.New(tasks, transactor),
+		),
+		TaskWorklogHandler: api.NewTaskWorklogHandler(
+			taskworklog.New(worklogs),
+			projectworklogs.New(worklogs),
+		),
+		TransitionHandler: api.NewTransitionHandler(
+			listtasktransitions.New(tasks, workflows),
+			transitiontask.New(tasks, workflows, transactor),
+		),
+		TaskTypeHandler: api.NewTaskTypeHandler(tasktype.New(workflows, projects)),
+		PriorityHandler: api.NewPriorityHandler(priority.New(priorities, projects)),
+		BoardHandler: api.NewBoardHandler(
+			board.New(boards),
+			listboards.New(boards, projects),
+			createboardcolumn.New(boards, statuses, transactor),
+			updateboardcolumn.New(boards, statuses, transactor),
+			deleteboardcolumn.New(boards, transactor),
+			listboardcolumntasks.New(boards, tasks),
+			moveboardtask.New(tasks, tasks, boards, projects, workflows, transactor),
+		),
+	}
+
+	server, err := api.NewServer(handler)
 	if err != nil {
 		return err
 	}

@@ -1,10 +1,3 @@
-openapi: 3.0.3
-info:
-  title: Tracker task types
-  version: 0.2.0
-paths:
-  /projects/{project_id}/task-types:
-    $ref: '#/x-paths/collection'
 components:
   schemas:
     TaskType:
@@ -29,7 +22,7 @@ components:
           x-go-type: int
           minimum: 0
         initial_status:
-          $ref: ../statuses/openapi.yaml#/components/schemas/Status
+          $ref: ./statuses.yaml#/components/schemas/Status
     TaskTypeList:
       type: object
       additionalProperties: false
@@ -48,7 +41,7 @@ x-paths:
       - task-types
       summary: Получить типы задач проекта и их начальные статусы
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
       responses:
         '200':
           description: ""
@@ -57,8 +50,8 @@ x-paths:
               schema:
                 $ref: '#/components/schemas/TaskTypeList'
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError

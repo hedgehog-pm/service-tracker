@@ -3,62 +3,66 @@ info:
   title: Tracker API
   version: 0.2.0
   description: Проекты, задачи, доски и рабочие пространства.
-servers:
-  - url: http://localhost:8080
+security:
+  - UserID: []
+components:
+  securitySchemes:
+    UserID:
+      $ref: ./common.yaml#/components/securitySchemes/UserID
 paths:
   /workspaces:
-    $ref: ./workspaces/openapi.yaml#/x-paths/collection
+    $ref: ./workspaces.yaml#/x-paths/collection
   /workspaces/{workspace_id}:
-    $ref: ./workspaces/openapi.yaml#/x-paths/item
+    $ref: ./workspaces.yaml#/x-paths/item
   /projects:
-    $ref: ./projects/openapi.yaml#/x-paths/collection
+    $ref: ./projects.yaml#/x-paths/collection
   /projects/{project_id}:
-    $ref: ./projects/openapi.yaml#/x-paths/item
+    $ref: ./projects.yaml#/x-paths/item
   /projects/{project_id}/summary:
-    $ref: ./projects/openapi.yaml#/x-paths/summary
+    $ref: ./projects.yaml#/x-paths/summary
   /projects/{project_id}/statuses:
-    $ref: ./statuses/openapi.yaml#/x-paths/collection
+    $ref: ./statuses.yaml#/x-paths/collection
   /projects/{project_id}/modules:
-    $ref: ./modules/openapi.yaml#/x-paths/collection
+    $ref: ./modules.yaml#/x-paths/collection
   /projects/{project_id}/modules/{module_id}:
-    $ref: ./modules/openapi.yaml#/x-paths/item
+    $ref: ./modules.yaml#/x-paths/item
   /projects/{project_id}/tasks:
-    $ref: ./tasks/openapi.yaml#/x-paths/collection
+    $ref: ./tasks.yaml#/x-paths/collection
   /projects/{project_id}/tasks/{task_id}:
-    $ref: ./tasks/openapi.yaml#/x-paths/item
+    $ref: ./tasks.yaml#/x-paths/item
   /projects/{project_id}/tasks/{task_id}/worklogs:
-    $ref: ./task-worklogs/openapi.yaml#/x-paths/collection
+    $ref: ./task-worklogs.yaml#/x-paths/collection
   /projects/{project_id}/tasks/{task_id}/worklogs/{worklog_id}:
-    $ref: ./task-worklogs/openapi.yaml#/x-paths/item
+    $ref: ./task-worklogs.yaml#/x-paths/item
   /projects/{project_id}/worklogs:
-    $ref: ./task-worklogs/openapi.yaml#/x-paths/project
+    $ref: ./task-worklogs.yaml#/x-paths/project
   /projects/{project_id}/worklogs/by-task:
-    $ref: ./task-worklogs/openapi.yaml#/x-paths/project-by-task
+    $ref: ./task-worklogs.yaml#/x-paths/project-by-task
   /projects/{project_id}/tasks/{task_id}/transitions:
-    $ref: ./transitions/openapi.yaml#/x-paths/collection
+    $ref: ./transitions.yaml#/x-paths/collection
   /projects/{project_id}/task-types:
-    $ref: ./task-types/openapi.yaml#/x-paths/collection
+    $ref: ./task-types.yaml#/x-paths/collection
   /projects/{project_id}/priorities:
-    $ref: ./priorities/openapi.yaml#/x-paths/collection
+    $ref: ./priorities.yaml#/x-paths/collection
   /projects/{project_id}/boards:
-    $ref: ./boards/openapi.yaml#/x-paths/collection
+    $ref: ./boards.yaml#/x-paths/collection
   /projects/{project_id}/boards/{board_id}:
-    $ref: ./boards/openapi.yaml#/x-paths/item
+    $ref: ./boards.yaml#/x-paths/item
   /projects/{project_id}/boards/{board_id}/columns:
-    $ref: ./boards/openapi.yaml#/x-paths/columns
+    $ref: ./boards.yaml#/x-paths/columns
   /projects/{project_id}/boards/{board_id}/columns/{column_id}:
-    $ref: ./boards/openapi.yaml#/x-paths/column
+    $ref: ./boards.yaml#/x-paths/column
   /projects/{project_id}/boards/{board_id}/columns/{column_id}/tasks:
-    $ref: ./boards/openapi.yaml#/x-paths/column-tasks
+    $ref: ./boards.yaml#/x-paths/column-tasks
   /projects/{project_id}/boards/{board_id}/tasks/{task_id}/move:
-    $ref: ./boards/openapi.yaml#/x-paths/move
+    $ref: ./boards.yaml#/x-paths/move
   /workspaces/{workspace_id}/members:
-    $ref: ./workspaces/openapi.yaml#/x-paths/members
+    $ref: ./workspaces.yaml#/x-paths/members
   /workspaces/{workspace_id}/members/{user_id}:
-    $ref: ./workspaces/openapi.yaml#/x-paths/member
+    $ref: ./workspaces.yaml#/x-paths/member
   /projects/{project_id}/members:
-    $ref: ./projects/openapi.yaml#/x-paths/members
+    $ref: ./projects.yaml#/x-paths/members
   /projects/{project_id}/members/{user_id}:
-    $ref: ./projects/openapi.yaml#/x-paths/member
+    $ref: ./projects.yaml#/x-paths/member
   /projects/{project_id}/tasks/{task_id}/assignees/{user_id}:
-    $ref: ./tasks/openapi.yaml#/x-paths/assignee
+    $ref: ./tasks.yaml#/x-paths/assignee

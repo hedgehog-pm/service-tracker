@@ -10,13 +10,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/boards"
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/projects"
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/statuses"
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/tasks"
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/tasktypes"
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/transitions"
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/workspaces"
+	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
 
 type Project struct {
@@ -31,7 +25,7 @@ type Board struct {
 
 type Column struct {
 	board Board
-	model boards.BoardColumn
+	model generated.BoardColumn
 	path  string
 }
 
@@ -41,14 +35,14 @@ type ColumnSpec struct {
 }
 
 type MoveOptions struct {
-	Before     *tasks.Task
+	Before     *generated.Task
 	Transition string
 }
 
 func (c *Client) CreateWorkspace(t testing.TB, name string) int {
 	t.Helper()
 
-	response, err := request[workspaces.Workspace](t.Context(), c, http.MethodPost, "/workspaces", workspaces.CreateWorkspace{
+	response, err := request[generated.Workspace](t.Context(), c, http.MethodPost, "/workspaces", generated.CreateWorkspace{
 		Name: name,
 	})
 	created := requireResponse(t, http.StatusCreated, response, err)
@@ -56,10 +50,10 @@ func (c *Client) CreateWorkspace(t testing.TB, name string) int {
 	return created.ID
 }
 
-func (c *Client) CreateProject(t testing.TB, body projects.CreateProject) Project {
+func (c *Client) CreateProject(t testing.TB, body generated.CreateProject) Project {
 	t.Helper()
 
-	response, err := request[projects.Project](t.Context(), c, http.MethodPost, "/projects", body)
+	response, err := request[generated.Project](t.Context(), c, http.MethodPost, "/projects", body)
 	created := requireResponse(t, http.StatusCreated, response, err)
 
 	return c.Project(created.ID)
@@ -72,8 +66,8 @@ func (c *Client) Project(id int) Project {
 	}
 }
 
-func (p Project) Boards(ctx context.Context) (Response[boards.BoardList], error) {
-	return request[boards.BoardList](ctx, p.client, http.MethodGet, p.path+"/boards", nil)
+func (p Project) Boards(ctx context.Context) (Response[generated.BoardList], error) {
+	return request[generated.BoardList](ctx, p.client, http.MethodGet, p.path+"/boards", nil)
 }
 
 func (p Project) ExpectOnlyBoard(t testing.TB) Board {
@@ -87,8 +81,8 @@ func (p Project) ExpectOnlyBoard(t testing.TB) Board {
 	return p.Board(list.Items[0].ID)
 }
 
-func (p Project) CreateBoard(ctx context.Context, body boards.CreateBoard) (Response[boards.Board], error) {
-	return request[boards.Board](ctx, p.client, http.MethodPost, p.path+"/boards", body)
+func (p Project) CreateBoard(ctx context.Context, body generated.CreateBoard) (Response[generated.Board], error) {
+	return request[generated.Board](ctx, p.client, http.MethodPost, p.path+"/boards", body)
 }
 
 func (p Project) Board(id int) Board {
@@ -98,21 +92,21 @@ func (p Project) Board(id int) Board {
 	}
 }
 
-func (p Project) Statuses(ctx context.Context) (Response[statuses.StatusList], error) {
-	return request[statuses.StatusList](ctx, p.client, http.MethodGet, p.path+"/statuses", nil)
+func (p Project) Statuses(ctx context.Context) (Response[generated.StatusList], error) {
+	return request[generated.StatusList](ctx, p.client, http.MethodGet, p.path+"/statuses", nil)
 }
 
-func (p Project) TaskTypes(ctx context.Context) (Response[tasktypes.TaskTypeList], error) {
-	return request[tasktypes.TaskTypeList](ctx, p.client, http.MethodGet, p.path+"/task-types", nil)
+func (p Project) TaskTypes(ctx context.Context) (Response[generated.TaskTypeList], error) {
+	return request[generated.TaskTypeList](ctx, p.client, http.MethodGet, p.path+"/task-types", nil)
 }
 
-func (p Project) TaskType(t testing.TB, name string) tasktypes.TaskType {
+func (p Project) TaskType(t testing.TB, name string) generated.TaskType {
 	t.Helper()
 
 	response, err := p.TaskTypes(t.Context())
 	list := requireResponse(t, http.StatusOK, response, err)
 
-	index := slices.IndexFunc(list.Items, func(taskType tasktypes.TaskType) bool {
+	index := slices.IndexFunc(list.Items, func(taskType generated.TaskType) bool {
 		return taskType.Name == name
 	})
 	require.GreaterOrEqual(t, index, 0, "task type %q not found\n%s", name, response)
@@ -120,27 +114,27 @@ func (p Project) TaskType(t testing.TB, name string) tasktypes.TaskType {
 	return list.Items[index]
 }
 
-func (p Project) CreateTask(t testing.TB, body tasks.CreateTask) tasks.Task {
+func (p Project) CreateTask(t testing.TB, body generated.CreateTask) generated.Task {
 	t.Helper()
 
-	response, err := request[tasks.Task](t.Context(), p.client, http.MethodPost, p.path+"/tasks", body)
+	response, err := request[generated.Task](t.Context(), p.client, http.MethodPost, p.path+"/tasks", body)
 
 	return requireResponse(t, http.StatusCreated, response, err)
 }
 
-func (p Project) Transitions(ctx context.Context, taskID int) (Response[transitions.TransitionList], error) {
+func (p Project) Transitions(ctx context.Context, taskID int) (Response[generated.TransitionList], error) {
 	path := p.path + "/tasks/" + strconv.Itoa(taskID) + "/transitions"
 
-	return request[transitions.TransitionList](ctx, p.client, http.MethodGet, path, nil)
+	return request[generated.TransitionList](ctx, p.client, http.MethodGet, path, nil)
 }
 
-func (p Project) Transition(t testing.TB, taskID int, name string) transitions.Transition {
+func (p Project) Transition(t testing.TB, taskID int, name string) generated.Transition {
 	t.Helper()
 
 	response, err := p.Transitions(t.Context(), taskID)
 	list := requireResponse(t, http.StatusOK, response, err)
 
-	index := slices.IndexFunc(list.Items, func(transition transitions.Transition) bool {
+	index := slices.IndexFunc(list.Items, func(transition generated.Transition) bool {
 		return transition.Name == name
 	})
 	require.GreaterOrEqual(t, index, 0, "transition %q unavailable for task %d\n%s", name, taskID, response)
@@ -148,8 +142,8 @@ func (p Project) Transition(t testing.TB, taskID int, name string) transitions.T
 	return list.Items[index]
 }
 
-func (b Board) Get(ctx context.Context) (Response[boards.Board], error) {
-	return request[boards.Board](ctx, b.project.client, http.MethodGet, b.path, nil)
+func (b Board) Get(ctx context.Context) (Response[generated.Board], error) {
+	return request[generated.Board](ctx, b.project.client, http.MethodGet, b.path, nil)
 }
 
 func (b Board) ExpectLayout(t testing.TB, name string, columns ...ColumnSpec) map[string]Column {
@@ -195,11 +189,11 @@ func (b Board) Delete(ctx context.Context) (Response[struct{}], error) {
 	return request[struct{}](ctx, b.project.client, http.MethodDelete, b.path, nil)
 }
 
-func (b Board) CreateColumn(ctx context.Context, body boards.CreateBoardColumn) (Response[boards.BoardColumn], error) {
-	return request[boards.BoardColumn](ctx, b.project.client, http.MethodPost, b.path+"/columns", body)
+func (b Board) CreateColumn(ctx context.Context, body generated.CreateBoardColumn) (Response[generated.BoardColumn], error) {
+	return request[generated.BoardColumn](ctx, b.project.client, http.MethodPost, b.path+"/columns", body)
 }
 
-func (b Board) Column(model boards.BoardColumn) Column {
+func (b Board) Column(model generated.BoardColumn) Column {
 	return Column{
 		board: b,
 		model: model,
@@ -207,16 +201,16 @@ func (b Board) Column(model boards.BoardColumn) Column {
 	}
 }
 
-func (b Board) Move(ctx context.Context, taskID int, body boards.MoveBoardTask) (Response[tasks.Task], error) {
+func (b Board) Move(ctx context.Context, taskID int, body generated.MoveBoardTask) (Response[generated.Task], error) {
 	path := b.path + "/tasks/" + strconv.Itoa(taskID) + "/move"
 
-	return request[tasks.Task](ctx, b.project.client, http.MethodPost, path, body)
+	return request[generated.Task](ctx, b.project.client, http.MethodPost, path, body)
 }
 
-func (c Column) Move(t testing.TB, task tasks.Task, options MoveOptions) {
+func (c Column) Move(t testing.TB, task generated.Task, options MoveOptions) {
 	t.Helper()
 
-	body := boards.MoveBoardTask{
+	body := generated.MoveBoardTask{
 		ColumnID: c.model.ID,
 	}
 
@@ -233,10 +227,10 @@ func (c Column) Move(t testing.TB, task tasks.Task, options MoveOptions) {
 	requireResponse(t, http.StatusOK, response, err)
 }
 
-func (c Column) ExpectTasks(t testing.TB, want ...tasks.Task) {
+func (c Column) ExpectTasks(t testing.TB, want ...generated.Task) {
 	t.Helper()
 
-	response, err := c.Tasks(t.Context(), boards.ListBoardColumnTasksParams{})
+	response, err := c.Tasks(t.Context(), generated.ListBoardColumnTasksParams{})
 	list := requireResponse(t, http.StatusOK, response, err)
 
 	require.Len(t, list.Items, len(want), "tasks in column %q\n%s", c.model.Name, response)
@@ -249,8 +243,8 @@ func (c Column) ExpectTasks(t testing.TB, want ...tasks.Task) {
 	}
 }
 
-func (c Column) Update(ctx context.Context, body boards.UpdateBoardColumn) (Response[boards.BoardColumn], error) {
-	return request[boards.BoardColumn](ctx, c.board.project.client, http.MethodPut, c.path, body)
+func (c Column) Update(ctx context.Context, body generated.UpdateBoardColumn) (Response[generated.BoardColumn], error) {
+	return request[generated.BoardColumn](ctx, c.board.project.client, http.MethodPut, c.path, body)
 }
 
 func (c Column) Delete(ctx context.Context) (Response[struct{}], error) {
@@ -258,8 +252,8 @@ func (c Column) Delete(ctx context.Context) (Response[struct{}], error) {
 }
 
 func (c Column) Tasks(
-	ctx context.Context, params boards.ListBoardColumnTasksParams,
-) (Response[boards.BoardColumnTaskList], error) {
+	ctx context.Context, params generated.ListBoardColumnTasksParams,
+) (Response[generated.TaskList], error) {
 	query := url.Values{}
 
 	if params.Limit != nil {
@@ -275,5 +269,5 @@ func (c Column) Tasks(
 		path += "?" + query.Encode()
 	}
 
-	return request[boards.BoardColumnTaskList](ctx, c.board.project.client, http.MethodGet, path, nil)
+	return request[generated.TaskList](ctx, c.board.project.client, http.MethodGet, path, nil)
 }

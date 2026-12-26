@@ -5,7 +5,7 @@ import (
 
 	"github.com/samber/lo"
 
-	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api/taskworklogs"
+	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/projectworklogs"
 )
 

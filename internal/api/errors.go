@@ -9,7 +9,7 @@ import (
 	"github.com/labstack/echo/v5"
 
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/common"
+	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
 
 // HTTPErrorHandler возвращает ошибки в общем формате API.
@@ -30,7 +30,7 @@ func HTTPErrorHandler(ctx *echo.Context, err error) {
 	}
 }
 
-func errorResponse(err error) (int, common.Error) {
+func errorResponse(err error) (int, generated.Error) {
 	problem, ok := errors.AsType[*domain.Error](err)
 	if !ok {
 		status := echo.StatusCode(err)
@@ -40,9 +40,9 @@ func errorResponse(err error) (int, common.Error) {
 		case status == http.StatusForbidden, errors.Is(err, authz.ErrDenied):
 			problem = domain.ErrForbidden
 		case status == http.StatusNotFound:
-			return status, common.Error{Code: string(domain.CodeNotFound), Error: http.StatusText(status)}
+			return status, generated.Error{Code: string(domain.CodeNotFound), Error: http.StatusText(status)}
 		case status >= 400 && status < 500:
-			return status, common.Error{Code: string(domain.CodeInvalidInput), Error: http.StatusText(status)}
+			return status, generated.Error{Code: string(domain.CodeInvalidInput), Error: http.StatusText(status)}
 		default:
 			problem = domain.ErrInternalServerError
 		}
@@ -53,7 +53,7 @@ func errorResponse(err error) (int, common.Error) {
 		problem = domain.ErrInternalServerError
 	}
 
-	return status, common.Error{Code: string(problem.Code), Error: problem.Message}
+	return status, generated.Error{Code: string(problem.Code), Error: problem.Message}
 }
 
 func domainStatus(code domain.Code) int {

@@ -11,6 +11,12 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/usercontext"
 )
 
+type Query struct {
+	IDs    []int
+	Limit  int
+	Offset int
+}
+
 type Usecase struct {
 	projects projectRepository
 	members  memberRepository
@@ -41,17 +47,21 @@ func (u *Usecase) List(ctx context.Context, limit int, offset int) ([]domain.Pro
 		return nil, err
 	}
 
-	ids := make([]int, 0, len(visible.Definite))
+	query := Query{
+		IDs:    make([]int, 0, len(visible.Definite)),
+		Limit:  limit,
+		Offset: offset,
+	}
 	for _, project := range visible.Definite {
-		id, err := strconv.ParseInt(string(project), 10, 32)
-		if err != nil || id <= 0 || strconv.FormatInt(id, 10) != string(project) {
+		id, err := strconv.Atoi(string(project))
+		if err != nil || strconv.Itoa(id) != string(project) {
 			return nil, fmt.Errorf("invalid project ID from SpiceDB: %q", project)
 		}
 
-		ids = append(ids, int(id))
+		query.IDs = append(query.IDs, id)
 	}
 
-	return u.projects.ListProjects(ctx, ids, limit, offset)
+	return u.projects.ListProjects(ctx, query)
 }
 
 func (u *Usecase) Update(ctx context.Context, id int, name string) (domain.Project, error) {

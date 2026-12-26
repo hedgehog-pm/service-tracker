@@ -13,6 +13,7 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 	bobgen "github.com/hedgehog-pm/service-tracker/internal/generated/bob/project"
 	"github.com/hedgehog-pm/service-tracker/internal/storage/postgres"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/project"
 )
 
 func (r *Postgres) InsertProject(
@@ -90,13 +91,8 @@ func (r *Postgres) UpdateProject(
 	return projectToDomain(row), nil
 }
 
-func (r *Postgres) ListProjects(
-	ctx context.Context,
-	ids []int,
-	limit int,
-	offset int,
-) ([]domain.Project, error) {
-	q := bobgen.ListProjects(ids, offset, limit)
+func (r *Postgres) ListProjects(ctx context.Context, params project.Query) ([]domain.Project, error) {
+	q := bobgen.ListProjects(params.IDs, params.Offset, params.Limit)
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {

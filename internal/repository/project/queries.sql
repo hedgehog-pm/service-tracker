@@ -44,12 +44,14 @@ SELECT
   priority_scheme_id
 FROM
   projects
+WHERE
+  id = ANY($1/* ids:[]int:notnull */::INT[])
 ORDER BY
   id ASC
 OFFSET
-  $1/* offset */
+  $2/* offset */
 LIMIT
-  $2/* limit */;
+  $3/* limit */;
 
 -- UpdateProject
 UPDATE

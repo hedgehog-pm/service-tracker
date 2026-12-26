@@ -92,10 +92,11 @@ func (r *Postgres) UpdateProject(
 
 func (r *Postgres) ListProjects(
 	ctx context.Context,
+	ids []int,
 	limit int,
 	offset int,
 ) ([]domain.Project, error) {
-	q := bobgen.ListProjects(offset, limit)
+	q := bobgen.ListProjects(ids, offset, limit)
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {

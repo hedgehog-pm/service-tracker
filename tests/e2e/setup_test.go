@@ -1,15 +1,19 @@
 package e2e
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
 	"net/netip"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
+	contracts "github.com/hedgehog-pm/authz-contracts"
 	"github.com/moby/moby/api/types/container"
 	dockernetwork "github.com/moby/moby/api/types/network"
 	"github.com/stretchr/testify/require"
@@ -125,22 +129,23 @@ func (m MigratedPostgres) ApplyFixture(t testing.TB, path string) MigratedPostgr
 	return m
 }
 
-func (m MigratedPostgres) StartService(t testing.TB) Service {
+func (m MigratedPostgres) StartService(t testing.TB, relationships ...string) Service {
 	t.Helper()
+
+	const token = "tracker-test"
+	startSpiceDB(t, m.db.network, token, relationships)
 
 	ctx := t.Context()
 	service, err := testcontainers.Run(ctx, m.image,
 		testcontainers.WithEnv(map[string]string{
-			"DATABASE_URL": m.db.dsn,
+			"DATABASE_URL":     m.db.dsn,
+			"SPICEDB_ENDPOINT": "spicedb:50051",
+			"SPICEDB_TOKEN":    token,
 		}),
 		testcontainers.WithExposedPorts("8080/tcp"),
 		bindLoopback("8080/tcp"),
 		network.WithNetwork(nil, m.db.network),
-		testcontainers.WithWaitStrategy(
-			wait.ForHTTP("/projects").
-				WithPort("8080/tcp").
-				WithHeaders(map[string]string{"X-UserId": "1"}),
-		),
+		testcontainers.WithWaitStrategy(wait.ForListeningPort("8080/tcp")),
 	)
 	cleanupContainer(t, service)
 	require.NoError(t, err, "start service")
@@ -152,6 +157,33 @@ func (m MigratedPostgres) StartService(t testing.TB) Service {
 		url:    url,
 		client: newHTTPClient(t),
 	}
+}
+
+func startSpiceDB(t testing.TB, nw *testcontainers.DockerNetwork, token string, relationships []string) {
+	t.Helper()
+
+	bootstrap, err := json.Marshal(map[string]string{
+		"schema":        contracts.SchemaText,
+		"relationships": strings.Join(relationships, "\n"),
+	})
+	require.NoError(t, err)
+
+	spice, err := testcontainers.Run(t.Context(), "ghcr.io/authzed/spicedb:v1.58.0",
+		testcontainers.WithEntrypoint("spicedb"),
+		testcontainers.WithCmd("serve", "datastore", "memory",
+			"--grpc-preshared-key", token,
+			"--datastore-bootstrap-files", "/bootstrap.yaml",
+		),
+		testcontainers.WithFiles(testcontainers.ContainerFile{
+			Reader:            bytes.NewReader(bootstrap),
+			ContainerFilePath: "/bootstrap.yaml",
+			FileMode:          0o644,
+		}),
+		network.WithNetwork([]string{"spicedb"}, nw),
+		testcontainers.WithWaitStrategy(wait.ForLog("grpc server started serving")),
+	)
+	cleanupContainer(t, spice)
+	require.NoError(t, err, "start SpiceDB")
 }
 
 func (s Service) API() *Client {

@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/hedgehog-pm/authzed-codegen/pkg/authz"
 	"github.com/labstack/echo/v5"
 
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
@@ -34,8 +35,10 @@ func errorResponse(err error) (int, common.Error) {
 	if !ok {
 		status := echo.StatusCode(err)
 		switch {
-		case status == http.StatusUnauthorized:
+		case status == http.StatusUnauthorized, errors.Is(err, authz.ErrNoSubject):
 			problem = domain.ErrUnauthorized
+		case status == http.StatusForbidden, errors.Is(err, authz.ErrDenied):
+			problem = domain.ErrForbidden
 		case status == http.StatusNotFound:
 			return status, common.Error{Code: string(domain.CodeNotFound), Error: http.StatusText(status)}
 		case status >= 400 && status < 500:
@@ -59,6 +62,8 @@ func domainStatus(code domain.Code) int {
 		return http.StatusBadRequest
 	case domain.CodeUnauthorized:
 		return http.StatusUnauthorized
+	case domain.CodeForbidden:
+		return http.StatusForbidden
 	case domain.CodeNotFound:
 		return http.StatusNotFound
 	case domain.CodeConflict:

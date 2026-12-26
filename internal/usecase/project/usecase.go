@@ -2,8 +2,13 @@ package project
 
 import (
 	"context"
+	"fmt"
+	"strconv"
+
+	contracts "github.com/hedgehog-pm/authz-contracts"
 
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
+	"github.com/hedgehog-pm/service-tracker/internal/usercontext"
 )
 
 type Usecase struct {
@@ -16,11 +21,37 @@ func New(projects projectRepository, members memberRepository) *Usecase {
 }
 
 func (u *Usecase) Get(ctx context.Context, id int) (domain.Project, error) {
+	if err := contracts.Project(strconv.Itoa(id)).RequireView(ctx); err != nil {
+		return domain.Project{}, err
+	}
+
 	return u.projects.GetProject(ctx, id)
 }
 
 func (u *Usecase) List(ctx context.Context, limit int, offset int) ([]domain.Project, error) {
-	return u.projects.ListProjects(ctx, limit, offset)
+	userID, ok := usercontext.UserID(ctx)
+	if !ok {
+		return nil, domain.ErrUnauthorized
+	}
+
+	visible, err := contracts.LookupViewProjectResources(ctx, contracts.CheckProjectViewInputs{
+		User: []contracts.User{contracts.User(strconv.Itoa(userID))},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	ids := make([]int, 0, len(visible.Definite))
+	for _, project := range visible.Definite {
+		id, err := strconv.ParseInt(string(project), 10, 32)
+		if err != nil || id <= 0 || strconv.FormatInt(id, 10) != string(project) {
+			return nil, fmt.Errorf("invalid project ID from SpiceDB: %q", project)
+		}
+
+		ids = append(ids, int(id))
+	}
+
+	return u.projects.ListProjects(ctx, ids, limit, offset)
 }
 
 func (u *Usecase) Update(ctx context.Context, id int, name string) (domain.Project, error) {

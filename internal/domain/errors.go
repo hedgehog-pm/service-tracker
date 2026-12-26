@@ -5,6 +5,7 @@ type Code string
 const (
 	CodeInvalidInput  Code = "invalid_input"
 	CodeUnauthorized  Code = "unauthorized"
+	CodeForbidden     Code = "forbidden"
 	CodeNotFound      Code = "not_found"
 	CodeConflict      Code = "conflict"
 	CodeInternalError Code = "internal_error"
@@ -28,6 +29,7 @@ func (e *Error) Error() string {
 
 var (
 	ErrUnauthorized          = NewError(CodeUnauthorized, "authentication required")
+	ErrForbidden             = NewError(CodeForbidden, "access denied")
 	ErrBoardNotFound         = NewError(CodeNotFound, "board not found")
 	ErrBoardSchemeShared     = NewError(CodeConflict, "columns belong to a shared board scheme")
 	ErrBoardColumnNotFound   = NewError(CodeNotFound, "board column not found")

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -81,7 +82,9 @@ func run(ctx context.Context) error {
 		return fmt.Errorf("connect database: %w", err)
 	}
 
-	permissions, err := spicedb.Open(os.Getenv("SPICEDB_ENDPOINT"), os.Getenv("SPICEDB_TOKEN"))
+	endpoint := cmp.Or(os.Getenv("SPICEDB_ENDPOINT"), "localhost:50051")
+
+	permissions, err := spicedb.Open(endpoint, os.Getenv("SPICEDB_TOKEN"))
 	if err != nil {
 		return err
 	}

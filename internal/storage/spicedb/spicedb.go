@@ -1,7 +1,6 @@
 package spicedb
 
 import (
-	"errors"
 	"fmt"
 
 	"github.com/authzed/authzed-go/v1"
@@ -13,10 +12,6 @@ import (
 )
 
 func Open(endpoint, token string) (*authzed.Client, error) {
-	if endpoint == "" || token == "" {
-		return nil, errors.New("SPICEDB_ENDPOINT and SPICEDB_TOKEN are required")
-	}
-
 	client, err := authzed.NewClient(
 		endpoint,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),

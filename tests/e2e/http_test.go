@@ -13,7 +13,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/common"
+	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
 
 type Client struct {
@@ -61,8 +61,8 @@ func (r Response[T]) Decode() (T, error) {
 	return value, nil
 }
 
-func (r Response[T]) DecodeError() (common.Error, error) {
-	var value common.Error
+func (r Response[T]) DecodeError() (generated.Error, error) {
+	var value generated.Error
 
 	if err := json.Unmarshal(r.Body, &value); err != nil {
 		return value, fmt.Errorf("decode error from %s: %w", r, err)

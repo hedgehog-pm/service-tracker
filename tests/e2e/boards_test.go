@@ -3,8 +3,7 @@ package e2e
 import (
 	"testing"
 
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/projects"
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/tasks"
+	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
 
 func TestBoardTaskFlow(t *testing.T) {
@@ -13,7 +12,7 @@ func TestBoardTaskFlow(t *testing.T) {
 		StartService(t).
 		API()
 
-	project := api.CreateProject(t, projects.CreateProject{
+	project := api.CreateProject(t, generated.CreateProject{
 		WorkspaceID: api.CreateWorkspace(t, "Test workspace"),
 		Key:         "FLOW",
 		Name:        "Board task flow",
@@ -38,11 +37,11 @@ func TestBoardTaskFlow(t *testing.T) {
 	done := columns["Готово"]
 
 	taskType := project.TaskType(t, "Task")
-	a := project.CreateTask(t, tasks.CreateTask{
+	a := project.CreateTask(t, generated.CreateTask{
 		Title:      "A",
 		TaskTypeID: taskType.ID,
 	})
-	b := project.CreateTask(t, tasks.CreateTask{
+	b := project.CreateTask(t, generated.CreateTask{
 		Title:      "B",
 		TaskTypeID: taskType.ID,
 	})
@@ -79,7 +78,7 @@ func TestProjectGetsBoardForWorkflowScheme(t *testing.T) {
 		StartService(t).
 		API()
 
-	project := api.CreateProject(t, projects.CreateProject{
+	project := api.CreateProject(t, generated.CreateProject{
 		WorkspaceID: api.CreateWorkspace(t, "Test workspace"),
 		Key:         "REVIEW",
 		Name:        "Project with review",

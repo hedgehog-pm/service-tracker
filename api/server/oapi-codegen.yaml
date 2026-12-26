@@ -1,9 +1,9 @@
-package: common
+package: api
 generate:
   models: true
   strict-server: true
   embedded-spec: true
-output: internal/generated/api/common/models.go
+  echo5-server: true
+output: internal/generated/api/server.go
 output-options:
-  skip-prune: true
   name-normalizer: ToCamelCaseWithInitialisms

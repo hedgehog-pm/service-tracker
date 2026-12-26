@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/common"
+	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
 
 type Members struct {
@@ -32,7 +32,7 @@ func (m Members) Add(t testing.TB, userID int) {
 func (m Members) ExpectAddStatus(t testing.TB, userID, status int) {
 	t.Helper()
 
-	m.client.expectStatus(t, http.MethodPost, m.path, common.Member{UserID: userID}, status)
+	m.client.expectStatus(t, http.MethodPost, m.path, generated.Member{UserID: userID}, status)
 }
 
 func (m Members) Delete(t testing.TB, userID int) {
@@ -44,10 +44,10 @@ func (m Members) Delete(t testing.TB, userID int) {
 func (m Members) ExpectUsers(t testing.TB, ids ...int) {
 	t.Helper()
 
-	response, err := request[common.MemberList](t.Context(), m.client, http.MethodGet, m.path, nil)
+	response, err := request[generated.MemberList](t.Context(), m.client, http.MethodGet, m.path, nil)
 	list := requireResponse(t, http.StatusOK, response, err)
 
-	want := make([]common.Member, len(ids))
+	want := make([]generated.Member, len(ids))
 	for i, id := range ids {
 		want[i].UserID = id
 	}

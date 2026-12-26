@@ -1,20 +1,3 @@
-openapi: 3.0.3
-info:
-  title: Tracker boards
-  version: 0.2.0
-paths:
-  /projects/{project_id}/boards:
-    $ref: '#/x-paths/collection'
-  /projects/{project_id}/boards/{board_id}:
-    $ref: '#/x-paths/item'
-  /projects/{project_id}/boards/{board_id}/columns:
-    $ref: '#/x-paths/columns'
-  /projects/{project_id}/boards/{board_id}/columns/{column_id}:
-    $ref: '#/x-paths/column'
-  /projects/{project_id}/boards/{board_id}/columns/{column_id}/tasks:
-    $ref: '#/x-paths/column-tasks'
-  /projects/{project_id}/boards/{board_id}/tasks/{task_id}/move:
-    $ref: '#/x-paths/move'
 components:
   schemas:
     BoardSummary:
@@ -192,8 +175,6 @@ components:
           format: int32
           x-go-type: int
           minimum: 0
-    BoardColumnTaskList:
-      $ref: ../tasks/openapi.yaml#/components/schemas/TaskList
     MoveBoardTask:
       type: object
       additionalProperties: false
@@ -246,9 +227,9 @@ x-paths:
       - boards
       summary: Получить доски одного проекта
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
-      - $ref: ../common/openapi.yaml#/components/parameters/Limit
-      - $ref: ../common/openapi.yaml#/components/parameters/Offset
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/Limit
+      - $ref: ./common.yaml#/components/parameters/Offset
       responses:
         '200':
           description: ''
@@ -257,18 +238,18 @@ x-paths:
               schema:
                 $ref: '#/components/schemas/BoardList'
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
     post:
       operationId: createBoard
       tags:
       - boards
       summary: Создать доску
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
       requestBody:
         required: true
         content:
@@ -285,11 +266,11 @@ x-paths:
               schema:
                 $ref: '#/components/schemas/Board'
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
   item:
     get:
       operationId: getBoard
@@ -297,7 +278,7 @@ x-paths:
       - boards
       summary: Получить доску с колонками
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
       - $ref: '#/components/parameters/BoardID'
       responses:
         '200':
@@ -307,18 +288,18 @@ x-paths:
               schema:
                 $ref: '#/components/schemas/Board'
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
     put:
       operationId: updateBoard
       tags:
       - boards
       summary: Переименовать доску
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
       - $ref: '#/components/parameters/BoardID'
       requestBody:
         required: true
@@ -334,28 +315,28 @@ x-paths:
               schema:
                 $ref: '#/components/schemas/Board'
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
     delete:
       operationId: deleteBoard
       tags:
       - boards
       summary: Удалить доску
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
       - $ref: '#/components/parameters/BoardID'
       responses:
         '204':
           description: ''
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
   columns:
     post:
       operationId: createBoardColumn
@@ -363,7 +344,7 @@ x-paths:
       - boards
       summary: Добавить колонку
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
       - $ref: '#/components/parameters/BoardID'
       requestBody:
         required: true
@@ -384,13 +365,13 @@ x-paths:
               schema:
                 $ref: '#/components/schemas/BoardColumn'
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '409':
-          $ref: ../common/openapi.yaml#/components/responses/Conflict
+          $ref: ./common.yaml#/components/responses/Conflict
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
   column:
     put:
       operationId: updateBoardColumn
@@ -398,7 +379,7 @@ x-paths:
       - boards
       summary: Изменить колонку
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
       - $ref: '#/components/parameters/BoardID'
       - $ref: '#/components/parameters/ColumnID'
       requestBody:
@@ -415,33 +396,33 @@ x-paths:
               schema:
                 $ref: '#/components/schemas/BoardColumn'
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '409':
-          $ref: ../common/openapi.yaml#/components/responses/Conflict
+          $ref: ./common.yaml#/components/responses/Conflict
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
     delete:
       operationId: deleteBoardColumn
       tags:
       - boards
       summary: Удалить колонку
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
       - $ref: '#/components/parameters/BoardID'
       - $ref: '#/components/parameters/ColumnID'
       responses:
         '204':
           description: ''
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '409':
-          $ref: ../common/openapi.yaml#/components/responses/Conflict
+          $ref: ./common.yaml#/components/responses/Conflict
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
   column-tasks:
     get:
       operationId: listBoardColumnTasks
@@ -449,11 +430,11 @@ x-paths:
       - boards
       summary: Получить задачи колонки с фильтрами
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
       - $ref: '#/components/parameters/BoardID'
       - $ref: '#/components/parameters/ColumnID'
-      - $ref: ../common/openapi.yaml#/components/parameters/Limit
-      - $ref: ../common/openapi.yaml#/components/parameters/Offset
+      - $ref: ./common.yaml#/components/parameters/Limit
+      - $ref: ./common.yaml#/components/parameters/Offset
       - name: q
         in: query
         schema:
@@ -494,13 +475,13 @@ x-paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/BoardColumnTaskList'
+                $ref: ./tasks.yaml#/components/schemas/TaskList
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
   move:
     post:
       operationId: moveBoardTask
@@ -508,9 +489,9 @@ x-paths:
       - boards
       summary: Переместить задачу на доске
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
       - $ref: '#/components/parameters/BoardID'
-      - $ref: ../common/openapi.yaml#/components/parameters/TaskID
+      - $ref: ./common.yaml#/components/parameters/TaskID
       requestBody:
         required: true
         content:
@@ -527,12 +508,12 @@ x-paths:
           content:
             application/json:
               schema:
-                $ref: ../tasks/openapi.yaml#/components/schemas/Task
+                $ref: ./tasks.yaml#/components/schemas/Task
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '409':
-          $ref: ../common/openapi.yaml#/components/responses/Conflict
+          $ref: ./common.yaml#/components/responses/Conflict
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError

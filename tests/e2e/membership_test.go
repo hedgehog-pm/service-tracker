@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/projects"
+	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
 
 func TestMembership(t *testing.T) {
@@ -28,7 +28,7 @@ func TestMembership(t *testing.T) {
 func checkProjectMembership(t *testing.T, api *Client) {
 	workspaceID := api.CreateWorkspace(t, "Design")
 	workspace := api.WorkspaceMembers(workspaceID)
-	project := api.CreateProject(t, projects.CreateProject{
+	project := api.CreateProject(t, generated.CreateProject{
 		WorkspaceID: workspaceID,
 		Key:         "WEB",
 		Name:        "Website",
@@ -114,7 +114,7 @@ func checkMembershipRollback(t *testing.T, api *Client, db MigratedPostgres) {
 func sharedTask(t *testing.T, api *Client, workspaceID int, key string) *Task {
 	t.Helper()
 
-	project := api.CreateProject(t, projects.CreateProject{
+	project := api.CreateProject(t, generated.CreateProject{
 		WorkspaceID: workspaceID,
 		Key:         key,
 		Name:        key,

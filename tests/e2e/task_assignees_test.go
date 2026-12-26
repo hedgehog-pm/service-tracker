@@ -6,8 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/projects"
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/tasks"
+	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
 
 func TestTaskAssignees(t *testing.T) {
@@ -25,13 +24,13 @@ func TestTaskAssignees(t *testing.T) {
 }
 
 func checkInvalidAssignee(t *testing.T, api *Client) {
-	project := api.CreateProject(t, projects.CreateProject{
+	project := api.CreateProject(t, generated.CreateProject{
 		WorkspaceID: api.CreateWorkspace(t, "Design"),
 		Key:         "WEB",
 		Name:        "Website",
 	})
 
-	project.ExpectInvalidAssignee(t, tasks.CreateTask{
+	project.ExpectInvalidAssignee(t, generated.CreateTask{
 		Title:       "Should not be created",
 		TaskTypeID:  project.TaskType(t, "Task").ID,
 		AssigneeIDs: &[]int{1, 2},
@@ -49,7 +48,7 @@ func checkTaskAttribution(t *testing.T, api *Client) {
 	workspaceID := author.CreateWorkspace(t, "Engineering")
 	author.WorkspaceMembers(workspaceID).Add(t, 2)
 
-	project := author.CreateProject(t, projects.CreateProject{
+	project := author.CreateProject(t, generated.CreateProject{
 		WorkspaceID: workspaceID,
 		Key:         "APP",
 		Name:        "Mobile app",
@@ -64,7 +63,7 @@ func checkTaskAttribution(t *testing.T, api *Client) {
 	task.AddAssignee(t, 2)
 	task.ExpectAssignees(t, 2)
 
-	response, err := assignee.UpdateTask(t.Context(), task, tasks.UpdateTask{
+	response, err := assignee.UpdateTask(t.Context(), task, generated.UpdateTask{
 		Title:      "Updated by the assignee",
 		PriorityID: task.PriorityID,
 	})

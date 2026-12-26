@@ -6,16 +6,25 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/getkin/kin-openapi/openapi3filter"
+	contracts "github.com/hedgehog-pm/authz-contracts"
+	"github.com/hedgehog-pm/authz-contracts/pkg/authz"
+	zed "github.com/hedgehog-pm/authzed-codegen/pkg/authz"
 	"github.com/labstack/echo/v5"
 	echomiddleware "github.com/oapi-codegen/echo-v5-middleware"
 
 	"github.com/hedgehog-pm/service-tracker/internal/usercontext"
 )
 
-func requestValidator(spec *openapi3.T) echo.MiddlewareFunc {
-	return echomiddleware.OapiRequestValidatorWithOptions(spec, &echomiddleware.Options{
+func authenticatedGroup(server *echo.Echo, spec *openapi3.T) *echo.Group {
+	validate := echomiddleware.OapiRequestValidatorWithOptions(spec, &echomiddleware.Options{
 		Options: openapi3filter.Options{AuthenticationFunc: authenticateUser},
 	})
+	userHeader := spec.Components.SecuritySchemes["UserID"].Value.Name
+	subject := authz.SubjectMiddleware(func(c *echo.Context) zed.SubjectProvider {
+		return contracts.User(c.Request().Header.Get(userHeader))
+	})
+
+	return server.Group("", validate, subject)
 }
 
 func authenticateUser(ctx context.Context, input *openapi3filter.AuthenticationInput) error {

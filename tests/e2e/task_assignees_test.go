@@ -43,13 +43,13 @@ func checkInvalidAssignee(t *testing.T, api *Client) {
 }
 
 func checkTaskAttribution(t *testing.T, api *Client) {
-	alice := api.AsUser(1)
-	bob := api.AsUser(2)
+	author := api.AsUser(1)
+	assignee := api.AsUser(2)
 
-	workspaceID := alice.CreateWorkspace(t, "Engineering")
-	alice.WorkspaceMembers(workspaceID).Add(t, 2)
+	workspaceID := author.CreateWorkspace(t, "Engineering")
+	author.WorkspaceMembers(workspaceID).Add(t, 2)
 
-	project := alice.CreateProject(t, projects.CreateProject{
+	project := author.CreateProject(t, projects.CreateProject{
 		WorkspaceID: workspaceID,
 		Key:         "APP",
 		Name:        "Mobile app",
@@ -64,7 +64,7 @@ func checkTaskAttribution(t *testing.T, api *Client) {
 	task.AddAssignee(t, 2)
 	task.ExpectAssignees(t, 2)
 
-	response, err := bob.UpdateTask(t.Context(), task, tasks.UpdateTask{
+	response, err := assignee.UpdateTask(t.Context(), task, tasks.UpdateTask{
 		Title:      "Updated by the assignee",
 		PriorityID: task.PriorityID,
 	})

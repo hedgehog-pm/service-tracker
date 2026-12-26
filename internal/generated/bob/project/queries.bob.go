@@ -257,13 +257,14 @@ func (o getProject) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Diale
 	return o.subExpr(0, len(getProjectSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var listProjectsSQL = formattedQueries_queries[588:746]
+var listProjectsSQL = formattedQueries_queries[588:774]
 
 type ListProjectsQuery = orm.ModQuery[*dialect.SelectQuery, listProjects, ListProjectsRow, []ListProjectsRow, listProjectsTransformer]
 
-func ListProjects(Offset int, Limit int) *ListProjectsQuery {
+func ListProjects(Ids []int, Offset int, Limit int) *ListProjectsQuery {
 	var expressionTypArgs listProjects
 
+	expressionTypArgs.Ids = psql.Arg(Ids)
 	expressionTypArgs.Offset = psql.Arg(Offset)
 	expressionTypArgs.Limit = psql.Arg(Limit)
 
@@ -295,9 +296,10 @@ func ListProjects(Offset int, Limit int) *ListProjectsQuery {
 		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
 			q.AppendSelect(expressionTypArgs.subExpr(9, 101))
 			q.SetTable(expressionTypArgs.subExpr(109, 117))
-			q.AppendOrder(expressionTypArgs.subExpr(129, 135))
-			q.SetOffset(expressionTypArgs.subExpr(145, 147))
-			q.SetLimit(expressionTypArgs.subExpr(156, 158))
+			q.AppendWhere(expressionTypArgs.subExpr(126, 145))
+			q.AppendOrder(expressionTypArgs.subExpr(157, 163))
+			q.SetOffset(expressionTypArgs.subExpr(173, 175))
+			q.SetLimit(expressionTypArgs.subExpr(184, 186))
 		}),
 		Build: psql.Select,
 	}
@@ -316,6 +318,7 @@ type ListProjectsRow = struct {
 type listProjectsTransformer = bob.SliceTransformer[ListProjectsRow, []ListProjectsRow]
 
 type listProjects struct {
+	Ids    bob.Expression
 	Offset bob.Expression
 	Limit  bob.Expression
 }
@@ -323,9 +326,18 @@ type listProjects struct {
 func (o listProjects) args() iter.Seq[orm.ArgWithPosition] {
 	return func(yield func(arg orm.ArgWithPosition) bool) {
 		if !yield(orm.ArgWithPosition{
+			Name:       "ids",
+			Start:      135,
+			Stop:       137,
+			Expression: o.Ids,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
 			Name:       "offset",
-			Start:      145,
-			Stop:       147,
+			Start:      173,
+			Stop:       175,
 			Expression: o.Offset,
 		}) {
 			return
@@ -333,8 +345,8 @@ func (o listProjects) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "limit",
-			Start:      156,
-			Stop:       158,
+			Start:      184,
+			Stop:       186,
 			Expression: o.Limit,
 		}) {
 			return
@@ -354,7 +366,7 @@ func (o listProjects) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dia
 	return o.subExpr(0, len(listProjectsSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var updateProjectSQL = formattedQueries_queries[766:920]
+var updateProjectSQL = formattedQueries_queries[794:948]
 
 type UpdateProjectQuery = orm.ModQuery[*dialect.UpdateQuery, updateProject, UpdateProjectRow, []UpdateProjectRow, updateProjectTransformer]
 
@@ -450,7 +462,7 @@ func (o updateProject) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Di
 	return o.subExpr(0, len(updateProjectSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var deleteProjectSQL = formattedQueries_queries[940:978]
+var deleteProjectSQL = formattedQueries_queries[968:1006]
 
 type DeleteProjectQuery = orm.ModExecQuery[*dialect.DeleteQuery, deleteProject]
 
@@ -504,7 +516,7 @@ func (o deleteProject) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Di
 	return o.subExpr(0, len(deleteProjectSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var reserveTaskNumberSQL = formattedQueries_queries[1002:1116]
+var reserveTaskNumberSQL = formattedQueries_queries[1030:1144]
 
 type ReserveTaskNumberQuery = orm.ModQuery[*dialect.UpdateQuery, reserveTaskNumber, ReserveTaskNumberRow, []ReserveTaskNumberRow, reserveTaskNumberTransformer]
 
@@ -579,7 +591,7 @@ func (o reserveTaskNumber) WriteSQL(ctx context.Context, w io.StringWriter, d bo
 	return o.subExpr(0, len(reserveTaskNumberSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var lockProjectSQL = formattedQueries_queries[1134:1195]
+var lockProjectSQL = formattedQueries_queries[1162:1223]
 
 type LockProjectQuery = orm.ModQuery[*dialect.SelectQuery, lockProject, int, []int, lockProjectTransformer]
 
@@ -644,7 +656,7 @@ func (o lockProject) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dial
 	return o.subExpr(0, len(lockProjectSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var getProjectSummarySQL = formattedQueries_queries[1219:2646]
+var getProjectSummarySQL = formattedQueries_queries[1247:2674]
 
 type GetProjectSummaryQuery = orm.ModQuery[*dialect.SelectQuery, getProjectSummary, GetProjectSummaryRow, []GetProjectSummaryRow, getProjectSummaryTransformer]
 
@@ -792,7 +804,7 @@ func (o getProjectSummary) WriteSQL(ctx context.Context, w io.StringWriter, d bo
 	return o.subExpr(0, len(getProjectSummarySQL)).WriteSQL(ctx, w, d, start)
 }
 
-var listProjectMembersSQL = formattedQueries_queries[2671:2836]
+var listProjectMembersSQL = formattedQueries_queries[2699:2864]
 
 type ListProjectMembersQuery = orm.ModQuery[*dialect.SelectQuery, listProjectMembers, []int, [][]int, listProjectMembersTransformer]
 
@@ -878,7 +890,7 @@ func (o listProjectMembers) WriteSQL(ctx context.Context, w io.StringWriter, d b
 	return o.subExpr(0, len(listProjectMembersSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var addProjectMemberSQL = formattedQueries_queries[2859:3136]
+var addProjectMemberSQL = formattedQueries_queries[2887:3164]
 
 type AddProjectMemberQuery = orm.ModQuery[*dialect.SelectQuery, addProjectMember, int, []int, addProjectMemberTransformer]
 
@@ -954,7 +966,7 @@ func (o addProjectMember) WriteSQL(ctx context.Context, w io.StringWriter, d bob
 	return o.subExpr(0, len(addProjectMemberSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var deleteProjectMemberSQL = formattedQueries_queries[3162:3288]
+var deleteProjectMemberSQL = formattedQueries_queries[3190:3316]
 
 type DeleteProjectMemberQuery = orm.ModQuery[*dialect.SelectQuery, deleteProjectMember, int, []int, deleteProjectMemberTransformer]
 
@@ -1039,7 +1051,7 @@ func (o deleteProjectMember) WriteSQL(ctx context.Context, w io.StringWriter, d 
 	return o.subExpr(0, len(deleteProjectMemberSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var lockProjectMemberSQL = formattedQueries_queries[3312:3397]
+var lockProjectMemberSQL = formattedQueries_queries[3340:3425]
 
 type LockProjectMemberQuery = orm.ModQuery[*dialect.SelectQuery, lockProjectMember, int, []int, lockProjectMemberTransformer]
 
@@ -1115,7 +1127,7 @@ func (o lockProjectMember) WriteSQL(ctx context.Context, w io.StringWriter, d bo
 	return o.subExpr(0, len(lockProjectMemberSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var lockWorkspaceProjectMembersSQL = formattedQueries_queries[3431:3541]
+var lockWorkspaceProjectMembersSQL = formattedQueries_queries[3459:3569]
 
 type LockWorkspaceProjectMembersQuery = orm.ModQuery[*dialect.SelectQuery, lockWorkspaceProjectMembers, int, []int, lockWorkspaceProjectMembersTransformer]
 
@@ -1192,7 +1204,7 @@ func (o lockWorkspaceProjectMembers) WriteSQL(ctx context.Context, w io.StringWr
 	return o.subExpr(0, len(lockWorkspaceProjectMembersSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var deleteWorkspaceProjectMembersSQL = formattedQueries_queries[3577:3645]
+var deleteWorkspaceProjectMembersSQL = formattedQueries_queries[3605:3673]
 
 type DeleteWorkspaceProjectMembersQuery = orm.ModExecQuery[*dialect.DeleteQuery, deleteWorkspaceProjectMembers]
 

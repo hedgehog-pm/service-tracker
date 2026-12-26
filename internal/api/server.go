@@ -62,15 +62,15 @@ func NewServer(
 	server := echo.New()
 	server.HTTPErrorHandler = HTTPErrorHandler
 	projects.RegisterHandlers(
-		server.Group("", requestValidator(projectSpec)),
+		authenticatedGroup(server, projectSpec),
 		projects.NewStrictHandler(projectHandler, nil),
 	)
 	statuses.RegisterHandlers(
-		server.Group("", requestValidator(statusSpec)),
+		authenticatedGroup(server, statusSpec),
 		statuses.NewStrictHandler(statusHandler, nil),
 	)
 	modules.RegisterHandlers(
-		server.Group("", requestValidator(moduleSpec)),
+		authenticatedGroup(server, moduleSpec),
 		modules.NewStrictHandler(moduleHandler, nil),
 	)
 
@@ -79,15 +79,15 @@ func NewServer(
 	}
 
 	transitions.RegisterHandlers(
-		server.Group("", requestValidator(transitionsSpec)),
+		authenticatedGroup(server, transitionsSpec),
 		transitions.NewStrictHandler(transitionHandler, nil),
 	)
 	tasktypes.RegisterHandlers(
-		server.Group("", requestValidator(tasktypesSpec)),
+		authenticatedGroup(server, tasktypesSpec),
 		tasktypes.NewStrictHandler(taskTypeHandler, nil),
 	)
 	priorities.RegisterHandlers(
-		server.Group("", requestValidator(prioritiesSpec)),
+		authenticatedGroup(server, prioritiesSpec),
 		priorities.NewStrictHandler(priorityHandler, nil),
 	)
 
@@ -112,7 +112,7 @@ func registerBoards(
 	}
 
 	boards.RegisterHandlers(
-		server.Group("", requestValidator(boardSpec)),
+		authenticatedGroup(server, boardSpec),
 		boards.NewStrictHandler(handler, nil),
 	)
 
@@ -129,7 +129,7 @@ func registerWorkspaces(
 	}
 
 	workspaces.RegisterHandlers(
-		server.Group("", requestValidator(workspaceSpec)),
+		authenticatedGroup(server, workspaceSpec),
 		workspaces.NewStrictHandler(handler, nil),
 	)
 
@@ -152,11 +152,11 @@ func registerTasks(
 	}
 
 	tasks.RegisterHandlers(
-		server.Group("", requestValidator(taskSpec)),
+		authenticatedGroup(server, taskSpec),
 		tasks.NewStrictHandler(taskHandler, nil),
 	)
 	taskworklogs.RegisterHandlers(
-		server.Group("", requestValidator(worklogSpec)),
+		authenticatedGroup(server, worklogSpec),
 		taskworklogs.NewStrictHandler(taskWorklogHandler, nil),
 	)
 

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -25,6 +26,7 @@ import (
 	workflowrepository "github.com/hedgehog-pm/service-tracker/internal/repository/workflow"
 	workspacerepository "github.com/hedgehog-pm/service-tracker/internal/repository/workspace"
 	"github.com/hedgehog-pm/service-tracker/internal/storage/postgres"
+	"github.com/hedgehog-pm/service-tracker/internal/storage/spicedb"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/board"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createboardcolumn"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createproject"
@@ -79,6 +81,14 @@ func run(ctx context.Context) error {
 	if err := db.Ping(ctx); err != nil {
 		return fmt.Errorf("connect database: %w", err)
 	}
+
+	endpoint := cmp.Or(os.Getenv("SPICEDB_ENDPOINT"), "localhost:50051")
+
+	permissions, err := spicedb.Open(endpoint, os.Getenv("SPICEDB_TOKEN"))
+	if err != nil {
+		return err
+	}
+	defer func() { _ = permissions.Close() }()
 
 	tasks := taskrepository.NewPostgres(db)
 	projects := projectrepository.NewPostgres(db)
@@ -153,21 +163,21 @@ func run(ctx context.Context) error {
 		return err
 	}
 
+	return serve(ctx, server)
+}
+
+func serve(ctx context.Context, handler http.Handler) error {
 	address := os.Getenv("HTTP_ADDR")
 	if address == "" {
 		address = ":8080"
 	}
 
-	httpServer := &http.Server{
+	server := &http.Server{
 		Addr:              address,
-		Handler:           server,
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	return serve(ctx, httpServer)
-}
-
-func serve(ctx context.Context, server *http.Server) error {
 	listener, err := (&net.ListenConfig{}).Listen(ctx, "tcp", server.Addr)
 	if err != nil {
 		return fmt.Errorf("listen http: %w", err)

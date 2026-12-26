@@ -54,6 +54,7 @@ components:
           enum:
           - invalid_input
           - unauthorized
+          - forbidden
           - not_found
           - conflict
           - internal_error
@@ -100,6 +101,12 @@ components:
         minimum: 1
   responses:
     Unauthorized:
+      description: ""
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
       description: ""
       content:
         application/json:

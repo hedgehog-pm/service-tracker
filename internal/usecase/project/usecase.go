@@ -54,8 +54,8 @@ func (u *Usecase) List(ctx context.Context, limit int, offset int) ([]domain.Pro
 	}
 	for _, project := range visible.Definite {
 		id, err := strconv.Atoi(string(project))
-		if err != nil || strconv.Itoa(id) != string(project) {
-			return nil, fmt.Errorf("invalid project ID from SpiceDB: %q", project)
+		if err != nil {
+			return nil, fmt.Errorf("parse project ID from SpiceDB: %w", err)
 		}
 
 		query.IDs = append(query.IDs, id)

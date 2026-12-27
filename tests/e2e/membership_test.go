@@ -8,8 +8,8 @@ import (
 )
 
 func TestMembership(t *testing.T) {
-	db := StartPostgres(t).Migrate(t)
-	api := db.StartService(t).API()
+	service := StartService(t)
+	api := service.API
 
 	t.Run("project membership", func(t *testing.T) {
 		checkProjectMembership(t, api)
@@ -21,7 +21,7 @@ func TestMembership(t *testing.T) {
 		checkDeleteWorkspaceMember(t, api)
 	})
 	t.Run("rollback", func(t *testing.T) {
-		checkMembershipRollback(t, api, db)
+		checkMembershipRollback(t, service)
 	})
 }
 
@@ -95,14 +95,15 @@ func checkDeleteWorkspaceMember(t *testing.T, api *Client) {
 	support.ExpectAssignees(t, 1, 2)
 }
 
-func checkMembershipRollback(t *testing.T, api *Client, db MigratedPostgres) {
+func checkMembershipRollback(t *testing.T, service Service) {
+	api := service.API
 	workspaceID := api.CreateWorkspace(t, "Engineering")
 	workspace := api.WorkspaceMembers(workspaceID)
 	workspace.Add(t, 2)
 	task := sharedTask(t, api, workspaceID, "WEB")
 
-	db.ApplyFixture(t, "testdata/protect_member.sql")
-	defer db.ApplyFixture(t, "testdata/unprotect_member.sql")
+	service.ApplyFixture(t, "testdata/protect_member.sql")
+	defer service.ApplyFixture(t, "testdata/unprotect_member.sql")
 
 	workspace.ExpectDeleteStatus(t, 2, http.StatusConflict)
 

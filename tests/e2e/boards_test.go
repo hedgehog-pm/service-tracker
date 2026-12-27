@@ -7,10 +7,7 @@ import (
 )
 
 func TestBoardTaskFlow(t *testing.T) {
-	api := StartPostgres(t).
-		Migrate(t).
-		StartService(t).
-		API()
+	api := StartService(t).API
 
 	project := api.CreateProject(t, generated.CreateProject{
 		WorkspaceID: api.CreateWorkspace(t, "Test workspace"),
@@ -72,11 +69,9 @@ func TestBoardTaskFlow(t *testing.T) {
 }
 
 func TestProjectGetsBoardForWorkflowScheme(t *testing.T) {
-	api := StartPostgres(t).
-		Migrate(t).
-		ApplyFixture(t, "testdata/review_workflow.sql").
-		StartService(t).
-		API()
+	service := StartService(t)
+	service.ApplyFixture(t, "testdata/review_workflow.sql")
+	api := service.API
 
 	project := api.CreateProject(t, generated.CreateProject{
 		WorkspaceID: api.CreateWorkspace(t, "Test workspace"),

@@ -1,14 +1,3 @@
-openapi: 3.0.3
-info:
-  title: Tracker tasks
-  version: 0.2.0
-paths:
-  /projects/{project_id}/tasks:
-    $ref: "#/x-paths/collection"
-  /projects/{project_id}/tasks/{task_id}:
-    $ref: "#/x-paths/item"
-  /projects/{project_id}/tasks/{task_id}/assignees/{user_id}:
-    $ref: "#/x-paths/assignee"
 components:
   schemas:
     Task:
@@ -226,8 +215,8 @@ x-paths:
           format: int32
           x-go-type: int
           minimum: 1
-      - $ref: ../common/openapi.yaml#/components/parameters/Limit
-      - $ref: ../common/openapi.yaml#/components/parameters/Offset
+      - $ref: ./common.yaml#/components/parameters/Limit
+      - $ref: ./common.yaml#/components/parameters/Offset
       - name: created_by
         in: query
         schema:
@@ -278,11 +267,11 @@ x-paths:
               schema:
                 $ref: "#/components/schemas/TaskList"
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
     post:
       operationId: createTask
       tags:
@@ -302,13 +291,13 @@ x-paths:
               schema:
                 $ref: "#/components/schemas/Task"
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '409':
-          $ref: ../common/openapi.yaml#/components/responses/Conflict
+          $ref: ./common.yaml#/components/responses/Conflict
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
       parameters:
       - name: project_id
         in: path
@@ -349,11 +338,11 @@ x-paths:
               schema:
                 $ref: "#/components/schemas/Task"
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
     put:
       operationId: updateTask
       tags:
@@ -390,13 +379,13 @@ x-paths:
               schema:
                 $ref: "#/components/schemas/Task"
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '409':
-          $ref: ../common/openapi.yaml#/components/responses/Conflict
+          $ref: ./common.yaml#/components/responses/Conflict
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
     delete:
       operationId: deleteTask
       tags:
@@ -423,11 +412,11 @@ x-paths:
         '204':
           description: ""
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
 
   assignee:
     put:
@@ -436,8 +425,8 @@ x-paths:
       - tasks
       summary: Назначить исполнителя
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
-      - $ref: ../common/openapi.yaml#/components/parameters/TaskID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
       - name: user_id
         in: path
         required: true
@@ -450,21 +439,21 @@ x-paths:
         '204':
           description: ""
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '409':
-          $ref: ../common/openapi.yaml#/components/responses/Conflict
+          $ref: ./common.yaml#/components/responses/Conflict
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
     delete:
       operationId: deleteTaskAssignee
       tags:
       - tasks
       summary: Снять назначение исполнителя
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
-      - $ref: ../common/openapi.yaml#/components/parameters/TaskID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
       - name: user_id
         in: path
         required: true
@@ -477,10 +466,10 @@ x-paths:
         '204':
           description: ""
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '409':
-          $ref: ../common/openapi.yaml#/components/responses/Conflict
+          $ref: ./common.yaml#/components/responses/Conflict
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError

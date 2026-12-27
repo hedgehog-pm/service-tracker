@@ -1,16 +1,3 @@
-openapi: 3.0.3
-info:
-  title: Tracker task worklogs
-  version: 0.2.0
-paths:
-  /projects/{project_id}/tasks/{task_id}/worklogs:
-    $ref: '#/x-paths/collection'
-  /projects/{project_id}/tasks/{task_id}/worklogs/{worklog_id}:
-    $ref: '#/x-paths/item'
-  /projects/{project_id}/worklogs:
-    $ref: '#/x-paths/project'
-  /projects/{project_id}/worklogs/by-task:
-    $ref: '#/x-paths/project-by-task'
 components:
   schemas:
     TaskWorklog:
@@ -306,9 +293,9 @@ x-paths:
       - task-worklogs
       summary: Получить журнал трудозатрат проекта
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
-      - $ref: ../common/openapi.yaml#/components/parameters/Limit
-      - $ref: ../common/openapi.yaml#/components/parameters/Offset
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/Limit
+      - $ref: ./common.yaml#/components/parameters/Offset
       - $ref: '#/components/parameters/WorklogUserID'
       - $ref: '#/components/parameters/WorklogFrom'
       - $ref: '#/components/parameters/WorklogTo'
@@ -321,11 +308,11 @@ x-paths:
               schema:
                 $ref: '#/components/schemas/ProjectWorklogList'
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
   project-by-task:
     get:
       operationId: listProjectWorklogsByTask
@@ -333,9 +320,9 @@ x-paths:
       - task-worklogs
       summary: Получить трудозатраты по задачам проекта
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
-      - $ref: ../common/openapi.yaml#/components/parameters/Limit
-      - $ref: ../common/openapi.yaml#/components/parameters/Offset
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/Limit
+      - $ref: ./common.yaml#/components/parameters/Offset
       - $ref: '#/components/parameters/WorklogUserID'
       - $ref: '#/components/parameters/WorklogFrom'
       - $ref: '#/components/parameters/WorklogTo'
@@ -348,11 +335,11 @@ x-paths:
               schema:
                 $ref: '#/components/schemas/ProjectWorklogByTaskList'
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
   collection:
     get:
       operationId: listTaskWorklogs
@@ -360,10 +347,10 @@ x-paths:
       - task-worklogs
       summary: Получить записи трудозатрат по убыванию started_at и id и сумму времени по всем записям задачи
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
-      - $ref: ../common/openapi.yaml#/components/parameters/TaskID
-      - $ref: ../common/openapi.yaml#/components/parameters/Limit
-      - $ref: ../common/openapi.yaml#/components/parameters/Offset
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
+      - $ref: ./common.yaml#/components/parameters/Limit
+      - $ref: ./common.yaml#/components/parameters/Offset
       - $ref: '#/components/parameters/WorklogUserID'
       responses:
         '200':
@@ -373,19 +360,19 @@ x-paths:
               schema:
                 $ref: '#/components/schemas/TaskWorklogList'
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
     post:
       operationId: createTaskWorklog
       tags:
       - task-worklogs
       summary: Добавить отдельную запись трудозатрат в задачу
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
-      - $ref: ../common/openapi.yaml#/components/parameters/TaskID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
       requestBody:
         required: true
         content:
@@ -404,11 +391,11 @@ x-paths:
               schema:
                 $ref: '#/components/schemas/TaskWorklog'
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
   item:
     get:
       operationId: getTaskWorklog
@@ -416,8 +403,8 @@ x-paths:
       - task-worklogs
       summary: Получить запись трудозатрат указанной задачи проекта
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
-      - $ref: ../common/openapi.yaml#/components/parameters/TaskID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
       - $ref: '#/components/parameters/WorklogID'
       responses:
         '200':
@@ -427,19 +414,19 @@ x-paths:
               schema:
                 $ref: '#/components/schemas/TaskWorklog'
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
     put:
       operationId: updateTaskWorklog
       tags:
       - task-worklogs
       summary: Заменить дату работы, длительность и комментарий существующей записи трудозатрат
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
-      - $ref: ../common/openapi.yaml#/components/parameters/TaskID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
       - $ref: '#/components/parameters/WorklogID'
       requestBody:
         required: true
@@ -459,26 +446,26 @@ x-paths:
               schema:
                 $ref: '#/components/schemas/TaskWorklog'
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
     delete:
       operationId: deleteTaskWorklog
       tags:
       - task-worklogs
       summary: Удалить запись трудозатрат указанной задачи проекта
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
-      - $ref: ../common/openapi.yaml#/components/parameters/TaskID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
       - $ref: '#/components/parameters/WorklogID'
       responses:
         '204':
           description: ''
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError

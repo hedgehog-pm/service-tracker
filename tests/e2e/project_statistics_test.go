@@ -10,9 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/modules"
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/projects"
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/taskworklogs"
+	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
 
 func TestProjectStatistics(t *testing.T) {
@@ -33,7 +31,7 @@ func TestProjectStatistics(t *testing.T) {
 }
 
 func checkProjectSummary(t *testing.T, api *Client) {
-	project := api.CreateProject(t, projects.CreateProject{
+	project := api.CreateProject(t, generated.CreateProject{
 		WorkspaceID: api.CreateWorkspace(t, "Test workspace"),
 		Key:         "STAT",
 		Name:        "Project summary",
@@ -41,8 +39,8 @@ func checkProjectSummary(t *testing.T, api *Client) {
 
 	response, err := project.Summary(t.Context())
 	empty := requireResponse(t, http.StatusOK, response, err)
-	assert.Equal(t, projects.ProjectSummary{
-		UpcomingTasks: []projects.UpcomingTask{},
+	assert.Equal(t, generated.ProjectSummary{
+		UpcomingTasks: []generated.UpcomingTask{},
 	}, empty)
 
 	today := time.Now().UTC().Truncate(24 * time.Hour)
@@ -99,7 +97,7 @@ func checkProjectSummary(t *testing.T, api *Client) {
 	assert.Equal(t, int64(540), summary.TotalTimeSpentSeconds)
 	assert.Equal(t, new(int64(1500)), summary.TotalEstimateSeconds)
 
-	upcomingIDs := lo.Map(summary.UpcomingTasks, func(task projects.UpcomingTask, _ int) int {
+	upcomingIDs := lo.Map(summary.UpcomingTasks, func(task generated.UpcomingTask, _ int) int {
 		return task.ID
 	})
 	assert.Equal(t, []int{
@@ -112,7 +110,7 @@ func checkProjectSummary(t *testing.T, api *Client) {
 }
 
 func checkModuleProgress(t *testing.T, api *Client) {
-	project := api.CreateProject(t, projects.CreateProject{
+	project := api.CreateProject(t, generated.CreateProject{
 		WorkspaceID: api.CreateWorkspace(t, "Test workspace"),
 		Key:         "MOD",
 		Name:        "Module progress",
@@ -130,7 +128,7 @@ func checkModuleProgress(t *testing.T, api *Client) {
 	response, err := project.Modules(t.Context())
 	list := requireResponse(t, http.StatusOK, response, err)
 
-	assert.Equal(t, []modules.ModuleListItem{
+	assert.Equal(t, []generated.ModuleListItem{
 		{
 			ID:         active.ID,
 			Name:       active.Name,
@@ -149,7 +147,7 @@ func checkModuleProgress(t *testing.T, api *Client) {
 func checkProjectWorklogs(t *testing.T, api *Client) {
 	ctx := t.Context()
 	workspaceID := api.CreateWorkspace(t, "Test workspace")
-	project := api.CreateProject(t, projects.CreateProject{
+	project := api.CreateProject(t, generated.CreateProject{
 		WorkspaceID: workspaceID,
 		Key:         "TIME",
 		Name:        "Project worklogs",
@@ -167,7 +165,7 @@ func checkProjectWorklogs(t *testing.T, api *Client) {
 	retryLog := retryTask.AddWorklog(t, from, 90*time.Second)
 	retryTask.AddWorklog(t, to, 2*time.Minute)
 
-	other := api.CreateProject(t, projects.CreateProject{
+	other := api.CreateProject(t, generated.CreateProject{
 		WorkspaceID: workspaceID,
 		Key:         "OTHER",
 		Name:        "Other project",
@@ -180,7 +178,7 @@ func checkProjectWorklogs(t *testing.T, api *Client) {
 	})
 	journal := requireResponse(t, http.StatusOK, journalResponse, err)
 
-	journalIDs := lo.Map(journal.Items, func(entry taskworklogs.ProjectWorklog, _ int) int {
+	journalIDs := lo.Map(journal.Items, func(entry generated.ProjectWorklog, _ int) int {
 		return entry.ID
 	})
 	assert.Equal(t, []int{retryLog.ID, importLog.ID}, journalIDs)
@@ -204,7 +202,7 @@ func checkProjectWorklogs(t *testing.T, api *Client) {
 	})
 	grouped := requireResponse(t, http.StatusOK, groupedResponse, err)
 
-	assert.Equal(t, []taskworklogs.ProjectWorklogByTask{
+	assert.Equal(t, []generated.ProjectWorklogByTask{
 		{
 			TaskID:           retryTask.ID,
 			TaskKey:          retryTask.Key,
@@ -243,7 +241,7 @@ func checkProjectWorklogs(t *testing.T, api *Client) {
 	})
 	exhausted := requireResponse(t, http.StatusOK, exhaustedResponse, err)
 
-	assert.Equal(t, []taskworklogs.ProjectWorklogByTask{}, exhausted.Items)
+	assert.Equal(t, []generated.ProjectWorklogByTask{}, exhausted.Items)
 	assert.Equal(t, int64(90), exhausted.TotalTimeSpentSeconds)
 	assert.Equal(t, journal.TotalEstimateSeconds, exhausted.TotalEstimateSeconds)
 }

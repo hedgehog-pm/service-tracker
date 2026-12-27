@@ -6,7 +6,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
-	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api/tasks"
+	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createtask"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/listtasks"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/task"

@@ -5,23 +5,23 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/modules"
+	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
 
-func (p Project) AddModule(t testing.TB, name string) modules.Module {
+func (p Project) AddModule(t testing.TB, name string) generated.Module {
 	t.Helper()
 
-	response, err := request[modules.Module](
+	response, err := request[generated.Module](
 		t.Context(),
 		p.client,
 		http.MethodPost,
 		p.path+"/modules",
-		modules.CreateModule{Name: name},
+		generated.CreateModule{Name: name},
 	)
 
 	return requireResponse(t, http.StatusCreated, response, err)
 }
 
-func (p Project) Modules(ctx context.Context) (Response[modules.ModuleList], error) {
-	return request[modules.ModuleList](ctx, p.client, http.MethodGet, p.path+"/modules", nil)
+func (p Project) Modules(ctx context.Context) (Response[generated.ModuleList], error) {
+	return request[generated.ModuleList](ctx, p.client, http.MethodGet, p.path+"/modules", nil)
 }

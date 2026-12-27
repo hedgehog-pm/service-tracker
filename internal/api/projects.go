@@ -7,8 +7,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/common"
-	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api/projects"
+	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createproject"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/deleteprojectmember"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/project"
@@ -165,11 +164,11 @@ func (h *ProjectHandler) ListProjectMembers(
 		return nil, err
 	}
 
-	items := lo.Map(members, func(userID int, _ int) common.Member {
-		return common.Member{UserID: userID}
+	items := lo.Map(members, func(userID int, _ int) generated.Member {
+		return generated.Member{UserID: userID}
 	})
 
-	return generated.ListProjectMembers200JSONResponse(common.MemberList{
+	return generated.ListProjectMembers200JSONResponse(generated.MemberList{
 		Items:  items,
 		Limit:  limit,
 		Offset: offset,

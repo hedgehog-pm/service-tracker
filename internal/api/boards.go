@@ -7,8 +7,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
-	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api/boards"
-	taskapi "github.com/hedgehog-pm/service-tracker/internal/generated/api/tasks"
+	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/board"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createboardcolumn"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/deleteboardcolumn"
@@ -208,11 +207,11 @@ func (h *BoardHandler) ListBoardColumnTasks(
 		return nil, err
 	}
 
-	items := lo.Map(tasks, func(task domain.Task, _ int) taskapi.Task {
+	items := lo.Map(tasks, func(task domain.Task, _ int) generated.Task {
 		return taskToAPI(task)
 	})
 
-	return generated.ListBoardColumnTasks200JSONResponse(generated.BoardColumnTaskList{
+	return generated.ListBoardColumnTasks200JSONResponse(generated.TaskList{
 		Items:  items,
 		Limit:  query.Limit,
 		Offset: query.Offset,

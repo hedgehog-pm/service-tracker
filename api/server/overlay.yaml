@@ -1,0 +1,9 @@
+overlay: 1.0.0
+info:
+  title: Tracker API common requirements
+  version: 1.0.0
+actions:
+  - target: "$.paths.*.*.responses"
+    update:
+      '401':
+        $ref: ./common.yaml#/components/responses/Unauthorized

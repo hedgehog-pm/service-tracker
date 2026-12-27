@@ -1,9 +1,17 @@
+FROM node:24-alpine AS bundle
+RUN npm install -g --ignore-scripts --no-audit --no-fund @redocly/cli@2.99.0
+WORKDIR /api
+COPY api/server .
+RUN redocly bundle openapi.yaml --overlay=overlay.yaml -o /openapi.yaml
+
+FROM scratch AS openapi
+COPY --from=bundle /openapi.yaml /
+
 FROM node:24-alpine AS build
 WORKDIR /docs
-RUN npm install -g --ignore-scripts --no-audit --no-fund sourcey@3.9.6 @redocly/cli@2.99.0
+RUN npm install -g --ignore-scripts --no-audit --no-fund sourcey@3.9.6
 RUN ln -s /usr/local/lib/node_modules node_modules
-COPY api/server /api/server
-RUN redocly bundle /api/server/openapi.yaml --overlay=/api/server/common/overlay.yaml -o openapi.yaml
+COPY --from=openapi /openapi.yaml .
 COPY docs .
 RUN sourcey build
 

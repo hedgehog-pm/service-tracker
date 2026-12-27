@@ -1,10 +1,3 @@
-openapi: 3.0.3
-info:
-  title: Tracker statuses
-  version: 0.2.0
-paths:
-  /projects/{project_id}/statuses:
-    $ref: '#/x-paths/collection'
 components:
   schemas:
     Status:
@@ -46,7 +39,7 @@ x-paths:
       - statuses
       summary: Получить статусы, используемые в проекте
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
       responses:
         '200':
           description: ""
@@ -55,8 +48,8 @@ x-paths:
               schema:
                 $ref: '#/components/schemas/StatusList'
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError

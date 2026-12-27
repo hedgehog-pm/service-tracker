@@ -6,7 +6,7 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
-	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api/tasks"
+	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
 
 func taskToAPI(task domain.Task) generated.Task {

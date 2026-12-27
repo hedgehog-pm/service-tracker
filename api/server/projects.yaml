@@ -1,18 +1,3 @@
-openapi: 3.0.3
-info:
-  title: Tracker projects
-  version: 0.2.0
-paths:
-  /projects:
-    $ref: "#/x-paths/collection"
-  /projects/{project_id}:
-    $ref: "#/x-paths/item"
-  /projects/{project_id}/summary:
-    $ref: "#/x-paths/summary"
-  /projects/{project_id}/members:
-    $ref: "#/x-paths/members"
-  /projects/{project_id}/members/{user_id}:
-    $ref: "#/x-paths/member"
 components:
   schemas:
     Project:
@@ -173,7 +158,7 @@ x-paths:
       - projects
       summary: Получить сводку проекта
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
       responses:
         '200':
           description: ""
@@ -182,11 +167,11 @@ x-paths:
               schema:
                 $ref: "#/components/schemas/ProjectSummary"
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
   collection:
     get:
       operationId: listProjects
@@ -194,8 +179,8 @@ x-paths:
       - projects
       summary: Получить список доступных проектов
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/Limit
-      - $ref: ../common/openapi.yaml#/components/parameters/Offset
+      - $ref: ./common.yaml#/components/parameters/Limit
+      - $ref: ./common.yaml#/components/parameters/Offset
       responses:
         '200':
           description: ""
@@ -204,9 +189,9 @@ x-paths:
               schema:
                 $ref: "#/components/schemas/ProjectList"
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
     post:
       operationId: createProject
       tags:
@@ -226,11 +211,11 @@ x-paths:
               schema:
                 $ref: "#/components/schemas/Project"
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '409':
-          $ref: ../common/openapi.yaml#/components/responses/Conflict
+          $ref: ./common.yaml#/components/responses/Conflict
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
   item:
     get:
       operationId: getProject
@@ -254,13 +239,13 @@ x-paths:
               schema:
                 $ref: "#/components/schemas/Project"
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '403':
-          $ref: ../common/openapi.yaml#/components/responses/Forbidden
+          $ref: ./common.yaml#/components/responses/Forbidden
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
     put:
       operationId: updateProject
       tags:
@@ -289,13 +274,13 @@ x-paths:
               schema:
                 $ref: "#/components/schemas/Project"
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '409':
-          $ref: ../common/openapi.yaml#/components/responses/Conflict
+          $ref: ./common.yaml#/components/responses/Conflict
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
     delete:
       operationId: deleteProject
       tags:
@@ -314,11 +299,11 @@ x-paths:
         '204':
           description: ""
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
 
   members:
     get:
@@ -335,21 +320,21 @@ x-paths:
           format: int32
           x-go-type: int
           minimum: 1
-      - $ref: ../common/openapi.yaml#/components/parameters/Limit
-      - $ref: ../common/openapi.yaml#/components/parameters/Offset
+      - $ref: ./common.yaml#/components/parameters/Limit
+      - $ref: ./common.yaml#/components/parameters/Offset
       responses:
         '200':
           description: ""
           content:
             application/json:
               schema:
-                $ref: ../common/openapi.yaml#/components/schemas/MemberList
+                $ref: ./common.yaml#/components/schemas/MemberList
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
     post:
       operationId: addProjectMember
       tags:
@@ -369,16 +354,16 @@ x-paths:
         content:
           application/json:
             schema:
-              $ref: ../common/openapi.yaml#/components/schemas/Member
+              $ref: ./common.yaml#/components/schemas/Member
       responses:
         '204':
           description: ""
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
   member:
     delete:
       operationId: deleteProjectMember
@@ -406,8 +391,8 @@ x-paths:
         '204':
           description: ""
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError

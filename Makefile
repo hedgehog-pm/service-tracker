@@ -35,10 +35,8 @@ generate-sql:
 		go tool bobgen-psql -c bobgen.yaml
 
 generate-api:
-	mkdir -p internal/generated/api/workspaces
-	@for part in common projects statuses modules tasks transitions task-types priorities boards task-worklogs workspaces; do \
-		go tool oapi-codegen -config api/server/$$part/oapi-codegen.yaml api/server/$$part/openapi.yaml || exit $$?; \
-	done
+	docker build -f docs/Dockerfile --target openapi -o bin .
+	go tool oapi-codegen -config api/server/oapi-codegen.yaml bin/openapi.yaml
 
 docs:
 	docker build -f docs/Dockerfile -t service-tracker-docs .

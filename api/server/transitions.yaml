@@ -1,10 +1,3 @@
-openapi: 3.0.3
-info:
-  title: Tracker task transitions
-  version: 0.2.0
-paths:
-  /projects/{project_id}/tasks/{task_id}/transitions:
-    $ref: '#/x-paths/collection'
 components:
   schemas:
     Transition:
@@ -23,7 +16,7 @@ components:
         name:
           type: string
         to:
-          $ref: ../statuses/openapi.yaml#/components/schemas/Status
+          $ref: ./statuses.yaml#/components/schemas/Status
     TransitionList:
       type: object
       additionalProperties: false
@@ -53,8 +46,8 @@ x-paths:
       - transitions
       summary: Получить доступные переходы задачи
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
-      - $ref: ../common/openapi.yaml#/components/parameters/TaskID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
       responses:
         '200':
           description: ""
@@ -63,19 +56,19 @@ x-paths:
               schema:
                 $ref: '#/components/schemas/TransitionList'
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError
     post:
       operationId: transitionTask
       tags:
       - transitions
       summary: Изменить статус задачи через доступный переход
       parameters:
-      - $ref: ../common/openapi.yaml#/components/parameters/ProjectID
-      - $ref: ../common/openapi.yaml#/components/parameters/TaskID
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
       requestBody:
         required: true
         content:
@@ -88,12 +81,12 @@ x-paths:
           content:
             application/json:
               schema:
-                $ref: ../tasks/openapi.yaml#/components/schemas/Task
+                $ref: ./tasks.yaml#/components/schemas/Task
         '400':
-          $ref: ../common/openapi.yaml#/components/responses/BadRequest
+          $ref: ./common.yaml#/components/responses/BadRequest
         '404':
-          $ref: ../common/openapi.yaml#/components/responses/NotFound
+          $ref: ./common.yaml#/components/responses/NotFound
         '409':
-          $ref: ../common/openapi.yaml#/components/responses/Conflict
+          $ref: ./common.yaml#/components/responses/Conflict
         '500':
-          $ref: ../common/openapi.yaml#/components/responses/InternalError
+          $ref: ./common.yaml#/components/responses/InternalError

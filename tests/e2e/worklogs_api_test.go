@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hedgehog-pm/service-tracker/internal/generated/api/taskworklogs"
+	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
 
 type WorklogQuery struct {
@@ -23,15 +23,15 @@ func (task *Task) AddWorklog(
 	t testing.TB,
 	startedAt time.Time,
 	duration time.Duration,
-) taskworklogs.TaskWorklog {
+) generated.TaskWorklog {
 	t.Helper()
 
-	response, err := request[taskworklogs.TaskWorklog](
+	response, err := request[generated.TaskWorklog](
 		t.Context(),
 		task.project.client,
 		http.MethodPost,
 		task.path()+"/worklogs",
-		taskworklogs.CreateTaskWorklog{
+		generated.CreateTaskWorklog{
 			StartedAt:        startedAt,
 			TimeSpentSeconds: int(duration / time.Second),
 		},
@@ -43,19 +43,19 @@ func (task *Task) AddWorklog(
 func (p Project) Worklogs(
 	ctx context.Context,
 	query WorklogQuery,
-) (Response[taskworklogs.ProjectWorklogList], error) {
+) (Response[generated.ProjectWorklogList], error) {
 	path := p.path + "/worklogs" + query.suffix()
 
-	return request[taskworklogs.ProjectWorklogList](ctx, p.client, http.MethodGet, path, nil)
+	return request[generated.ProjectWorklogList](ctx, p.client, http.MethodGet, path, nil)
 }
 
 func (p Project) WorklogsByTask(
 	ctx context.Context,
 	query WorklogQuery,
-) (Response[taskworklogs.ProjectWorklogByTaskList], error) {
+) (Response[generated.ProjectWorklogByTaskList], error) {
 	path := p.path + "/worklogs/by-task" + query.suffix()
 
-	return request[taskworklogs.ProjectWorklogByTaskList](ctx, p.client, http.MethodGet, path, nil)
+	return request[generated.ProjectWorklogByTaskList](ctx, p.client, http.MethodGet, path, nil)
 }
 
 func (q WorklogQuery) suffix() string {

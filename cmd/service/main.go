@@ -90,6 +90,8 @@ func run(ctx context.Context) error {
 	}
 	defer func() { _ = permissions.Close() }()
 
+	spicedb.SetDefaultEngine(permissions)
+
 	tasks := taskrepository.NewPostgres(db)
 	projects := projectrepository.NewPostgres(db)
 	transactor := postgres.NewTransactor(db)

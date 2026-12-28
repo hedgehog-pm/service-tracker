@@ -14,10 +14,7 @@ import (
 )
 
 func TestProjectStatistics(t *testing.T) {
-	api := StartPostgres(t).
-		Migrate(t).
-		StartService(t).
-		API()
+	api := StartService(t).API
 
 	t.Run("summary", func(t *testing.T) {
 		checkProjectSummary(t, api)

@@ -21,9 +21,11 @@ func Open(endpoint, token string) (*authzed.Client, error) {
 		return nil, fmt.Errorf("open SpiceDB: %w", err)
 	}
 
+	return client, nil
+}
+
+func SetDefaultEngine(client *authzed.Client) {
 	permissions := engine.NewEngine(client, engine.WithDefaultConsistency(authz.FullyConsistent()))
 	permissions.SetProduction(true)
 	authz.SetDefaultEngine(permissions)
-
-	return client, nil
 }

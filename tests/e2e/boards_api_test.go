@@ -13,11 +13,6 @@ import (
 	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
 
-type Project struct {
-	client *Client
-	path   string
-}
-
 type Board struct {
 	project Project
 	path    string
@@ -48,22 +43,6 @@ func (c *Client) CreateWorkspace(t testing.TB, name string) int {
 	created := requireResponse(t, http.StatusCreated, response, err)
 
 	return created.ID
-}
-
-func (c *Client) CreateProject(t testing.TB, body generated.CreateProject) Project {
-	t.Helper()
-
-	response, err := request[generated.Project](t.Context(), c, http.MethodPost, "/projects", body)
-	created := requireResponse(t, http.StatusCreated, response, err)
-
-	return c.Project(created.ID)
-}
-
-func (c *Client) Project(id int) Project {
-	return Project{
-		client: c,
-		path:   "/projects/" + strconv.Itoa(id),
-	}
 }
 
 func (p Project) Boards(ctx context.Context) (Response[generated.BoardList], error) {

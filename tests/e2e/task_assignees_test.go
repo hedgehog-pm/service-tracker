@@ -52,16 +52,7 @@ func checkTaskAttribution(t *testing.T, api *Client) {
 		Name:        "Mobile app",
 	})
 	project.Members().Add(t, 2)
-
-	role := contracts.ProjectRole("editor")
-	assignment := contracts.ProjectAssignment("app-editor")
-	api.SeedPermissions(t,
-		project.Resource().Participant(assignee.Subject()),
-		project.Resource().RoleAssignment(assignment),
-		assignment.AssignedUser(assignee.Subject()),
-		assignment.Role(role),
-		role.TaskEdit(),
-	)
+	project.Grant(t, assignee, contracts.ProjectRoleTaskEdit)
 
 	task := project.AddTask(t, TaskSpec{Title: "Unassigned"})
 	assert.Empty(t, task.AssigneeIDs)

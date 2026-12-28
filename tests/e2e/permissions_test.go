@@ -1,6 +1,7 @@
 package e2e
 
 import (
+	"fmt"
 	"strconv"
 	"testing"
 
@@ -20,6 +21,32 @@ const (
 
 func (p Project) Resource() contracts.Project {
 	return contracts.Project(strconv.Itoa(p.ID))
+}
+
+func (p Project) Grant(t testing.TB, user *Client, permissions ...contracts.RelationProjectRole) {
+	t.Helper()
+
+	project := p.Resource()
+	subject := user.Subject()
+	id := fmt.Sprintf("project-%s-user-%s", project, subject)
+	role := contracts.ProjectRole(id)
+	assignment := contracts.ProjectAssignment(id)
+	relations := []authz.Relationship{
+		project.Participant(subject),
+		project.RoleAssignment(assignment),
+		assignment.AssignedUser(subject),
+		assignment.Role(role),
+	}
+
+	wildcards := contracts.ProjectRoleWildcardRelations()
+	for _, permission := range permissions {
+		relation, ok := wildcards[permission]
+		require.True(t, ok, "unknown project role permission %q", permission)
+
+		relations = append(relations, relation(role))
+	}
+
+	p.client.SeedPermissions(t, relations...)
 }
 
 func (c *Client) Subject() contracts.User {

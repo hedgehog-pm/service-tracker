@@ -1,20 +1,27 @@
 package e2e
 
 import (
+	"strconv"
 	"testing"
 
 	v1 "github.com/authzed/authzed-go/proto/authzed/api/v1"
-	"github.com/authzed/authzed-go/v1"
-	"github.com/authzed/grpcutil"
 	contracts "github.com/hedgehog-pm/authz-contracts"
 	"github.com/hedgehog-pm/authzed-codegen/pkg/authz"
-	"github.com/hedgehog-pm/authzed-codegen/pkg/authz/spicedb"
+	engine "github.com/hedgehog-pm/authzed-codegen/pkg/authz/spicedb"
 	"github.com/stretchr/testify/require"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
+
+	"github.com/hedgehog-pm/service-tracker/internal/storage/spicedb"
 )
 
 const spiceToken = "tracker-e2e"
+
+func (p Project) Resource() contracts.Project {
+	return contracts.Project(strconv.Itoa(p.ID))
+}
+
+func (c *Client) Subject() contracts.User {
+	return contracts.User(strconv.Itoa(c.userID))
+}
 
 func (s Service) SeedPermissions(t testing.TB, relationships ...authz.Relationship) {
 	t.Helper()
@@ -26,11 +33,7 @@ func (s Service) SeedPermissions(t testing.TB, relationships ...authz.Relationsh
 	endpoint, err := container.PortEndpoint(ctx, "50051/tcp", "")
 	require.NoError(t, err)
 
-	client, err := authzed.NewClient(
-		endpoint,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpcutil.WithInsecureBearerToken(spiceToken),
-	)
+	client, err := spicedb.Open(endpoint, spiceToken)
 	require.NoError(t, err)
 
 	t.Cleanup(func() {
@@ -45,6 +48,6 @@ func (s Service) SeedPermissions(t testing.TB, relationships ...authz.Relationsh
 		updates[i] = authz.RelationUpdate{Relationship: relationship, Present: true}
 	}
 
-	_, err = spicedb.NewEngine(client).WriteRelations(ctx, updates)
+	_, err = engine.NewEngine(client).WriteRelations(ctx, updates)
 	require.NoError(t, err)
 }

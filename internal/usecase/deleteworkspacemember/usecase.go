@@ -1,6 +1,10 @@
 package deleteworkspacemember
 
-import "context"
+import (
+	"context"
+
+	"github.com/hedgehog-pm/service-tracker/internal/access"
+)
 
 type Usecase struct {
 	workspaces workspaceRepository
@@ -24,6 +28,10 @@ func New(
 }
 
 func (u *Usecase) Do(ctx context.Context, workspaceID, userID int) error {
+	if err := access.Workspace(workspaceID).RequireAdmin(ctx); err != nil {
+		return err
+	}
+
 	return u.tx.InTx(ctx, func(ctx context.Context) error {
 		if err := u.workspaces.LockWorkspaceMember(ctx, workspaceID, userID); err != nil {
 			return err

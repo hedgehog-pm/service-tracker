@@ -3,6 +3,7 @@ package priority
 import (
 	"context"
 
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 )
 
@@ -29,6 +30,10 @@ func New(priorities priorityReader, projects projectReader) *Usecase {
 }
 
 func (u *Usecase) List(ctx context.Context, projectID int) (Result, error) {
+	if err := access.Project(projectID).RequireView(ctx); err != nil {
+		return Result{}, err
+	}
+
 	project, err := u.projects.GetProject(ctx, projectID)
 	if err != nil {
 		return Result{}, err

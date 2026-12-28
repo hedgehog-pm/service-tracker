@@ -1,6 +1,10 @@
 package listmodules
 
-import "context"
+import (
+	"context"
+
+	"github.com/hedgehog-pm/service-tracker/internal/access"
+)
 
 type ModuleWithProgress struct {
 	ID         int
@@ -28,6 +32,10 @@ func (u *Usecase) Do(
 	limit int,
 	offset int,
 ) ([]ModuleWithProgress, error) {
+	if err := access.Project(projectID).RequireModuleView(ctx); err != nil {
+		return nil, err
+	}
+
 	if _, err := u.projects.GetProject(ctx, projectID); err != nil {
 		return nil, err
 	}

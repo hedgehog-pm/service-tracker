@@ -13,7 +13,7 @@ require (
 	github.com/authzed/grpcutil v0.0.0-20261112214214-9968d92209a5
 	github.com/getkin/kin-openapi v0.152.0
 	github.com/go-ozzo/ozzo-validation/v4 v4.3.0
-	github.com/hedgehog-pm/authz-contracts v0.0.5
+	github.com/hedgehog-pm/authz-contracts v0.0.6
 	github.com/hedgehog-pm/authzed-codegen v0.0.7
 	github.com/jackc/pgx/v5 v5.11.0
 	github.com/labstack/echo/v5 v5.4.2

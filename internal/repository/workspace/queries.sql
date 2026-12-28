@@ -11,9 +11,10 @@ WHERE id = $1;
 -- ListWorkspaces
 SELECT id, name
 FROM workspaces
+WHERE id = ANY($1/* ids:[]int:notnull */::INT[])
 ORDER BY id
-OFFSET $1/* offset */
-LIMIT $2/* limit */;
+OFFSET $2/* offset */
+LIMIT $3/* limit */;
 
 -- UpdateWorkspace
 UPDATE workspaces

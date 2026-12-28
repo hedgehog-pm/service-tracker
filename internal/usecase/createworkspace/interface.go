@@ -14,3 +14,7 @@ type workspaceRepository interface {
 type transactor interface {
 	InTx(ctx context.Context, fn func(ctx context.Context) error) error
 }
+
+type systemIDProvider interface {
+	SystemID() string
+}

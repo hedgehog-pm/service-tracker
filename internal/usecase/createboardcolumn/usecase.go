@@ -3,6 +3,7 @@ package createboardcolumn
 import (
 	"context"
 
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 )
 
@@ -26,6 +27,10 @@ func New(boards boardRepository, statuses statusReader, transactor transactor) *
 }
 
 func (u *Usecase) Do(ctx context.Context, params Params) (domain.BoardColumn, error) {
+	if err := access.Project(params.ProjectID).RequireBoardEdit(ctx); err != nil {
+		return domain.BoardColumn{}, err
+	}
+
 	var column domain.BoardColumn
 
 	err := u.transactor.InTx(ctx, func(ctx context.Context) error {

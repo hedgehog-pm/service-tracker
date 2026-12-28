@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 )
 
@@ -40,6 +41,10 @@ func New(tasks taskRepository, transitions transitionReader, transactor transact
 }
 
 func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
+	if err := access.Project(params.ProjectID).RequireTaskEdit(ctx); err != nil {
+		return domain.Task{}, err
+	}
+
 	var task domain.Task
 
 	err := u.transactor.InTx(ctx, func(ctx context.Context) error {

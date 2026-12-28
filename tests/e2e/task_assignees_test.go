@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	contracts "github.com/hedgehog-pm/authz-contracts"
 	"github.com/stretchr/testify/assert"
 
 	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
@@ -51,6 +52,7 @@ func checkTaskAttribution(t *testing.T, api *Client) {
 		Name:        "Mobile app",
 	})
 	project.Members().Add(t, 2)
+	project.Grant(t, assignee, contracts.ProjectRoleTaskEdit)
 
 	task := project.AddTask(t, TaskSpec{Title: "Unassigned"})
 	assert.Empty(t, task.AssigneeIDs)

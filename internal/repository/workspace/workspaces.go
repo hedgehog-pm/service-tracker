@@ -13,6 +13,7 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 	bobgen "github.com/hedgehog-pm/service-tracker/internal/generated/bob/workspace"
 	"github.com/hedgehog-pm/service-tracker/internal/storage/postgres"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/workspace"
 )
 
 func (r *Postgres) InsertWorkspace(
@@ -85,12 +86,8 @@ func (r *Postgres) UpdateWorkspace(
 	return workspaceToDomain(row), nil
 }
 
-func (r *Postgres) ListWorkspaces(
-	ctx context.Context,
-	limit int,
-	offset int,
-) ([]domain.Workspace, error) {
-	q := bobgen.ListWorkspaces(offset, limit)
+func (r *Postgres) ListWorkspaces(ctx context.Context, params workspace.Query) ([]domain.Workspace, error) {
+	q := bobgen.ListWorkspaces(params.IDs, params.Offset, params.Limit)
 
 	query, args, err := bob.Build(ctx, q)
 	if err != nil {

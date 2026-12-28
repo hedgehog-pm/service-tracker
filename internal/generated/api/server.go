@@ -2301,6 +2301,20 @@ func (response ListProjects401JSONResponse) VisitListProjectsResponse(w http.Res
 	return err
 }
 
+type ListProjects403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListProjects403JSONResponse) VisitListProjectsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListProjects500JSONResponse struct{ InternalErrorJSONResponse }
 
 func (response ListProjects500JSONResponse) VisitListProjectsResponse(w http.ResponseWriter) error {
@@ -2361,6 +2375,20 @@ func (response CreateProject401JSONResponse) VisitCreateProjectResponse(w http.R
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateProject403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response CreateProject403JSONResponse) VisitCreateProjectResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -2433,6 +2461,20 @@ func (response DeleteProject401JSONResponse) VisitDeleteProjectResponse(w http.R
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteProject403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response DeleteProject403JSONResponse) VisitDeleteProjectResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -2608,6 +2650,20 @@ func (response UpdateProject401JSONResponse) VisitUpdateProjectResponse(w http.R
 	return err
 }
 
+type UpdateProject403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response UpdateProject403JSONResponse) VisitUpdateProjectResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type UpdateProject404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response UpdateProject404JSONResponse) VisitUpdateProjectResponse(w http.ResponseWriter) error {
@@ -2701,6 +2757,20 @@ func (response ListBoards401JSONResponse) VisitListBoardsResponse(w http.Respons
 	return err
 }
 
+type ListBoards403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListBoards403JSONResponse) VisitListBoardsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListBoards404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response ListBoards404JSONResponse) VisitListBoardsResponse(w http.ResponseWriter) error {
@@ -2780,6 +2850,20 @@ func (response CreateBoard401JSONResponse) VisitCreateBoardResponse(w http.Respo
 	return err
 }
 
+type CreateBoard403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response CreateBoard403JSONResponse) VisitCreateBoardResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type CreateBoard404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response CreateBoard404JSONResponse) VisitCreateBoardResponse(w http.ResponseWriter) error {
@@ -2849,6 +2933,20 @@ func (response DeleteBoard401JSONResponse) VisitDeleteBoardResponse(w http.Respo
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteBoard403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response DeleteBoard403JSONResponse) VisitDeleteBoardResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -2928,6 +3026,20 @@ func (response GetBoard401JSONResponse) VisitGetBoardResponse(w http.ResponseWri
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetBoard403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response GetBoard403JSONResponse) VisitGetBoardResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -3012,6 +3124,20 @@ func (response UpdateBoard401JSONResponse) VisitUpdateBoardResponse(w http.Respo
 	return err
 }
 
+type UpdateBoard403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response UpdateBoard403JSONResponse) VisitUpdateBoardResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type UpdateBoard404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response UpdateBoard404JSONResponse) VisitUpdateBoardResponse(w http.ResponseWriter) error {
@@ -3088,6 +3214,20 @@ func (response CreateBoardColumn401JSONResponse) VisitCreateBoardColumnResponse(
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateBoardColumn403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response CreateBoardColumn403JSONResponse) VisitCreateBoardColumnResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -3176,6 +3316,20 @@ func (response DeleteBoardColumn401JSONResponse) VisitDeleteBoardColumnResponse(
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteBoardColumn403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response DeleteBoardColumn403JSONResponse) VisitDeleteBoardColumnResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -3275,6 +3429,20 @@ func (response UpdateBoardColumn401JSONResponse) VisitUpdateBoardColumnResponse(
 	return err
 }
 
+type UpdateBoardColumn403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response UpdateBoardColumn403JSONResponse) VisitUpdateBoardColumnResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type UpdateBoardColumn404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response UpdateBoardColumn404JSONResponse) VisitUpdateBoardColumnResponse(w http.ResponseWriter) error {
@@ -3370,6 +3538,20 @@ func (response ListBoardColumnTasks401JSONResponse) VisitListBoardColumnTasksRes
 	return err
 }
 
+type ListBoardColumnTasks403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListBoardColumnTasks403JSONResponse) VisitListBoardColumnTasksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListBoardColumnTasks404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response ListBoardColumnTasks404JSONResponse) VisitListBoardColumnTasksResponse(w http.ResponseWriter) error {
@@ -3447,6 +3629,20 @@ func (response MoveBoardTask401JSONResponse) VisitMoveBoardTaskResponse(w http.R
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type MoveBoardTask403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response MoveBoardTask403JSONResponse) VisitMoveBoardTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -3544,6 +3740,20 @@ func (response ListProjectMembers401JSONResponse) VisitListProjectMembersRespons
 	return err
 }
 
+type ListProjectMembers403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListProjectMembers403JSONResponse) VisitListProjectMembersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListProjectMembers404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response ListProjectMembers404JSONResponse) VisitListProjectMembersResponse(w http.ResponseWriter) error {
@@ -3617,6 +3827,20 @@ func (response AddProjectMember401JSONResponse) VisitAddProjectMemberResponse(w 
 	return err
 }
 
+type AddProjectMember403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response AddProjectMember403JSONResponse) VisitAddProjectMemberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type AddProjectMember404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response AddProjectMember404JSONResponse) VisitAddProjectMemberResponse(w http.ResponseWriter) error {
@@ -3686,6 +3910,20 @@ func (response DeleteProjectMember401JSONResponse) VisitDeleteProjectMemberRespo
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteProjectMember403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response DeleteProjectMember403JSONResponse) VisitDeleteProjectMemberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -3769,6 +4007,20 @@ func (response ListModules401JSONResponse) VisitListModulesResponse(w http.Respo
 	return err
 }
 
+type ListModules403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListModules403JSONResponse) VisitListModulesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListModules404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response ListModules404JSONResponse) VisitListModulesResponse(w http.ResponseWriter) error {
@@ -3844,6 +4096,20 @@ func (response CreateModule401JSONResponse) VisitCreateModuleResponse(w http.Res
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateModule403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response CreateModule403JSONResponse) VisitCreateModuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -3931,6 +4197,20 @@ func (response DeleteModule401JSONResponse) VisitDeleteModuleResponse(w http.Res
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteModule403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response DeleteModule403JSONResponse) VisitDeleteModuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -4028,6 +4308,20 @@ func (response GetModule401JSONResponse) VisitGetModuleResponse(w http.ResponseW
 	return err
 }
 
+type GetModule403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response GetModule403JSONResponse) VisitGetModuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetModule404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response GetModule404JSONResponse) VisitGetModuleResponse(w http.ResponseWriter) error {
@@ -4104,6 +4398,20 @@ func (response UpdateModule401JSONResponse) VisitUpdateModuleResponse(w http.Res
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateModule403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response UpdateModule403JSONResponse) VisitUpdateModuleResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -4200,6 +4508,20 @@ func (response ListPriorities401JSONResponse) VisitListPrioritiesResponse(w http
 	return err
 }
 
+type ListPriorities403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListPriorities403JSONResponse) VisitListPrioritiesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListPriorities404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response ListPriorities404JSONResponse) VisitListPrioritiesResponse(w http.ResponseWriter) error {
@@ -4274,6 +4596,20 @@ func (response ListStatuses401JSONResponse) VisitListStatusesResponse(w http.Res
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListStatuses403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListStatuses403JSONResponse) VisitListStatusesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -4356,6 +4692,20 @@ func (response GetProjectSummary401JSONResponse) VisitGetProjectSummaryResponse(
 	return err
 }
 
+type GetProjectSummary403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response GetProjectSummary403JSONResponse) VisitGetProjectSummaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetProjectSummary404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response GetProjectSummary404JSONResponse) VisitGetProjectSummaryResponse(w http.ResponseWriter) error {
@@ -4430,6 +4780,20 @@ func (response ListTaskTypes401JSONResponse) VisitListTaskTypesResponse(w http.R
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTaskTypes403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListTaskTypes403JSONResponse) VisitListTaskTypesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -4513,6 +4877,20 @@ func (response ListTasks401JSONResponse) VisitListTasksResponse(w http.ResponseW
 	return err
 }
 
+type ListTasks403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListTasks403JSONResponse) VisitListTasksResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListTasks404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response ListTasks404JSONResponse) VisitListTasksResponse(w http.ResponseWriter) error {
@@ -4588,6 +4966,20 @@ func (response CreateTask401JSONResponse) VisitCreateTaskResponse(w http.Respons
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTask403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response CreateTask403JSONResponse) VisitCreateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -4679,6 +5071,20 @@ func (response DeleteTask401JSONResponse) VisitDeleteTaskResponse(w http.Respons
 	return err
 }
 
+type DeleteTask403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response DeleteTask403JSONResponse) VisitDeleteTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type DeleteTask404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response DeleteTask404JSONResponse) VisitDeleteTaskResponse(w http.ResponseWriter) error {
@@ -4754,6 +5160,20 @@ func (response GetTask401JSONResponse) VisitGetTaskResponse(w http.ResponseWrite
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTask403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response GetTask403JSONResponse) VisitGetTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -4834,6 +5254,20 @@ func (response UpdateTask401JSONResponse) VisitUpdateTaskResponse(w http.Respons
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTask403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response UpdateTask403JSONResponse) VisitUpdateTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -4926,6 +5360,20 @@ func (response DeleteTaskAssignee401JSONResponse) VisitDeleteTaskAssigneeRespons
 	return err
 }
 
+type DeleteTaskAssignee403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response DeleteTaskAssignee403JSONResponse) VisitDeleteTaskAssigneeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type DeleteTaskAssignee404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response DeleteTaskAssignee404JSONResponse) VisitDeleteTaskAssigneeResponse(w http.ResponseWriter) error {
@@ -5010,6 +5458,20 @@ func (response AddTaskAssignee401JSONResponse) VisitAddTaskAssigneeResponse(w ht
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type AddTaskAssignee403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response AddTaskAssignee403JSONResponse) VisitAddTaskAssigneeResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -5107,6 +5569,20 @@ func (response ListTaskTransitions401JSONResponse) VisitListTaskTransitionsRespo
 	return err
 }
 
+type ListTaskTransitions403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListTaskTransitions403JSONResponse) VisitListTaskTransitionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListTaskTransitions404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response ListTaskTransitions404JSONResponse) VisitListTaskTransitionsResponse(w http.ResponseWriter) error {
@@ -5183,6 +5659,20 @@ func (response TransitionTask401JSONResponse) VisitTransitionTaskResponse(w http
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type TransitionTask403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response TransitionTask403JSONResponse) VisitTransitionTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -5281,6 +5771,20 @@ func (response ListTaskWorklogs401JSONResponse) VisitListTaskWorklogsResponse(w 
 	return err
 }
 
+type ListTaskWorklogs403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListTaskWorklogs403JSONResponse) VisitListTaskWorklogsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListTaskWorklogs404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response ListTaskWorklogs404JSONResponse) VisitListTaskWorklogsResponse(w http.ResponseWriter) error {
@@ -5361,6 +5865,20 @@ func (response CreateTaskWorklog401JSONResponse) VisitCreateTaskWorklogResponse(
 	return err
 }
 
+type CreateTaskWorklog403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response CreateTaskWorklog403JSONResponse) VisitCreateTaskWorklogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type CreateTaskWorklog404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response CreateTaskWorklog404JSONResponse) VisitCreateTaskWorklogResponse(w http.ResponseWriter) error {
@@ -5431,6 +5949,20 @@ func (response DeleteTaskWorklog401JSONResponse) VisitDeleteTaskWorklogResponse(
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTaskWorklog403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response DeleteTaskWorklog403JSONResponse) VisitDeleteTaskWorklogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -5511,6 +6043,20 @@ func (response GetTaskWorklog401JSONResponse) VisitGetTaskWorklogResponse(w http
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTaskWorklog403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response GetTaskWorklog403JSONResponse) VisitGetTaskWorklogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -5596,6 +6142,20 @@ func (response UpdateTaskWorklog401JSONResponse) VisitUpdateTaskWorklogResponse(
 	return err
 }
 
+type UpdateTaskWorklog403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response UpdateTaskWorklog403JSONResponse) VisitUpdateTaskWorklogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type UpdateTaskWorklog404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response UpdateTaskWorklog404JSONResponse) VisitUpdateTaskWorklogResponse(w http.ResponseWriter) error {
@@ -5671,6 +6231,20 @@ func (response ListProjectWorklogs401JSONResponse) VisitListProjectWorklogsRespo
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListProjectWorklogs403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListProjectWorklogs403JSONResponse) VisitListProjectWorklogsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -5754,6 +6328,20 @@ func (response ListProjectWorklogsByTask401JSONResponse) VisitListProjectWorklog
 	return err
 }
 
+type ListProjectWorklogsByTask403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListProjectWorklogsByTask403JSONResponse) VisitListProjectWorklogsByTaskResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListProjectWorklogsByTask404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response ListProjectWorklogsByTask404JSONResponse) VisitListProjectWorklogsByTaskResponse(w http.ResponseWriter) error {
@@ -5832,6 +6420,20 @@ func (response ListWorkspaces401JSONResponse) VisitListWorkspacesResponse(w http
 	return err
 }
 
+type ListWorkspaces403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListWorkspaces403JSONResponse) VisitListWorkspacesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListWorkspaces500JSONResponse struct{ InternalErrorJSONResponse }
 
 func (response ListWorkspaces500JSONResponse) VisitListWorkspacesResponse(w http.ResponseWriter) error {
@@ -5892,6 +6494,20 @@ func (response CreateWorkspace401JSONResponse) VisitCreateWorkspaceResponse(w ht
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateWorkspace403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response CreateWorkspace403JSONResponse) VisitCreateWorkspaceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -5964,6 +6580,20 @@ func (response DeleteWorkspace401JSONResponse) VisitDeleteWorkspaceResponse(w ht
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteWorkspace403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response DeleteWorkspace403JSONResponse) VisitDeleteWorkspaceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -6060,6 +6690,20 @@ func (response GetWorkspace401JSONResponse) VisitGetWorkspaceResponse(w http.Res
 	return err
 }
 
+type GetWorkspace403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response GetWorkspace403JSONResponse) VisitGetWorkspaceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetWorkspace404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response GetWorkspace404JSONResponse) VisitGetWorkspaceResponse(w http.ResponseWriter) error {
@@ -6135,6 +6779,20 @@ func (response UpdateWorkspace401JSONResponse) VisitUpdateWorkspaceResponse(w ht
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateWorkspace403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response UpdateWorkspace403JSONResponse) VisitUpdateWorkspaceResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -6232,6 +6890,20 @@ func (response ListWorkspaceMembers401JSONResponse) VisitListWorkspaceMembersRes
 	return err
 }
 
+type ListWorkspaceMembers403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListWorkspaceMembers403JSONResponse) VisitListWorkspaceMembersResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListWorkspaceMembers404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response ListWorkspaceMembers404JSONResponse) VisitListWorkspaceMembersResponse(w http.ResponseWriter) error {
@@ -6305,6 +6977,20 @@ func (response AddWorkspaceMember401JSONResponse) VisitAddWorkspaceMemberRespons
 	return err
 }
 
+type AddWorkspaceMember403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response AddWorkspaceMember403JSONResponse) VisitAddWorkspaceMemberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type AddWorkspaceMember404JSONResponse struct{ NotFoundJSONResponse }
 
 func (response AddWorkspaceMember404JSONResponse) VisitAddWorkspaceMemberResponse(w http.ResponseWriter) error {
@@ -6374,6 +7060,20 @@ func (response DeleteWorkspaceMember401JSONResponse) VisitDeleteWorkspaceMemberR
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteWorkspaceMember403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response DeleteWorkspaceMember403JSONResponse) VisitDeleteWorkspaceMemberResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -8182,79 +8882,80 @@ func (sh *strictHandler) DeleteWorkspaceMember(ctx *echo.Context, workspaceID in
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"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",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

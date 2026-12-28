@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 )
 
@@ -23,6 +24,10 @@ func New(
 }
 
 func (u *Usecase) Do(ctx context.Context, query Query) ([]domain.Task, error) {
+	if err := access.Project(query.ProjectID).RequireBoardView(ctx); err != nil {
+		return nil, err
+	}
+
 	board, err := u.boards.GetBoard(ctx, query.ProjectID, query.BoardID)
 	if err != nil {
 		return nil, err

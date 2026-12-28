@@ -7,6 +7,7 @@ import (
 
 	"github.com/samber/lo"
 
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 )
 
@@ -48,6 +49,10 @@ func New(
 }
 
 func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
+	if err := access.Project(params.ProjectID).RequireBoardTaskMove(ctx); err != nil {
+		return domain.Task{}, err
+	}
+
 	var task domain.Task
 
 	err := u.transactor.InTx(ctx, func(ctx context.Context) error {

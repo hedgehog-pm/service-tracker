@@ -3,6 +3,8 @@ package projectsummary
 import (
 	"context"
 	"time"
+
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 )
 
 type Summary struct {
@@ -33,6 +35,10 @@ func New(projects projectReader) *Usecase {
 }
 
 func (u *Usecase) Do(ctx context.Context, projectID int) (Summary, error) {
+	if err := access.Project(projectID).RequireView(ctx); err != nil {
+		return Summary{}, err
+	}
+
 	today := time.Now().UTC().Truncate(24 * time.Hour)
 
 	return u.projects.GetProjectSummary(ctx, projectID, today)

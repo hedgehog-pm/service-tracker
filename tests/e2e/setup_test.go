@@ -55,10 +55,13 @@ func StartService(t testing.TB) Service {
 	url, err := tracker.PortEndpoint(ctx, "8080/tcp", "http")
 	require.NoError(t, err)
 
-	return Service{
+	service := Service{
 		API:   &Client{url: url, http: newHTTPClient(t), userID: 1},
 		stack: stack,
 	}
+	service.initPermissions(t)
+
+	return service
 }
 
 func (s Service) ApplyFixture(t testing.TB, path string) {

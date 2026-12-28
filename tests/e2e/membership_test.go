@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"testing"
 
+	contracts "github.com/hedgehog-pm/authz-contracts"
+
 	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
 
@@ -11,6 +13,9 @@ func TestMembership(t *testing.T) {
 	service := StartService(t)
 	api := service.API
 
+	t.Run("project creator", func(t *testing.T) {
+		checkProjectCreator(t, api)
+	})
 	t.Run("project membership", func(t *testing.T) {
 		checkProjectMembership(t, api)
 	})
@@ -25,6 +30,22 @@ func TestMembership(t *testing.T) {
 	})
 }
 
+func checkProjectCreator(t *testing.T, api *Client) {
+	workspaceID := api.CreateWorkspace(t, "Product")
+	admin := api.AsUser(3)
+	api.SeedPermissions(t, testSystem.Administrator(admin.Subject()))
+
+	api.WorkspaceMembers(workspaceID).ExpectUsers(t, 1)
+	project := admin.CreateProject(t, generated.CreateProject{
+		WorkspaceID: workspaceID,
+		Key:         "APP",
+		Name:        "Mobile app",
+	})
+
+	api.WorkspaceMembers(workspaceID).ExpectUsers(t, 1, 3)
+	project.Members().ExpectUsers(t, 3)
+}
+
 func checkProjectMembership(t *testing.T, api *Client) {
 	workspaceID := api.CreateWorkspace(t, "Design")
 	workspace := api.WorkspaceMembers(workspaceID)
@@ -33,20 +54,30 @@ func checkProjectMembership(t *testing.T, api *Client) {
 		Key:         "WEB",
 		Name:        "Website",
 	})
-	members := project.Members()
-
-	workspace.ExpectUsers(t, 1)
-	members.ExpectUsers(t, 1)
-	members.ExpectAddStatus(t, 2, http.StatusBadRequest)
-
 	workspace.Add(t, 2)
 	workspace.Add(t, 2)
+	project.Members().Add(t, 2)
+
+	owner := api.AsUser(2)
+	api.SeedPermissions(t, project.Resource().Owner(owner.Subject()))
+
 	workspace.ExpectUsers(t, 1, 2)
+	project.Members().ExpectUsers(t, 1, 2)
 
-	members.Add(t, 2)
-	members.Add(t, 2)
-	members.ExpectUsers(t, 1, 2)
+	members := owner.Project(project.ID).Members()
+	members.Add(t, 4)
+	members.Add(t, 4)
 
+	workspace.ExpectUsers(t, 1, 2, 4)
+	members.ExpectUsers(t, 1, 2, 4)
+
+	api.AsUser(5).Project(project.ID).Members().ExpectAddStatus(t, 6, http.StatusForbidden)
+	workspace.ExpectUsers(t, 1, 2, 4)
+
+	api.SeedPermissions(t,
+		contracts.Project("999999").Owner(api.Subject()),
+		contracts.Workspace("999999").Administrator(api.Subject()),
+	)
 	api.Project(999999).Members().ExpectDeleteStatus(t, 2, http.StatusNotFound)
 	api.WorkspaceMembers(999999).ExpectDeleteStatus(t, 2, http.StatusNotFound)
 }

@@ -3,6 +3,7 @@ package createproject
 import (
 	"context"
 
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 	"github.com/hedgehog-pm/service-tracker/internal/usercontext"
 )
@@ -21,6 +22,7 @@ type Params struct {
 // В проекте сохраняются ID схем, поэтому смена схем по умолчанию не меняет созданный проект.
 type Usecase struct {
 	projects        projectRepository
+	workspaces      workspaceRepository
 	boards          boardRepository
 	workflowSchemes workflowSchemeReader
 	prioritySchemes prioritySchemeReader
@@ -29,6 +31,7 @@ type Usecase struct {
 
 func New(
 	projects projectRepository,
+	workspaces workspaceRepository,
 	boards boardRepository,
 	workflowSchemes workflowSchemeReader,
 	prioritySchemes prioritySchemeReader,
@@ -36,6 +39,7 @@ func New(
 ) *Usecase {
 	return &Usecase{
 		projects:        projects,
+		workspaces:      workspaces,
 		boards:          boards,
 		workflowSchemes: workflowSchemes,
 		prioritySchemes: prioritySchemes,
@@ -44,6 +48,10 @@ func New(
 }
 
 func (u *Usecase) Do(ctx context.Context, params Params) (domain.Project, error) {
+	if err := access.Workspace(params.WorkspaceID).RequireProjectCreate(ctx); err != nil {
+		return domain.Project{}, err
+	}
+
 	project := domain.Project{
 		WorkspaceID: params.WorkspaceID,
 		Key:         params.Key,
@@ -64,6 +72,10 @@ func (u *Usecase) Do(ctx context.Context, params Params) (domain.Project, error)
 
 		project, err = u.insertProject(ctx, project)
 		if err != nil {
+			return err
+		}
+
+		if err := u.workspaces.AddWorkspaceMember(ctx, project.WorkspaceID, userID); err != nil {
 			return err
 		}
 

@@ -195,13 +195,14 @@ func (o getWorkspace) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dia
 	return o.subExpr(0, len(getWorkspaceSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var listWorkspacesSQL = formattedQueries_queries[298:360]
+var listWorkspacesSQL = formattedQueries_queries[298:386]
 
 type ListWorkspacesQuery = orm.ModQuery[*dialect.SelectQuery, listWorkspaces, ListWorkspacesRow, []ListWorkspacesRow, listWorkspacesTransformer]
 
-func ListWorkspaces(Offset int, Limit int) *ListWorkspacesQuery {
+func ListWorkspaces(Ids []int, Offset int, Limit int) *ListWorkspacesQuery {
 	var expressionTypArgs listWorkspaces
 
+	expressionTypArgs.Ids = psql.Arg(Ids)
 	expressionTypArgs.Offset = psql.Arg(Offset)
 	expressionTypArgs.Limit = psql.Arg(Limit)
 
@@ -228,9 +229,10 @@ func ListWorkspaces(Offset int, Limit int) *ListWorkspacesQuery {
 		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
 			q.AppendSelect(expressionTypArgs.subExpr(7, 15))
 			q.SetTable(expressionTypArgs.subExpr(21, 31))
-			q.AppendOrder(expressionTypArgs.subExpr(41, 43))
-			q.SetOffset(expressionTypArgs.subExpr(51, 53))
-			q.SetLimit(expressionTypArgs.subExpr(60, 62))
+			q.AppendWhere(expressionTypArgs.subExpr(38, 57))
+			q.AppendOrder(expressionTypArgs.subExpr(67, 69))
+			q.SetOffset(expressionTypArgs.subExpr(77, 79))
+			q.SetLimit(expressionTypArgs.subExpr(86, 88))
 		}),
 		Build: psql.Select,
 	}
@@ -244,6 +246,7 @@ type ListWorkspacesRow = struct {
 type listWorkspacesTransformer = bob.SliceTransformer[ListWorkspacesRow, []ListWorkspacesRow]
 
 type listWorkspaces struct {
+	Ids    bob.Expression
 	Offset bob.Expression
 	Limit  bob.Expression
 }
@@ -251,9 +254,18 @@ type listWorkspaces struct {
 func (o listWorkspaces) args() iter.Seq[orm.ArgWithPosition] {
 	return func(yield func(arg orm.ArgWithPosition) bool) {
 		if !yield(orm.ArgWithPosition{
+			Name:       "ids",
+			Start:      47,
+			Stop:       49,
+			Expression: o.Ids,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
 			Name:       "offset",
-			Start:      51,
-			Stop:       53,
+			Start:      77,
+			Stop:       79,
 			Expression: o.Offset,
 		}) {
 			return
@@ -261,8 +273,8 @@ func (o listWorkspaces) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "limit",
-			Start:      60,
-			Stop:       62,
+			Start:      86,
+			Stop:       88,
 			Expression: o.Limit,
 		}) {
 			return
@@ -282,7 +294,7 @@ func (o listWorkspaces) WriteSQL(ctx context.Context, w io.StringWriter, d bob.D
 	return o.subExpr(0, len(listWorkspacesSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var updateWorkspaceSQL = formattedQueries_queries[382:446]
+var updateWorkspaceSQL = formattedQueries_queries[408:472]
 
 type UpdateWorkspaceQuery = orm.ModQuery[*dialect.UpdateQuery, updateWorkspace, UpdateWorkspaceRow, []UpdateWorkspaceRow, updateWorkspaceTransformer]
 
@@ -368,7 +380,7 @@ func (o updateWorkspace) WriteSQL(ctx context.Context, w io.StringWriter, d bob.
 	return o.subExpr(0, len(updateWorkspaceSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var deleteWorkspaceSQL = formattedQueries_queries[468:504]
+var deleteWorkspaceSQL = formattedQueries_queries[494:530]
 
 type DeleteWorkspaceQuery = orm.ModExecQuery[*dialect.DeleteQuery, deleteWorkspace]
 
@@ -422,7 +434,7 @@ func (o deleteWorkspace) WriteSQL(ctx context.Context, w io.StringWriter, d bob.
 	return o.subExpr(0, len(deleteWorkspaceSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var listWorkspaceMembersSQL = formattedQueries_queries[531:702]
+var listWorkspaceMembersSQL = formattedQueries_queries[557:728]
 
 type ListWorkspaceMembersQuery = orm.ModQuery[*dialect.SelectQuery, listWorkspaceMembers, []int, [][]int, listWorkspaceMembersTransformer]
 
@@ -508,7 +520,7 @@ func (o listWorkspaceMembers) WriteSQL(ctx context.Context, w io.StringWriter, d
 	return o.subExpr(0, len(listWorkspaceMembersSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var addWorkspaceMemberSQL = formattedQueries_queries[727:968]
+var addWorkspaceMemberSQL = formattedQueries_queries[753:994]
 
 type AddWorkspaceMemberQuery = orm.ModQuery[*dialect.SelectQuery, addWorkspaceMember, int, []int, addWorkspaceMemberTransformer]
 
@@ -584,7 +596,7 @@ func (o addWorkspaceMember) WriteSQL(ctx context.Context, w io.StringWriter, d b
 	return o.subExpr(0, len(addWorkspaceMemberSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var deleteWorkspaceMemberSQL = formattedQueries_queries[996:1128]
+var deleteWorkspaceMemberSQL = formattedQueries_queries[1022:1154]
 
 type DeleteWorkspaceMemberQuery = orm.ModQuery[*dialect.SelectQuery, deleteWorkspaceMember, int, []int, deleteWorkspaceMemberTransformer]
 
@@ -669,7 +681,7 @@ func (o deleteWorkspaceMember) WriteSQL(ctx context.Context, w io.StringWriter, 
 	return o.subExpr(0, len(deleteWorkspaceMemberSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var lockWorkspaceMemberSQL = formattedQueries_queries[1154:1243]
+var lockWorkspaceMemberSQL = formattedQueries_queries[1180:1269]
 
 type LockWorkspaceMemberQuery = orm.ModQuery[*dialect.SelectQuery, lockWorkspaceMember, int, []int, lockWorkspaceMemberTransformer]
 

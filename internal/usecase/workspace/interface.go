@@ -8,7 +8,7 @@ import (
 
 type workspaceRepository interface {
 	GetWorkspace(ctx context.Context, workspaceID int) (domain.Workspace, error)
-	ListWorkspaces(ctx context.Context, limit int, offset int) ([]domain.Workspace, error)
+	ListWorkspaces(ctx context.Context, query Query) ([]domain.Workspace, error)
 	UpdateWorkspace(ctx context.Context, workspace domain.Workspace) (domain.Workspace, error)
 	DeleteWorkspace(ctx context.Context, workspaceID int) error
 }

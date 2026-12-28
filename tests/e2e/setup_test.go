@@ -34,6 +34,8 @@ func StartService(t testing.TB) Service {
 		assert.NoError(t, stack.Close())
 	})
 
+	stack.WithEnv(map[string]string{"SPICEDB_TOKEN": spiceToken})
+	stack.WaitForService("spicedb", wait.ForLog("grpc server started serving"))
 	stack.WaitForService("service-tracker", wait.ForListeningPort("8080/tcp"))
 
 	ctx := t.Context()

@@ -14,6 +14,7 @@ import (
 )
 
 type Project struct {
+	ID     int
 	client *Client
 	path   string
 }
@@ -61,6 +62,7 @@ func (c *Client) CreateProject(t testing.TB, body generated.CreateProject) Proje
 
 func (c *Client) Project(id int) Project {
 	return Project{
+		ID:     id,
 		client: c,
 		path:   "/projects/" + strconv.Itoa(id),
 	}

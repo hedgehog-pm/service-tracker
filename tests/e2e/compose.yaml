@@ -11,12 +11,23 @@ services:
       timeout: 3s
       retries: 30
 
+  spicedb:
+    image: ghcr.io/authzed/spicedb:v1.58.0
+    entrypoint: spicedb
+    command: ["serve", "datastore", "memory", "--grpc-preshared-key", "${SPICEDB_TOKEN}"]
+    ports:
+      - "127.0.0.1::50051"
+
   service-tracker:
     build: ../..
     command: [sh, -ec, "/app/migrate && exec /app/service"]
     environment:
       DATABASE_URL: postgres://tracker:tracker@postgres:5432/tracker?sslmode=disable
+      SPICEDB_ENDPOINT: spicedb:50051
+      SPICEDB_TOKEN: ${SPICEDB_TOKEN}
     depends_on:
+      spicedb:
+        condition: service_started
       postgres:
         condition: service_healthy
     ports:

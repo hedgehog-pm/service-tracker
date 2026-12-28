@@ -1,7 +1,6 @@
 package main
 
 import (
-	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -17,6 +16,7 @@ import (
 
 	"github.com/hedgehog-pm/service-tracker/internal/access/spicedb"
 	"github.com/hedgehog-pm/service-tracker/internal/api"
+	"github.com/hedgehog-pm/service-tracker/internal/config"
 	boardrepository "github.com/hedgehog-pm/service-tracker/internal/repository/board"
 	modulerepository "github.com/hedgehog-pm/service-tracker/internal/repository/module"
 	priorityrepository "github.com/hedgehog-pm/service-tracker/internal/repository/priority"
@@ -82,14 +82,12 @@ func run(ctx context.Context) error {
 		return fmt.Errorf("connect database: %w", err)
 	}
 
-	systemID := os.Getenv("SPICEDB_SYSTEM_ID")
-	if systemID == "" {
-		return errors.New("SPICEDB_SYSTEM_ID is not set")
+	spiceCfg, err := config.LoadSpiceDB()
+	if err != nil {
+		return err
 	}
 
-	endpoint := cmp.Or(os.Getenv("SPICEDB_ENDPOINT"), "localhost:50051")
-
-	permissions, err := spicedb.Open(endpoint, os.Getenv("SPICEDB_TOKEN"))
+	permissions, err := spicedb.Open(spiceCfg.Endpoint, spiceCfg.Token)
 	if err != nil {
 		return err
 	}
@@ -111,7 +109,7 @@ func run(ctx context.Context) error {
 	handler := api.Handler{
 		WorkspaceHandler: api.NewWorkspaceHandler(
 			workspace.New(workspaces, workspaces),
-			createworkspace.New(workspaces, transactor, systemID),
+			createworkspace.New(workspaces, transactor, spiceCfg),
 			deleteworkspacemember.New(workspaces, projects, tasks, transactor),
 		),
 		ProjectHandler: api.NewProjectHandler(

@@ -10,17 +10,17 @@ import (
 )
 
 type Usecase struct {
-	system     contracts.System
+	systemID   systemIDProvider
 	workspaces workspaceRepository
 	transactor transactor
 }
 
-func New(workspaces workspaceRepository, transactor transactor, systemID string) *Usecase {
-	return &Usecase{system: contracts.System(systemID), workspaces: workspaces, transactor: transactor}
+func New(workspaces workspaceRepository, transactor transactor, systemID systemIDProvider) *Usecase {
+	return &Usecase{workspaces: workspaces, transactor: transactor, systemID: systemID}
 }
 
 func (u *Usecase) Do(ctx context.Context, name string) (domain.Workspace, error) {
-	if err := u.system.RequireWorkspaceCreate(ctx); err != nil {
+	if err := contracts.System(u.systemID.SystemID()).RequireWorkspaceCreate(ctx); err != nil {
 		return domain.Workspace{}, err
 	}
 

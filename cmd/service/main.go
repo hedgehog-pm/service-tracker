@@ -27,6 +27,7 @@ import (
 	workflowrepository "github.com/hedgehog-pm/service-tracker/internal/repository/workflow"
 	workspacerepository "github.com/hedgehog-pm/service-tracker/internal/repository/workspace"
 	"github.com/hedgehog-pm/service-tracker/internal/storage/postgres"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/addprojectmember"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/board"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createboardcolumn"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createproject"
@@ -114,7 +115,8 @@ func run(ctx context.Context) error {
 		),
 		ProjectHandler: api.NewProjectHandler(
 			projectusecase.New(projects, projects),
-			createproject.New(projects, boards, workflows, priorities, transactor),
+			createproject.New(projects, workspaces, boards, workflows, priorities, transactor),
+			addprojectmember.New(projects, workspaces, transactor),
 			deleteprojectmember.New(projects, tasks, transactor),
 			projectsummary.New(projects),
 		),

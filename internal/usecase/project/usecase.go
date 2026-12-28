@@ -70,11 +70,3 @@ func (u *Usecase) ListMembers(ctx context.Context, projectID, limit, offset int)
 
 	return u.members.ListProjectMembers(ctx, projectID, limit, offset)
 }
-
-func (u *Usecase) AddMember(ctx context.Context, projectID, userID int) error {
-	if err := access.Project(projectID).RequireProjectAdmin(ctx); err != nil {
-		return err
-	}
-
-	return u.members.AddProjectMember(ctx, projectID, userID)
-}

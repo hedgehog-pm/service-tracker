@@ -11,6 +11,9 @@ type (
 		InsertProject(ctx context.Context, project domain.Project) (domain.Project, error)
 		AddProjectMember(ctx context.Context, projectID, userID int) error
 	}
+	workspaceRepository interface {
+		AddWorkspaceMember(ctx context.Context, workspaceID, userID int) error
+	}
 	boardRepository interface {
 		InsertDefaultBoard(ctx context.Context, projectID int) error
 	}

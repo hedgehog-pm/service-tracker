@@ -8,6 +8,7 @@ import (
 
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/addprojectmember"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createproject"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/deleteprojectmember"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/project"
@@ -17,6 +18,7 @@ import (
 type ProjectHandler struct {
 	projects            *project.Usecase
 	createProject       *createproject.Usecase
+	addProjectMember    *addprojectmember.Usecase
 	deleteProjectMember *deleteprojectmember.Usecase
 	summary             *projectsummary.Usecase
 }
@@ -24,12 +26,14 @@ type ProjectHandler struct {
 func NewProjectHandler(
 	projects *project.Usecase,
 	createProject *createproject.Usecase,
+	addProjectMember *addprojectmember.Usecase,
 	deleteProjectMember *deleteprojectmember.Usecase,
 	summary *projectsummary.Usecase,
 ) *ProjectHandler {
 	return &ProjectHandler{
 		projects:            projects,
 		createProject:       createProject,
+		addProjectMember:    addProjectMember,
 		deleteProjectMember: deleteProjectMember,
 		summary:             summary,
 	}
@@ -179,7 +183,7 @@ func (h *ProjectHandler) AddProjectMember(
 	ctx context.Context,
 	request generated.AddProjectMemberRequestObject,
 ) (generated.AddProjectMemberResponseObject, error) {
-	if err := h.projects.AddMember(ctx, request.ProjectID, request.Body.UserID); err != nil {
+	if err := h.addProjectMember.Do(ctx, request.ProjectID, request.Body.UserID); err != nil {
 		return nil, err
 	}
 

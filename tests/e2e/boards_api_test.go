@@ -34,17 +34,6 @@ type MoveOptions struct {
 	Transition string
 }
 
-func (c *Client) CreateWorkspace(t testing.TB, name string) int {
-	t.Helper()
-
-	response, err := request[generated.Workspace](t.Context(), c, http.MethodPost, "/workspaces", generated.CreateWorkspace{
-		Name: name,
-	})
-	created := requireResponse(t, http.StatusCreated, response, err)
-
-	return created.ID
-}
-
 func (p Project) Boards(ctx context.Context) (Response[generated.BoardList], error) {
 	return request[generated.BoardList](ctx, p.client, http.MethodGet, p.path+"/boards", nil)
 }

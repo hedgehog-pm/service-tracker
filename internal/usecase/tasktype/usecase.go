@@ -3,6 +3,7 @@ package tasktype
 import (
 	"context"
 
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 )
 
@@ -27,6 +28,10 @@ func (u *Usecase) List(
 	ctx context.Context,
 	projectID int,
 ) ([]domain.TaskTypeWithInitialStatus, error) {
+	if err := access.Project(projectID).RequireView(ctx); err != nil {
+		return nil, err
+	}
+
 	project, err := u.projects.GetProject(ctx, projectID)
 	if err != nil {
 		return nil, err

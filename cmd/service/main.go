@@ -82,6 +82,11 @@ func run(ctx context.Context) error {
 		return fmt.Errorf("connect database: %w", err)
 	}
 
+	systemID := os.Getenv("SPICEDB_SYSTEM_ID")
+	if systemID == "" {
+		return errors.New("SPICEDB_SYSTEM_ID is not set")
+	}
+
 	endpoint := cmp.Or(os.Getenv("SPICEDB_ENDPOINT"), "localhost:50051")
 
 	permissions, err := spicedb.Open(endpoint, os.Getenv("SPICEDB_TOKEN"))
@@ -106,7 +111,7 @@ func run(ctx context.Context) error {
 	handler := api.Handler{
 		WorkspaceHandler: api.NewWorkspaceHandler(
 			workspace.New(workspaces, workspaces),
-			createworkspace.New(workspaces, transactor),
+			createworkspace.New(workspaces, transactor, systemID),
 			deleteworkspacemember.New(workspaces, projects, tasks, transactor),
 		),
 		ProjectHandler: api.NewProjectHandler(

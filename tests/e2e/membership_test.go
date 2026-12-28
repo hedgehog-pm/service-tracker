@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"testing"
 
+	contracts "github.com/hedgehog-pm/authz-contracts"
+
 	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
 
@@ -47,6 +49,10 @@ func checkProjectMembership(t *testing.T, api *Client) {
 	members.Add(t, 2)
 	members.ExpectUsers(t, 1, 2)
 
+	api.SeedPermissions(t,
+		contracts.Project("999999").Owner(api.Subject()),
+		contracts.Workspace("999999").Administrator(api.Subject()),
+	)
 	api.Project(999999).Members().ExpectDeleteStatus(t, 2, http.StatusNotFound)
 	api.WorkspaceMembers(999999).ExpectDeleteStatus(t, 2, http.StatusNotFound)
 }

@@ -2,6 +2,8 @@ package deleteboardcolumn
 
 import (
 	"context"
+
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 )
 
 type Usecase struct {
@@ -14,6 +16,10 @@ func New(boards boardRepository, transactor transactor) *Usecase {
 }
 
 func (u *Usecase) Do(ctx context.Context, projectID, boardID, columnID int) error {
+	if err := access.Project(projectID).RequireBoardEdit(ctx); err != nil {
+		return err
+	}
+
 	return u.transactor.InTx(ctx, func(ctx context.Context) error {
 		board, err := u.boards.GetBoardForUpdate(ctx, projectID, boardID)
 		if err != nil {

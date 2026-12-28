@@ -2,13 +2,9 @@ package project
 
 import (
 	"context"
-	"fmt"
-	"strconv"
 
-	contracts "github.com/hedgehog-pm/authz-contracts"
-
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
-	"github.com/hedgehog-pm/service-tracker/internal/usercontext"
 )
 
 type Query struct {
@@ -27,7 +23,7 @@ func New(projects projectRepository, members memberRepository) *Usecase {
 }
 
 func (u *Usecase) Get(ctx context.Context, id int) (domain.Project, error) {
-	if err := contracts.Project(strconv.Itoa(id)).RequireView(ctx); err != nil {
+	if err := access.Project(id).RequireView(ctx); err != nil {
 		return domain.Project{}, err
 	}
 
@@ -35,36 +31,19 @@ func (u *Usecase) Get(ctx context.Context, id int) (domain.Project, error) {
 }
 
 func (u *Usecase) List(ctx context.Context, limit int, offset int) ([]domain.Project, error) {
-	userID, ok := usercontext.UserID(ctx)
-	if !ok {
-		return nil, domain.ErrUnauthorized
-	}
-
-	visible, err := contracts.LookupViewProjectResources(ctx, contracts.CheckProjectViewInputs{
-		User: []contracts.User{contracts.User(strconv.Itoa(userID))},
-	})
+	ids, err := access.VisibleProjects(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	query := Query{
-		IDs:    make([]int, 0, len(visible.Definite)),
-		Limit:  limit,
-		Offset: offset,
-	}
-	for _, project := range visible.Definite {
-		id, err := strconv.Atoi(string(project))
-		if err != nil {
-			return nil, fmt.Errorf("parse project ID from SpiceDB: %w", err)
-		}
-
-		query.IDs = append(query.IDs, id)
-	}
-
-	return u.projects.ListProjects(ctx, query)
+	return u.projects.ListProjects(ctx, Query{IDs: ids, Limit: limit, Offset: offset})
 }
 
 func (u *Usecase) Update(ctx context.Context, id int, name string) (domain.Project, error) {
+	if err := access.Project(id).RequireEdit(ctx); err != nil {
+		return domain.Project{}, err
+	}
+
 	value := domain.Project{
 		ID:   id,
 		Name: name,
@@ -77,13 +56,25 @@ func (u *Usecase) Update(ctx context.Context, id int, name string) (domain.Proje
 }
 
 func (u *Usecase) Delete(ctx context.Context, id int) error {
+	if err := access.Project(id).RequireDelete(ctx); err != nil {
+		return err
+	}
+
 	return u.projects.DeleteProject(ctx, id)
 }
 
 func (u *Usecase) ListMembers(ctx context.Context, projectID, limit, offset int) ([]int, error) {
+	if err := access.Project(projectID).RequireMemberView(ctx); err != nil {
+		return nil, err
+	}
+
 	return u.members.ListProjectMembers(ctx, projectID, limit, offset)
 }
 
 func (u *Usecase) AddMember(ctx context.Context, projectID, userID int) error {
+	if err := access.Project(projectID).RequireProjectAdmin(ctx); err != nil {
+		return err
+	}
+
 	return u.members.AddProjectMember(ctx, projectID, userID)
 }

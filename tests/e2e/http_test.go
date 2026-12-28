@@ -11,15 +11,17 @@ import (
 	"testing"
 	"time"
 
+	engine "github.com/hedgehog-pm/authzed-codegen/pkg/authz/spicedb"
 	"github.com/stretchr/testify/require"
 
 	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
 
 type Client struct {
-	userID int
-	url    string
-	http   *http.Client
+	permissions *engine.Engine
+	userID      int
+	url         string
+	http        *http.Client
 }
 
 func (c Client) AsUser(id int) *Client {

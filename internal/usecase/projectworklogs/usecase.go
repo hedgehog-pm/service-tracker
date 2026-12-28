@@ -7,6 +7,7 @@ import (
 
 	"github.com/samber/lo"
 
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 )
 
@@ -54,6 +55,10 @@ func New(worklogs worklogReader) *Usecase {
 }
 
 func (u *Usecase) List(ctx context.Context, query Query) (Page[Entry], error) {
+	if err := access.Project(query.ProjectID).RequireWorklogView(ctx); err != nil {
+		return Page[Entry]{}, err
+	}
+
 	if query.From != nil &&
 		query.To != nil &&
 		!query.From.Before(lo.FromPtr(query.To)) {
@@ -66,6 +71,10 @@ func (u *Usecase) List(ctx context.Context, query Query) (Page[Entry], error) {
 }
 
 func (u *Usecase) ListByTask(ctx context.Context, query Query) (Page[TaskTotal], error) {
+	if err := access.Project(query.ProjectID).RequireWorklogView(ctx); err != nil {
+		return Page[TaskTotal]{}, err
+	}
+
 	if query.From != nil &&
 		query.To != nil &&
 		!query.From.Before(lo.FromPtr(query.To)) {

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 	"github.com/hedgehog-pm/service-tracker/internal/usercontext"
 )
@@ -55,6 +56,10 @@ func New(
 }
 
 func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
+	if err := access.Project(params.ProjectID).RequireTaskCreate(ctx); err != nil {
+		return domain.Task{}, err
+	}
+
 	userID, ok := usercontext.UserID(ctx)
 	if !ok {
 		return domain.Task{}, domain.ErrUnauthorized
@@ -124,10 +129,8 @@ func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
 			return err
 		}
 
-		for _, assigneeID := range params.AssigneeIDs {
-			if err := u.tasks.AddTaskAssignee(ctx, task.ProjectID, task.ID, assigneeID); err != nil {
-				return err
-			}
+		if err := u.addAssignees(ctx, task, params.AssigneeIDs); err != nil {
+			return err
 		}
 
 		task, err = u.tasks.GetTask(ctx, task.ProjectID, task.ID)
@@ -178,4 +181,14 @@ func (u *Usecase) nextRank(ctx context.Context, projectID int) (int, error) {
 	}
 
 	return domain.RankBetween(&tasks[len(tasks)-1].Rank, nil)
+}
+
+func (u *Usecase) addAssignees(ctx context.Context, task domain.Task, ids []int) error {
+	for _, id := range ids {
+		if err := u.tasks.AddTaskAssignee(ctx, task.ProjectID, task.ID, id); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }

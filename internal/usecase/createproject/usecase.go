@@ -3,6 +3,7 @@ package createproject
 import (
 	"context"
 
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 	"github.com/hedgehog-pm/service-tracker/internal/usercontext"
 )
@@ -44,6 +45,10 @@ func New(
 }
 
 func (u *Usecase) Do(ctx context.Context, params Params) (domain.Project, error) {
+	if err := access.Workspace(params.WorkspaceID).RequireProjectCreate(ctx); err != nil {
+		return domain.Project{}, err
+	}
+
 	project := domain.Project{
 		WorkspaceID: params.WorkspaceID,
 		Key:         params.Key,

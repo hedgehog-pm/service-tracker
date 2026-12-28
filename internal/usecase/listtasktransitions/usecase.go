@@ -3,6 +3,7 @@ package listtasktransitions
 import (
 	"context"
 
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 )
 
@@ -23,6 +24,10 @@ func New(tasks taskReader, transitions transitionReader) *Usecase {
 }
 
 func (u *Usecase) Do(ctx context.Context, projectID, taskID int) ([]domain.Transition, error) {
+	if err := access.Project(projectID).RequireTaskView(ctx); err != nil {
+		return nil, err
+	}
+
 	task, err := u.tasks.GetTask(ctx, projectID, taskID)
 	if err != nil {
 		return nil, err

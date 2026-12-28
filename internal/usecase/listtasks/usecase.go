@@ -3,6 +3,7 @@ package listtasks
 import (
 	"context"
 
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 )
 
@@ -27,6 +28,10 @@ func New(tasks taskReader) *Usecase {
 }
 
 func (u *Usecase) Do(ctx context.Context, query Query) ([]domain.Task, error) {
+	if err := access.Project(query.ProjectID).RequireTaskView(ctx); err != nil {
+		return nil, err
+	}
+
 	if _, err := u.tasks.GetProjectKey(ctx, query.ProjectID); err != nil {
 		return nil, err
 	}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/hedgehog-pm/service-tracker/internal/access"
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 )
 
@@ -24,6 +25,10 @@ func (u *Usecase) Do(
 	projectID, taskID int,
 	fields domain.TaskFields,
 ) (domain.Task, error) {
+	if err := access.Project(projectID).RequireTaskEdit(ctx); err != nil {
+		return domain.Task{}, err
+	}
+
 	if err := fields.Validate(); err != nil {
 		return domain.Task{}, err
 	}

@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"testing"
 
+	contracts "github.com/hedgehog-pm/authz-contracts"
 	"github.com/stretchr/testify/require"
 
 	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
@@ -24,7 +25,10 @@ func (c *Client) CreateProject(t testing.TB, body generated.CreateProject) Proje
 	response, err := request[generated.Project](t.Context(), c, http.MethodPost, "/projects", body)
 	created := requireResponse(t, http.StatusCreated, response, err)
 
-	return c.Project(created.ID)
+	project := c.Project(created.ID)
+	c.SeedPermissions(t, project.Resource().Workspace(contracts.Workspace(strconv.Itoa(created.WorkspaceID))))
+
+	return project
 }
 
 func (c *Client) Project(id int) Project {

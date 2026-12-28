@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -29,7 +30,14 @@ func StartService(t testing.TB) Service {
 	require.NoError(t, err)
 
 	t.Cleanup(func() {
-		err := stack.Down(context.Background(), compose.RemoveVolumes(true), compose.RemoveImagesLocal)
+		if t.Failed() {
+			logServices(t, stack)
+		}
+
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(t.Context()), 30*time.Second)
+		defer cancel()
+
+		err := stack.Down(ctx, compose.RemoveVolumes(true), compose.RemoveImagesLocal)
 		assert.NoError(t, err)
 		assert.NoError(t, stack.Close())
 	})
@@ -73,4 +81,30 @@ func (s Service) ApplyFixture(t testing.TB, path string) {
 	data, err := io.ReadAll(output)
 	require.NoError(t, err)
 	t.Fatalf("apply fixture %s: %s", path, data)
+}
+
+func logServices(t testing.TB, stack *compose.DockerCompose) {
+	t.Helper()
+
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(t.Context()), 5*time.Second)
+	defer cancel()
+
+	for _, name := range []string{"service-tracker", "spicedb", "postgres"} {
+		container, err := stack.ServiceContainer(ctx, name)
+		if err != nil {
+			t.Logf("find %s: %v", name, err)
+			continue
+		}
+
+		logs, err := container.Logs(ctx)
+		if err != nil {
+			t.Logf("read %s logs: %v", name, err)
+			continue
+		}
+
+		t.Logf("%s logs", name)
+		_, err = io.Copy(t.Output(), logs)
+		assert.NoError(t, err)
+		assert.NoError(t, logs.Close())
+	}
 }

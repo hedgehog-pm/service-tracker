@@ -11,7 +11,7 @@ import (
 	engine "github.com/hedgehog-pm/authzed-codegen/pkg/authz/spicedb"
 	"github.com/stretchr/testify/require"
 
-	"github.com/hedgehog-pm/service-tracker/internal/storage/spicedb"
+	"github.com/hedgehog-pm/service-tracker/internal/access/spicedb"
 )
 
 const (

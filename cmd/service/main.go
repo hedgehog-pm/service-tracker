@@ -15,6 +15,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/hedgehog-pm/service-tracker/internal/access/spicedb"
 	"github.com/hedgehog-pm/service-tracker/internal/api"
 	boardrepository "github.com/hedgehog-pm/service-tracker/internal/repository/board"
 	modulerepository "github.com/hedgehog-pm/service-tracker/internal/repository/module"
@@ -26,7 +27,6 @@ import (
 	workflowrepository "github.com/hedgehog-pm/service-tracker/internal/repository/workflow"
 	workspacerepository "github.com/hedgehog-pm/service-tracker/internal/repository/workspace"
 	"github.com/hedgehog-pm/service-tracker/internal/storage/postgres"
-	"github.com/hedgehog-pm/service-tracker/internal/storage/spicedb"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/board"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createboardcolumn"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createproject"

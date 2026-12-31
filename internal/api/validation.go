@@ -2,6 +2,8 @@ package api
 
 import (
 	"context"
+	"mime"
+	"net/http"
 	"strconv"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -24,7 +26,28 @@ func authenticatedGroup(server *echo.Echo, spec *openapi3.T) *echo.Group {
 		return contracts.User(c.Request().Header.Get(userHeader))
 	})
 
-	return server.Group("", validate, subject)
+	binary := echomiddleware.OapiRequestValidatorWithOptions(spec, &echomiddleware.Options{
+		Options: openapi3filter.Options{AuthenticationFunc: authenticateUser, ExcludeRequestBody: true},
+	})
+
+	return server.Group("", func(next echo.HandlerFunc) echo.HandlerFunc {
+		standard := validate(next)
+		upload := binary(next)
+
+		return func(c *echo.Context) error {
+			req := c.Request()
+			if req.Method != http.MethodPost || c.Path() != "/projects/:project_id/tasks/:task_id/attachments" {
+				return standard(c)
+			}
+
+			mediaType, _, err := mime.ParseMediaType(req.Header.Get("Content-Type"))
+			if err != nil || mediaType != "application/octet-stream" {
+				return echo.ErrUnsupportedMediaType
+			}
+
+			return upload(c)
+		}
+	}, subject)
 }
 
 func authenticateUser(ctx context.Context, input *openapi3filter.AuthenticationInput) error {

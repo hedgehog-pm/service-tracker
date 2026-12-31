@@ -23,6 +23,7 @@ import (
 	projectrepository "github.com/hedgehog-pm/service-tracker/internal/repository/project"
 	statusrepository "github.com/hedgehog-pm/service-tracker/internal/repository/status"
 	taskrepository "github.com/hedgehog-pm/service-tracker/internal/repository/task"
+	taskattachmentrepository "github.com/hedgehog-pm/service-tracker/internal/repository/taskattachment"
 	taskcommentrepository "github.com/hedgehog-pm/service-tracker/internal/repository/taskcomment"
 	taskworklogrepository "github.com/hedgehog-pm/service-tracker/internal/repository/taskworklog"
 	workflowrepository "github.com/hedgehog-pm/service-tracker/internal/repository/workflow"
@@ -106,6 +107,7 @@ func run(ctx context.Context) error {
 	transactor := postgres.NewTransactor(db)
 	workflows := workflowrepository.NewPostgres(db)
 	priorities := priorityrepository.NewPostgres(db)
+	attachments := taskattachmentrepository.NewPostgres(db)
 	comments := taskcommentrepository.NewPostgres(db)
 	worklogs := taskworklogrepository.NewPostgres(db)
 	statuses := statusrepository.NewPostgres(db)
@@ -121,7 +123,7 @@ func run(ctx context.Context) error {
 		),
 		ProjectHandler: api.NewProjectHandler(
 			projectusecase.New(projects, projects),
-			deleteproject.New(projects, comments, transactor),
+			deleteproject.New(projects, comments, attachments, transactor),
 			createproject.New(projects, workspaces, boards, workflows, priorities, transactor),
 			addprojectmember.New(projects, workspaces, transactor),
 			deleteprojectmember.New(projects, tasks, transactor),
@@ -134,7 +136,7 @@ func run(ctx context.Context) error {
 		),
 		TaskHandler: api.NewTaskHandler(
 			taskusecase.New(tasks),
-			deletetask.New(tasks, comments, transactor),
+			deletetask.New(tasks, comments, attachments, transactor),
 			createtask.New(tasks, tasks, projects, workflows, priorities, transactor),
 			listtasks.New(tasks),
 			updatetask.New(tasks, transactor),
@@ -161,12 +163,7 @@ func run(ctx context.Context) error {
 		),
 	}
 
-	server, err := api.NewServer(handler)
-	if err != nil {
-		return err
-	}
-
-	return serve(ctx, server)
+	return serveTracker(ctx, handler, tasks, attachments)
 }
 
 func serve(ctx context.Context, handler http.Handler) error {

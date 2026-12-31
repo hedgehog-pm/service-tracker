@@ -30,6 +30,10 @@ paths:
     $ref: ./tasks.yaml#/x-paths/collection
   /projects/{project_id}/tasks/{task_id}:
     $ref: ./tasks.yaml#/x-paths/item
+  /projects/{project_id}/tasks/{task_id}/attachments:
+    $ref: ./task-attachments.yaml#/x-paths/collection
+  /projects/{project_id}/tasks/{task_id}/attachments/{attachment_id}:
+    $ref: ./task-attachments.yaml#/x-paths/item
   /projects/{project_id}/tasks/{task_id}/comments:
     $ref: ./task-comments.yaml#/x-paths/collection
   /projects/{project_id}/tasks/{task_id}/comments/{comment_id}:

@@ -110,6 +110,12 @@ type CreateTask struct {
 	Title           string              `json:"title"`
 }
 
+// CreateTaskComment defines model for CreateTaskComment.
+type CreateTaskComment struct {
+	Body      string `json:"body"`
+	ReplyToID *int   `json:"reply_to_id,omitempty"`
+}
+
 // CreateTaskWorklog defines model for CreateTaskWorklog.
 type CreateTaskWorklog struct {
 	Comment          *string   `json:"comment,omitempty"`
@@ -285,6 +291,45 @@ type Task struct {
 	UpdatedAt  time.Time `json:"updated_at"`
 }
 
+// TaskComment defines model for TaskComment.
+type TaskComment struct {
+	AuthorID  int       `json:"author_id"`
+	Body      *string   `json:"body"`
+	CreatedAt time.Time `json:"created_at"`
+	Deleted   bool      `json:"deleted"`
+	ID        int       `json:"id"`
+	ReplyToID *int      `json:"reply_to_id"`
+	TaskID    int       `json:"task_id"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// TaskCommentList defines model for TaskCommentList.
+type TaskCommentList struct {
+	Items  []TaskCommentListItem `json:"items"`
+	Limit  int                   `json:"limit"`
+	Offset int                   `json:"offset"`
+}
+
+// TaskCommentListItem defines model for TaskCommentListItem.
+type TaskCommentListItem struct {
+	AuthorID     int                 `json:"author_id"`
+	Body         *string             `json:"body"`
+	CreatedAt    time.Time           `json:"created_at"`
+	Deleted      bool                `json:"deleted"`
+	ID           int                 `json:"id"`
+	ReplyPreview *TaskCommentPreview `json:"reply_preview,omitempty"`
+	ReplyToID    *int                `json:"reply_to_id"`
+	TaskID       int                 `json:"task_id"`
+	UpdatedAt    time.Time           `json:"updated_at"`
+}
+
+// TaskCommentPreview defines model for TaskCommentPreview.
+type TaskCommentPreview struct {
+	AuthorID int     `json:"author_id"`
+	Body     *string `json:"body"`
+	Deleted  bool    `json:"deleted"`
+}
+
 // TaskList defines model for TaskList.
 type TaskList struct {
 	Items  []Task `json:"items"`
@@ -384,6 +429,11 @@ type UpdateTask struct {
 	Title           string              `json:"title"`
 }
 
+// UpdateTaskComment defines model for UpdateTaskComment.
+type UpdateTaskComment struct {
+	Body string `json:"body"`
+}
+
 // UpdateTaskWorklog defines model for UpdateTaskWorklog.
 type UpdateTaskWorklog struct {
 	Comment          *string   `json:"comment"`
@@ -414,6 +464,9 @@ type BoardID = int
 
 // ColumnID defines model for ColumnID.
 type ColumnID = int
+
+// CommentID defines model for CommentID.
+type CommentID = int
 
 // Limit defines model for Limit.
 type Limit = int
@@ -507,6 +560,12 @@ type ListTasksParams struct {
 	PriorityID *int    `form:"priority_id,omitempty" json:"priority_id,omitempty"`
 }
 
+// ListTaskCommentsParams defines parameters for ListTaskComments.
+type ListTaskCommentsParams struct {
+	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
+	Offset *Offset `form:"offset,omitempty" json:"offset,omitempty"`
+}
+
 // ListTaskWorklogsParams defines parameters for ListTaskWorklogs.
 type ListTaskWorklogsParams struct {
 	Limit  *Limit         `form:"limit,omitempty" json:"limit,omitempty"`
@@ -581,6 +640,12 @@ type CreateTaskJSONRequestBody = CreateTask
 
 // UpdateTaskJSONRequestBody defines body for UpdateTask for application/json ContentType.
 type UpdateTaskJSONRequestBody = UpdateTask
+
+// CreateTaskCommentJSONRequestBody defines body for CreateTaskComment for application/json ContentType.
+type CreateTaskCommentJSONRequestBody = CreateTaskComment
+
+// UpdateTaskCommentJSONRequestBody defines body for UpdateTaskComment for application/json ContentType.
+type UpdateTaskCommentJSONRequestBody = UpdateTaskComment
 
 // TransitionTaskJSONRequestBody defines body for TransitionTask for application/json ContentType.
 type TransitionTaskJSONRequestBody = TransitionTask
@@ -704,6 +769,21 @@ type ServerInterface interface {
 	// AddTaskAssignee Назначить исполнителя
 	// (PUT /projects/{project_id}/tasks/{task_id}/assignees/{user_id})
 	AddTaskAssignee(ctx *echo.Context, projectID ProjectID, taskID TaskID, userID int) error
+	// ListTaskComments Получить комментарии к задаче от новых к старым
+	// (GET /projects/{project_id}/tasks/{task_id}/comments)
+	ListTaskComments(ctx *echo.Context, projectID ProjectID, taskID TaskID, params ListTaskCommentsParams) error
+	// CreateTaskComment Добавить комментарий или ответить на комментарий к этой задаче
+	// (POST /projects/{project_id}/tasks/{task_id}/comments)
+	CreateTaskComment(ctx *echo.Context, projectID ProjectID, taskID TaskID) error
+	// DeleteTaskComment Удалить комментарий к задаче
+	// (DELETE /projects/{project_id}/tasks/{task_id}/comments/{comment_id})
+	DeleteTaskComment(ctx *echo.Context, projectID ProjectID, taskID TaskID, commentID CommentID) error
+	// GetTaskComment Получить комментарий к задаче
+	// (GET /projects/{project_id}/tasks/{task_id}/comments/{comment_id})
+	GetTaskComment(ctx *echo.Context, projectID ProjectID, taskID TaskID, commentID CommentID) error
+	// UpdateTaskComment Изменить текст своего комментария
+	// (PUT /projects/{project_id}/tasks/{task_id}/comments/{comment_id})
+	UpdateTaskComment(ctx *echo.Context, projectID ProjectID, taskID TaskID, commentID CommentID) error
 	// ListTaskTransitions Получить доступные переходы задачи
 	// (GET /projects/{project_id}/tasks/{task_id}/transitions)
 	ListTaskTransitions(ctx *echo.Context, projectID ProjectID, taskID TaskID) error
@@ -1649,6 +1729,166 @@ func (w *ServerInterfaceWrapper) AddTaskAssignee(ctx *echo.Context) error {
 	return err
 }
 
+// ListTaskComments converts echo context to params.
+func (w *ServerInterfaceWrapper) ListTaskComments(ctx *echo.Context) error {
+	var err error
+	// ------------- Path parameter "project_id" -------------
+	var projectID ProjectID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "project_id", ctx.Param("project_id"), &projectID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter project_id: %s", err))
+	}
+
+	// ------------- Path parameter "task_id" -------------
+	var taskID TaskID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "task_id", ctx.Param("task_id"), &taskID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter task_id: %s", err))
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListTaskCommentsParams
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", ctx.QueryParams(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: "int32"})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter limit: %s", err))
+	}
+
+	// ------------- Optional query parameter "offset" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "offset", ctx.QueryParams(), &params.Offset, runtime.BindQueryParameterOptions{Type: "integer", Format: "int32"})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter offset: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.ListTaskComments(ctx, projectID, taskID, params)
+	return err
+}
+
+// CreateTaskComment converts echo context to params.
+func (w *ServerInterfaceWrapper) CreateTaskComment(ctx *echo.Context) error {
+	var err error
+	// ------------- Path parameter "project_id" -------------
+	var projectID ProjectID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "project_id", ctx.Param("project_id"), &projectID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter project_id: %s", err))
+	}
+
+	// ------------- Path parameter "task_id" -------------
+	var taskID TaskID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "task_id", ctx.Param("task_id"), &taskID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter task_id: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.CreateTaskComment(ctx, projectID, taskID)
+	return err
+}
+
+// DeleteTaskComment converts echo context to params.
+func (w *ServerInterfaceWrapper) DeleteTaskComment(ctx *echo.Context) error {
+	var err error
+	// ------------- Path parameter "project_id" -------------
+	var projectID ProjectID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "project_id", ctx.Param("project_id"), &projectID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter project_id: %s", err))
+	}
+
+	// ------------- Path parameter "task_id" -------------
+	var taskID TaskID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "task_id", ctx.Param("task_id"), &taskID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter task_id: %s", err))
+	}
+
+	// ------------- Path parameter "comment_id" -------------
+	var commentID CommentID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "comment_id", ctx.Param("comment_id"), &commentID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter comment_id: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.DeleteTaskComment(ctx, projectID, taskID, commentID)
+	return err
+}
+
+// GetTaskComment converts echo context to params.
+func (w *ServerInterfaceWrapper) GetTaskComment(ctx *echo.Context) error {
+	var err error
+	// ------------- Path parameter "project_id" -------------
+	var projectID ProjectID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "project_id", ctx.Param("project_id"), &projectID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter project_id: %s", err))
+	}
+
+	// ------------- Path parameter "task_id" -------------
+	var taskID TaskID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "task_id", ctx.Param("task_id"), &taskID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter task_id: %s", err))
+	}
+
+	// ------------- Path parameter "comment_id" -------------
+	var commentID CommentID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "comment_id", ctx.Param("comment_id"), &commentID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter comment_id: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.GetTaskComment(ctx, projectID, taskID, commentID)
+	return err
+}
+
+// UpdateTaskComment converts echo context to params.
+func (w *ServerInterfaceWrapper) UpdateTaskComment(ctx *echo.Context) error {
+	var err error
+	// ------------- Path parameter "project_id" -------------
+	var projectID ProjectID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "project_id", ctx.Param("project_id"), &projectID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter project_id: %s", err))
+	}
+
+	// ------------- Path parameter "task_id" -------------
+	var taskID TaskID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "task_id", ctx.Param("task_id"), &taskID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter task_id: %s", err))
+	}
+
+	// ------------- Path parameter "comment_id" -------------
+	var commentID CommentID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "comment_id", ctx.Param("comment_id"), &commentID, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int32", ValueIsUnescaped: ctx.Request().URL.RawPath == ""})
+	if err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("Invalid format for parameter comment_id: %s", err))
+	}
+
+	// Invoke the callback with all the unmarshaled arguments
+	err = w.Handler.UpdateTaskComment(ctx, projectID, taskID, commentID)
+	return err
+}
+
 // ListTaskTransitions converts echo context to params.
 func (w *ServerInterfaceWrapper) ListTaskTransitions(ctx *echo.Context) error {
 	var err error
@@ -2207,6 +2447,11 @@ func RegisterHandlersWithOptions(router EchoRouter, si ServerInterface, options 
 	router.DELETE(options.BaseURL+"/projects/:project_id/tasks/:task_id", wrapper.DeleteTask, options.OperationMiddlewares["deleteTask"]...)
 	router.GET(options.BaseURL+"/projects/:project_id/tasks/:task_id", wrapper.GetTask, options.OperationMiddlewares["getTask"]...)
 	router.PUT(options.BaseURL+"/projects/:project_id/tasks/:task_id", wrapper.UpdateTask, options.OperationMiddlewares["updateTask"]...)
+	router.GET(options.BaseURL+"/projects/:project_id/tasks/:task_id/comments", wrapper.ListTaskComments, options.OperationMiddlewares["listTaskComments"]...)
+	router.POST(options.BaseURL+"/projects/:project_id/tasks/:task_id/comments", wrapper.CreateTaskComment, options.OperationMiddlewares["createTaskComment"]...)
+	router.DELETE(options.BaseURL+"/projects/:project_id/tasks/:task_id/comments/:comment_id", wrapper.DeleteTaskComment, options.OperationMiddlewares["deleteTaskComment"]...)
+	router.GET(options.BaseURL+"/projects/:project_id/tasks/:task_id/comments/:comment_id", wrapper.GetTaskComment, options.OperationMiddlewares["getTaskComment"]...)
+	router.PUT(options.BaseURL+"/projects/:project_id/tasks/:task_id/comments/:comment_id", wrapper.UpdateTaskComment, options.OperationMiddlewares["updateTaskComment"]...)
 	router.GET(options.BaseURL+"/projects/:project_id/tasks/:task_id/worklogs", wrapper.ListTaskWorklogs, options.OperationMiddlewares["listTaskWorklogs"]...)
 	router.POST(options.BaseURL+"/projects/:project_id/tasks/:task_id/worklogs", wrapper.CreateTaskWorklog, options.OperationMiddlewares["createTaskWorklog"]...)
 	router.DELETE(options.BaseURL+"/projects/:project_id/tasks/:task_id/worklogs/:worklog_id", wrapper.DeleteTaskWorklog, options.OperationMiddlewares["deleteTaskWorklog"]...)
@@ -5518,6 +5763,471 @@ func (response AddTaskAssignee500JSONResponse) VisitAddTaskAssigneeResponse(w ht
 	return err
 }
 
+type ListTaskCommentsRequestObject struct {
+	ProjectID ProjectID `json:"project_id"`
+	TaskID    TaskID    `json:"task_id"`
+	Params    ListTaskCommentsParams
+}
+
+type ListTaskCommentsResponseObject interface {
+	VisitListTaskCommentsResponse(w http.ResponseWriter) error
+}
+
+type ListTaskComments200JSONResponse TaskCommentList
+
+func (response ListTaskComments200JSONResponse) VisitListTaskCommentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTaskComments400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response ListTaskComments400JSONResponse) VisitListTaskCommentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTaskComments401JSONResponse struct{ UnauthorizedJSONResponse }
+
+func (response ListTaskComments401JSONResponse) VisitListTaskCommentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTaskComments403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response ListTaskComments403JSONResponse) VisitListTaskCommentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTaskComments404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response ListTaskComments404JSONResponse) VisitListTaskCommentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListTaskComments500JSONResponse struct{ InternalErrorJSONResponse }
+
+func (response ListTaskComments500JSONResponse) VisitListTaskCommentsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTaskCommentRequestObject struct {
+	ProjectID ProjectID `json:"project_id"`
+	TaskID    TaskID    `json:"task_id"`
+	Body      *CreateTaskCommentJSONRequestBody
+}
+
+type CreateTaskCommentResponseObject interface {
+	VisitCreateTaskCommentResponse(w http.ResponseWriter) error
+}
+
+type CreateTaskComment201JSONResponse TaskComment
+
+func (response CreateTaskComment201JSONResponse) VisitCreateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTaskComment400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response CreateTaskComment400JSONResponse) VisitCreateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTaskComment401JSONResponse struct{ UnauthorizedJSONResponse }
+
+func (response CreateTaskComment401JSONResponse) VisitCreateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTaskComment403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response CreateTaskComment403JSONResponse) VisitCreateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTaskComment404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response CreateTaskComment404JSONResponse) VisitCreateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateTaskComment500JSONResponse struct{ InternalErrorJSONResponse }
+
+func (response CreateTaskComment500JSONResponse) VisitCreateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTaskCommentRequestObject struct {
+	ProjectID ProjectID `json:"project_id"`
+	TaskID    TaskID    `json:"task_id"`
+	CommentID CommentID `json:"comment_id"`
+}
+
+type DeleteTaskCommentResponseObject interface {
+	VisitDeleteTaskCommentResponse(w http.ResponseWriter) error
+}
+
+type DeleteTaskComment204Response struct {
+}
+
+func (response DeleteTaskComment204Response) VisitDeleteTaskCommentResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type DeleteTaskComment400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response DeleteTaskComment400JSONResponse) VisitDeleteTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTaskComment401JSONResponse struct{ UnauthorizedJSONResponse }
+
+func (response DeleteTaskComment401JSONResponse) VisitDeleteTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTaskComment403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response DeleteTaskComment403JSONResponse) VisitDeleteTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTaskComment404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response DeleteTaskComment404JSONResponse) VisitDeleteTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type DeleteTaskComment500JSONResponse struct{ InternalErrorJSONResponse }
+
+func (response DeleteTaskComment500JSONResponse) VisitDeleteTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTaskCommentRequestObject struct {
+	ProjectID ProjectID `json:"project_id"`
+	TaskID    TaskID    `json:"task_id"`
+	CommentID CommentID `json:"comment_id"`
+}
+
+type GetTaskCommentResponseObject interface {
+	VisitGetTaskCommentResponse(w http.ResponseWriter) error
+}
+
+type GetTaskComment200JSONResponse TaskComment
+
+func (response GetTaskComment200JSONResponse) VisitGetTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTaskComment400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response GetTaskComment400JSONResponse) VisitGetTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTaskComment401JSONResponse struct{ UnauthorizedJSONResponse }
+
+func (response GetTaskComment401JSONResponse) VisitGetTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTaskComment403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response GetTaskComment403JSONResponse) VisitGetTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTaskComment404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response GetTaskComment404JSONResponse) VisitGetTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetTaskComment500JSONResponse struct{ InternalErrorJSONResponse }
+
+func (response GetTaskComment500JSONResponse) VisitGetTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTaskCommentRequestObject struct {
+	ProjectID ProjectID `json:"project_id"`
+	TaskID    TaskID    `json:"task_id"`
+	CommentID CommentID `json:"comment_id"`
+	Body      *UpdateTaskCommentJSONRequestBody
+}
+
+type UpdateTaskCommentResponseObject interface {
+	VisitUpdateTaskCommentResponse(w http.ResponseWriter) error
+}
+
+type UpdateTaskComment200JSONResponse TaskComment
+
+func (response UpdateTaskComment200JSONResponse) VisitUpdateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTaskComment400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response UpdateTaskComment400JSONResponse) VisitUpdateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTaskComment401JSONResponse struct{ UnauthorizedJSONResponse }
+
+func (response UpdateTaskComment401JSONResponse) VisitUpdateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTaskComment403JSONResponse struct{ ForbiddenJSONResponse }
+
+func (response UpdateTaskComment403JSONResponse) VisitUpdateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTaskComment404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response UpdateTaskComment404JSONResponse) VisitUpdateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type UpdateTaskComment500JSONResponse struct{ InternalErrorJSONResponse }
+
+func (response UpdateTaskComment500JSONResponse) VisitUpdateTaskCommentResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ListTaskTransitionsRequestObject struct {
 	ProjectID ProjectID `json:"project_id"`
 	TaskID    TaskID    `json:"task_id"`
@@ -7210,6 +7920,21 @@ type StrictServerInterface interface {
 	// AddTaskAssignee Назначить исполнителя
 	// (PUT /projects/{project_id}/tasks/{task_id}/assignees/{user_id})
 	AddTaskAssignee(ctx context.Context, request AddTaskAssigneeRequestObject) (AddTaskAssigneeResponseObject, error)
+	// ListTaskComments Получить комментарии к задаче от новых к старым
+	// (GET /projects/{project_id}/tasks/{task_id}/comments)
+	ListTaskComments(ctx context.Context, request ListTaskCommentsRequestObject) (ListTaskCommentsResponseObject, error)
+	// CreateTaskComment Добавить комментарий или ответить на комментарий к этой задаче
+	// (POST /projects/{project_id}/tasks/{task_id}/comments)
+	CreateTaskComment(ctx context.Context, request CreateTaskCommentRequestObject) (CreateTaskCommentResponseObject, error)
+	// DeleteTaskComment Удалить комментарий к задаче
+	// (DELETE /projects/{project_id}/tasks/{task_id}/comments/{comment_id})
+	DeleteTaskComment(ctx context.Context, request DeleteTaskCommentRequestObject) (DeleteTaskCommentResponseObject, error)
+	// GetTaskComment Получить комментарий к задаче
+	// (GET /projects/{project_id}/tasks/{task_id}/comments/{comment_id})
+	GetTaskComment(ctx context.Context, request GetTaskCommentRequestObject) (GetTaskCommentResponseObject, error)
+	// UpdateTaskComment Изменить текст своего комментария
+	// (PUT /projects/{project_id}/tasks/{task_id}/comments/{comment_id})
+	UpdateTaskComment(ctx context.Context, request UpdateTaskCommentRequestObject) (UpdateTaskCommentResponseObject, error)
 	// ListTaskTransitions Получить доступные переходы задачи
 	// (GET /projects/{project_id}/tasks/{task_id}/transitions)
 	ListTaskTransitions(ctx context.Context, request ListTaskTransitionsRequestObject) (ListTaskTransitionsResponseObject, error)
@@ -8343,6 +9068,172 @@ func (sh *strictHandler) AddTaskAssignee(ctx *echo.Context, projectID ProjectID,
 	return nil
 }
 
+// ListTaskComments operation middleware
+func (sh *strictHandler) ListTaskComments(ctx *echo.Context, projectID ProjectID, taskID TaskID, params ListTaskCommentsParams) error {
+	var request ListTaskCommentsRequestObject
+
+	request.ProjectID = projectID
+	request.TaskID = taskID
+	request.Params = params
+
+	handler := func(ctx *echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.ListTaskComments(ctx.Request().Context(), request.(ListTaskCommentsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListTaskComments")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(ListTaskCommentsResponseObject); ok {
+		return validResponse.VisitListTaskCommentsResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// CreateTaskComment operation middleware
+func (sh *strictHandler) CreateTaskComment(ctx *echo.Context, projectID ProjectID, taskID TaskID) error {
+	var request CreateTaskCommentRequestObject
+
+	request.ProjectID = projectID
+	request.TaskID = taskID
+
+	var body CreateTaskCommentJSONRequestBody
+	var err error
+	if _, ok := ctx.Echo().Binder.(*echo.DefaultBinder); ok {
+		// Bind only the request body, so that path and query parameters
+		// are not also bound into the body struct.
+		err = echo.BindBody(ctx, &body)
+	} else {
+		// A custom binder is installed on the Echo instance; defer to it
+		// entirely, since echo.Binder does not expose body-only binding.
+		err = ctx.Bind(&body)
+	}
+	if err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx *echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.CreateTaskComment(ctx.Request().Context(), request.(CreateTaskCommentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CreateTaskComment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(CreateTaskCommentResponseObject); ok {
+		return validResponse.VisitCreateTaskCommentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// DeleteTaskComment operation middleware
+func (sh *strictHandler) DeleteTaskComment(ctx *echo.Context, projectID ProjectID, taskID TaskID, commentID CommentID) error {
+	var request DeleteTaskCommentRequestObject
+
+	request.ProjectID = projectID
+	request.TaskID = taskID
+	request.CommentID = commentID
+
+	handler := func(ctx *echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.DeleteTaskComment(ctx.Request().Context(), request.(DeleteTaskCommentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "DeleteTaskComment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(DeleteTaskCommentResponseObject); ok {
+		return validResponse.VisitDeleteTaskCommentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// GetTaskComment operation middleware
+func (sh *strictHandler) GetTaskComment(ctx *echo.Context, projectID ProjectID, taskID TaskID, commentID CommentID) error {
+	var request GetTaskCommentRequestObject
+
+	request.ProjectID = projectID
+	request.TaskID = taskID
+	request.CommentID = commentID
+
+	handler := func(ctx *echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.GetTaskComment(ctx.Request().Context(), request.(GetTaskCommentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetTaskComment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(GetTaskCommentResponseObject); ok {
+		return validResponse.VisitGetTaskCommentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
+// UpdateTaskComment operation middleware
+func (sh *strictHandler) UpdateTaskComment(ctx *echo.Context, projectID ProjectID, taskID TaskID, commentID CommentID) error {
+	var request UpdateTaskCommentRequestObject
+
+	request.ProjectID = projectID
+	request.TaskID = taskID
+	request.CommentID = commentID
+
+	var body UpdateTaskCommentJSONRequestBody
+	var err error
+	if _, ok := ctx.Echo().Binder.(*echo.DefaultBinder); ok {
+		// Bind only the request body, so that path and query parameters
+		// are not also bound into the body struct.
+		err = echo.BindBody(ctx, &body)
+	} else {
+		// A custom binder is installed on the Echo instance; defer to it
+		// entirely, since echo.Binder does not expose body-only binding.
+		err = ctx.Bind(&body)
+	}
+	if err != nil {
+		return err
+	}
+	request.Body = &body
+
+	handler := func(ctx *echo.Context, request interface{}) (interface{}, error) {
+		return sh.ssi.UpdateTaskComment(ctx.Request().Context(), request.(UpdateTaskCommentRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "UpdateTaskComment")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		return err
+	} else if validResponse, ok := response.(UpdateTaskCommentResponseObject); ok {
+		return validResponse.VisitUpdateTaskCommentResponse(ctx.Response())
+	} else if response != nil {
+		return fmt.Errorf("unexpected response type: %T", response)
+	}
+	return nil
+}
+
 // ListTaskTransitions operation middleware
 func (sh *strictHandler) ListTaskTransitions(ctx *echo.Context, projectID ProjectID, taskID TaskID) error {
 	var request ListTaskTransitionsRequestObject
@@ -8882,80 +9773,87 @@ func (sh *strictHandler) DeleteWorkspaceMember(ctx *echo.Context, workspaceID in
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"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",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

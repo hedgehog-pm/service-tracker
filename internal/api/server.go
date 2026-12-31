@@ -14,6 +14,7 @@ type Handler struct {
 	*StatusHandler
 	*ModuleHandler
 	*TaskHandler
+	*TaskCommentHandler
 	*TaskWorklogHandler
 	*TransitionHandler
 	*TaskTypeHandler

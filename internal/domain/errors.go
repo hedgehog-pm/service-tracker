@@ -39,6 +39,7 @@ var (
 	ErrWorkspaceNotFound     = NewError(CodeNotFound, "workspace not found")
 	ErrProjectNotFound       = NewError(CodeNotFound, "project not found")
 	ErrTaskNotFound          = NewError(CodeNotFound, "task not found")
+	ErrTaskCommentNotFound   = NewError(CodeNotFound, "task comment not found")
 	ErrTaskWorklogNotFound   = NewError(CodeNotFound, "task worklog not found")
 	ErrTransitionNotFound    = NewError(CodeNotFound, "transition not found")
 	ErrTransitionUnavailable = NewError(

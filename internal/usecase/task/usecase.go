@@ -23,14 +23,6 @@ func (u *Usecase) Get(ctx context.Context, projectID, taskID int) (domain.Task, 
 	return u.tasks.GetTask(ctx, projectID, taskID)
 }
 
-func (u *Usecase) Delete(ctx context.Context, projectID, taskID int) error {
-	if err := access.Project(projectID).RequireTaskDelete(ctx); err != nil {
-		return err
-	}
-
-	return u.tasks.DeleteTask(ctx, projectID, taskID)
-}
-
 func (u *Usecase) AddAssignee(ctx context.Context, projectID, taskID, userID int) error {
 	if err := access.Project(projectID).RequireTaskEdit(ctx); err != nil {
 		return err

@@ -55,14 +55,6 @@ func (u *Usecase) Update(ctx context.Context, id int, name string) (domain.Proje
 	return u.projects.UpdateProject(ctx, value)
 }
 
-func (u *Usecase) Delete(ctx context.Context, id int) error {
-	if err := access.Project(id).RequireDelete(ctx); err != nil {
-		return err
-	}
-
-	return u.projects.DeleteProject(ctx, id)
-}
-
 func (u *Usecase) ListMembers(ctx context.Context, projectID, limit, offset int) ([]int, error) {
 	if err := access.Project(projectID).RequireMemberView(ctx); err != nil {
 		return nil, err

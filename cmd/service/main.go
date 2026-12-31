@@ -23,6 +23,7 @@ import (
 	projectrepository "github.com/hedgehog-pm/service-tracker/internal/repository/project"
 	statusrepository "github.com/hedgehog-pm/service-tracker/internal/repository/status"
 	taskrepository "github.com/hedgehog-pm/service-tracker/internal/repository/task"
+	taskcommentrepository "github.com/hedgehog-pm/service-tracker/internal/repository/taskcomment"
 	taskworklogrepository "github.com/hedgehog-pm/service-tracker/internal/repository/taskworklog"
 	workflowrepository "github.com/hedgehog-pm/service-tracker/internal/repository/workflow"
 	workspacerepository "github.com/hedgehog-pm/service-tracker/internal/repository/workspace"
@@ -34,7 +35,10 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createtask"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createworkspace"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/deleteboardcolumn"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/deleteproject"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/deleteprojectmember"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/deletetask"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/deletetaskcomment"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/deleteworkspacemember"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/listboardcolumntasks"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/listboards"
@@ -49,6 +53,7 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/projectworklogs"
 	statususecase "github.com/hedgehog-pm/service-tracker/internal/usecase/status"
 	taskusecase "github.com/hedgehog-pm/service-tracker/internal/usecase/task"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/taskcomment"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/tasktype"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/taskworklog"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/transitiontask"
@@ -101,6 +106,7 @@ func run(ctx context.Context) error {
 	transactor := postgres.NewTransactor(db)
 	workflows := workflowrepository.NewPostgres(db)
 	priorities := priorityrepository.NewPostgres(db)
+	comments := taskcommentrepository.NewPostgres(db)
 	worklogs := taskworklogrepository.NewPostgres(db)
 	statuses := statusrepository.NewPostgres(db)
 	modules := modulerepository.NewPostgres(db)
@@ -115,6 +121,7 @@ func run(ctx context.Context) error {
 		),
 		ProjectHandler: api.NewProjectHandler(
 			projectusecase.New(projects, projects),
+			deleteproject.New(projects, comments, transactor),
 			createproject.New(projects, workspaces, boards, workflows, priorities, transactor),
 			addprojectmember.New(projects, workspaces, transactor),
 			deleteprojectmember.New(projects, tasks, transactor),
@@ -127,10 +134,12 @@ func run(ctx context.Context) error {
 		),
 		TaskHandler: api.NewTaskHandler(
 			taskusecase.New(tasks),
+			deletetask.New(tasks, comments, transactor),
 			createtask.New(tasks, tasks, projects, workflows, priorities, transactor),
 			listtasks.New(tasks),
 			updatetask.New(tasks, transactor),
 		),
+		TaskCommentHandler: api.NewTaskCommentHandler(taskcomment.New(comments), deletetaskcomment.New(comments, transactor)),
 		TaskWorklogHandler: api.NewTaskWorklogHandler(
 			taskworklog.New(worklogs),
 			projectworklogs.New(worklogs),

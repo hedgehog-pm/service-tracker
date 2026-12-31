@@ -1,0 +1,217 @@
+components:
+  schemas:
+    TaskComment:
+      type: object
+      required: [id, task_id, author_id, body, reply_to_id, deleted, created_at, updated_at]
+      properties:
+        id:
+          type: integer
+          format: int32
+          x-go-type: int
+        task_id:
+          type: integer
+          format: int32
+          x-go-type: int
+        author_id:
+          type: integer
+          format: int32
+          x-go-type: int
+        body:
+          type: string
+          nullable: true
+        reply_to_id:
+          type: integer
+          format: int32
+          x-go-type: int
+          nullable: true
+        deleted:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    TaskCommentPreview:
+      type: object
+      additionalProperties: false
+      required: [author_id, body, deleted]
+      properties:
+        author_id:
+          type: integer
+          format: int32
+          x-go-type: int
+        body:
+          type: string
+          nullable: true
+          maxLength: 160
+        deleted:
+          type: boolean
+    TaskCommentListItem:
+      allOf:
+        - $ref: '#/components/schemas/TaskComment'
+        - type: object
+          properties:
+            reply_preview:
+              $ref: '#/components/schemas/TaskCommentPreview'
+    TaskCommentList:
+      type: object
+      additionalProperties: false
+      required: [items, limit, offset]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskCommentListItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+    CreateTaskComment:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+        reply_to_id:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+          nullable: true
+    UpdateTaskComment:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+  parameters:
+    CommentID:
+      name: comment_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int32
+        x-go-type: int
+        minimum: 1
+x-paths:
+  collection:
+    get:
+      operationId: listTaskComments
+      tags: [task-comments]
+      summary: Получить комментарии к задаче от новых к старым
+      parameters:
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
+      - $ref: ./common.yaml#/components/parameters/Limit
+      - $ref: ./common.yaml#/components/parameters/Offset
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskCommentList'
+        '400':
+          $ref: ./common.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ./common.yaml#/components/responses/NotFound
+        '500':
+          $ref: ./common.yaml#/components/responses/InternalError
+    post:
+      operationId: createTaskComment
+      tags: [task-comments]
+      summary: Добавить комментарий или ответить на комментарий к этой задаче
+      parameters:
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskComment'
+      responses:
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskComment'
+        '400':
+          $ref: ./common.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ./common.yaml#/components/responses/NotFound
+        '500':
+          $ref: ./common.yaml#/components/responses/InternalError
+  item:
+    get:
+      operationId: getTaskComment
+      tags: [task-comments]
+      summary: Получить комментарий к задаче
+      parameters:
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
+      - $ref: '#/components/parameters/CommentID'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskComment'
+        '400':
+          $ref: ./common.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ./common.yaml#/components/responses/NotFound
+        '500':
+          $ref: ./common.yaml#/components/responses/InternalError
+    put:
+      operationId: updateTaskComment
+      tags: [task-comments]
+      summary: Изменить текст своего комментария
+      parameters:
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
+      - $ref: '#/components/parameters/CommentID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskComment'
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskComment'
+        '400':
+          $ref: ./common.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ./common.yaml#/components/responses/NotFound
+        '500':
+          $ref: ./common.yaml#/components/responses/InternalError
+    delete:
+      operationId: deleteTaskComment
+      tags: [task-comments]
+      summary: Удалить комментарий к задаче
+      parameters:
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
+      - $ref: '#/components/parameters/CommentID'
+      responses:
+        '204':
+          description: ''
+        '400':
+          $ref: ./common.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ./common.yaml#/components/responses/NotFound
+        '500':
+          $ref: ./common.yaml#/components/responses/InternalError

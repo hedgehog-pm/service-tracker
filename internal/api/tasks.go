@@ -8,6 +8,7 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/domain"
 	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/createtask"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/deletetask"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/listtasks"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/task"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/updatetask"
@@ -15,6 +16,7 @@ import (
 
 type TaskHandler struct {
 	tasks      *task.Usecase
+	deleteTask *deletetask.Usecase
 	createTask *createtask.Usecase
 	listTasks  *listtasks.Usecase
 	updateTask *updatetask.Usecase
@@ -22,12 +24,14 @@ type TaskHandler struct {
 
 func NewTaskHandler(
 	tasks *task.Usecase,
+	deleteTask *deletetask.Usecase,
 	createTask *createtask.Usecase,
 	listTasks *listtasks.Usecase,
 	updateTask *updatetask.Usecase,
 ) *TaskHandler {
 	return &TaskHandler{
 		tasks:      tasks,
+		deleteTask: deleteTask,
 		createTask: createTask,
 		listTasks:  listTasks,
 		updateTask: updateTask,
@@ -129,7 +133,7 @@ func (h *TaskHandler) DeleteTask(
 	ctx context.Context,
 	request generated.DeleteTaskRequestObject,
 ) (generated.DeleteTaskResponseObject, error) {
-	if err := h.tasks.Delete(ctx, request.ProjectID, request.TaskID); err != nil {
+	if err := h.deleteTask.Do(ctx, request.ProjectID, request.TaskID); err != nil {
 		return nil, err
 	}
 

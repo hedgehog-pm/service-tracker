@@ -224,6 +224,14 @@ func (c Column) Tasks(
 ) (Response[generated.TaskList], error) {
 	query := url.Values{}
 
+	if params.AssigneeID != nil {
+		query.Set("assignee_id", strconv.Itoa(*params.AssigneeID))
+	}
+
+	if params.Q != nil {
+		query.Set("q", *params.Q)
+	}
+
 	if params.Limit != nil {
 		query.Set("limit", strconv.Itoa(*params.Limit))
 	}

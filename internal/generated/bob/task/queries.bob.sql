@@ -350,3 +350,71 @@ DELETE FROM task_assignees AS a
 USING project_members AS m
 WHERE m.workspace_id = $1 AND m.user_id = $2
   AND a.project_id = m.project_id AND a.user_id = m.user_id;
+
+-- ListTaskDirectory
+SELECT
+  t.id,
+  t.project_id,
+  p.name AS project_name,
+  p.key || '-' || t.number::TEXT AS task_key,
+  t.title,
+  t.created_by,
+  ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids,
+  t.due_date,
+  t.status_id,
+  s.name AS status_name,
+  s.category AS status_category,
+  t.priority_id,
+  priority.name AS priority_name,
+  priority.position AS priority_position,
+  w.user_id IS NOT NULL AS watching
+FROM tasks AS t
+JOIN projects AS p ON p.id = t.project_id
+JOIN statuses AS s ON s.id = t.status_id
+JOIN priorities AS priority ON priority.id = t.priority_id
+LEFT JOIN task_watchers AS w ON w.task_id = t.id AND w.user_id = $1
+WHERE t.project_id = ANY($2::INT[])
+  AND CASE $3::TEXT
+    WHEN 'assigned' THEN EXISTS (SELECT 1 FROM task_assignees WHERE task_id = t.id AND user_id = $1)
+    WHEN 'created' THEN t.created_by = $1
+    WHEN 'watching' THEN w.user_id IS NOT NULL
+    WHEN 'all' THEN TRUE
+    ELSE FALSE
+  END
+  AND ($4::INT IS NULL OR p.workspace_id = $4)
+  AND ($5::INT IS NULL OR EXISTS (
+    SELECT 1 FROM task_assignees WHERE task_id = t.id AND user_id = $5
+  ))
+  AND ($6::INT IS NULL OR t.status_id = $6)
+  AND (
+    $7::TEXT = ''
+    OR strpos(lower(t.title), lower($7)) > 0
+    OR strpos(lower(p.key || '-' || t.number::TEXT), lower($7)) > 0
+    OR strpos(lower(p.name), lower($7)) > 0
+  )
+ORDER BY s.category = 'done', t.due_date ASC NULLS LAST, t.id DESC
+OFFSET $8 LIMIT $9;
+
+-- WatchTask
+WITH task AS (
+  SELECT id FROM tasks WHERE project_id = $1 AND id = $2
+), added AS (
+  INSERT INTO task_watchers (task_id, user_id)
+  SELECT id, $3::INT FROM task
+  ON CONFLICT (task_id, user_id) DO NOTHING
+)
+SELECT id FROM task;
+
+-- UnwatchTask
+WITH task AS (
+  SELECT id FROM tasks WHERE project_id = $1 AND id = $2
+), removed AS (
+  DELETE FROM task_watchers WHERE task_id IN (SELECT id FROM task) AND user_id = $3
+)
+SELECT id FROM task;
+
+-- DeleteTaskWatchers
+DELETE FROM task_watchers WHERE task_id = $1;
+
+-- DeleteProjectWatchers
+DELETE FROM task_watchers WHERE task_id IN (SELECT id FROM tasks WHERE project_id = $1);

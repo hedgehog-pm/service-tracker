@@ -11,10 +11,12 @@ import (
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/deletetask"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/listtasks"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/task"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/taskdirectory"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/updatetask"
 )
 
 type TaskHandler struct {
+	directory  *taskdirectory.Usecase
 	tasks      *task.Usecase
 	deleteTask *deletetask.Usecase
 	createTask *createtask.Usecase
@@ -27,9 +29,11 @@ func NewTaskHandler(
 	deleteTask *deletetask.Usecase,
 	createTask *createtask.Usecase,
 	listTasks *listtasks.Usecase,
+	directory *taskdirectory.Usecase,
 	updateTask *updatetask.Usecase,
 ) *TaskHandler {
 	return &TaskHandler{
+		directory:  directory,
 		tasks:      tasks,
 		deleteTask: deleteTask,
 		createTask: createTask,

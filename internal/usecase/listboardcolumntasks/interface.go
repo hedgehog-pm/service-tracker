@@ -8,6 +8,7 @@ import (
 
 type Filters struct {
 	Query      string
+	AssigneeID *int
 	StatusID   *int
 	ModuleID   *int
 	PriorityID *int

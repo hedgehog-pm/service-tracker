@@ -85,10 +85,7 @@ func (r *Postgres) ListTasks(ctx context.Context, params listtasks.Query) ([]dom
 	}
 
 	if params.AssigneeID != nil {
-		q.Apply(sm.Where(psql.Raw(
-			"EXISTS (SELECT 1 FROM task_assignees AS a WHERE a.task_id = t.id AND a.user_id = ?)",
-			*params.AssigneeID,
-		)))
+		q.Apply(sm.Where(assignedTo(*params.AssigneeID)))
 	}
 
 	query, args, err := q.Build(ctx)
@@ -130,6 +127,10 @@ func (r *Postgres) ListBoardColumnTasks(
 		q.Apply(sm.Where(predicate))
 	}
 
+	if filters.AssigneeID != nil {
+		q.Apply(sm.Where(assignedTo(*filters.AssigneeID)))
+	}
+
 	if filters.Query != "" {
 		q.Apply(sm.Where(psql.Raw(
 			`(strpos(lower(t.title), lower(?)) > 0
@@ -154,6 +155,13 @@ func (r *Postgres) ListBoardColumnTasks(
 	})
 
 	return tasks, nil
+}
+
+func assignedTo(userID int) bob.Expression {
+	return psql.Raw(
+		"EXISTS (SELECT 1 FROM task_assignees AS a WHERE a.task_id = t.id AND a.user_id = ?)",
+		userID,
+	)
 }
 
 func taskFilterPredicates(statusID, moduleID, taskTypeID, priorityID *int) []bob.Expression {

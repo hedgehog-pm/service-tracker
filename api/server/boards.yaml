@@ -441,6 +441,13 @@ x-paths:
           type: string
           maxLength: 200
           pattern: '^[^\x00]*$'
+      - name: assignee_id
+        in: query
+        schema:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
       - name: status
         in: query
         schema:

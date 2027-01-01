@@ -55,6 +55,7 @@ import (
 	statususecase "github.com/hedgehog-pm/service-tracker/internal/usecase/status"
 	taskusecase "github.com/hedgehog-pm/service-tracker/internal/usecase/task"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/taskcomment"
+	"github.com/hedgehog-pm/service-tracker/internal/usecase/taskdirectory"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/tasktype"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/taskworklog"
 	"github.com/hedgehog-pm/service-tracker/internal/usecase/transitiontask"
@@ -123,7 +124,7 @@ func run(ctx context.Context) error {
 		),
 		ProjectHandler: api.NewProjectHandler(
 			projectusecase.New(projects, projects),
-			deleteproject.New(projects, comments, attachments, transactor),
+			deleteproject.New(projects, tasks, comments, attachments, transactor),
 			createproject.New(projects, workspaces, boards, workflows, priorities, transactor),
 			addprojectmember.New(projects, workspaces, transactor),
 			deleteprojectmember.New(projects, tasks, transactor),
@@ -139,6 +140,7 @@ func run(ctx context.Context) error {
 			deletetask.New(tasks, comments, attachments, transactor),
 			createtask.New(tasks, tasks, projects, workflows, priorities, transactor),
 			listtasks.New(tasks),
+			taskdirectory.New(tasks),
 			updatetask.New(tasks, transactor),
 		),
 		TaskCommentHandler: api.NewTaskCommentHandler(taskcomment.New(comments), deletetaskcomment.New(comments, transactor)),

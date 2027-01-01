@@ -35,6 +35,17 @@ func VisibleProjects(ctx context.Context) ([]int, error) {
 	return resourceIDs(visible.Definite)
 }
 
+func TaskViewProjects(ctx context.Context, userID int) ([]int, error) {
+	visible, err := contracts.LookupTaskViewProjectResources(ctx, contracts.CheckProjectTaskViewInputs{
+		User: []contracts.User{contracts.User(strconv.Itoa(userID))},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return resourceIDs(visible.Definite)
+}
+
 func VisibleWorkspaces(ctx context.Context) ([]int, error) {
 	userID, ok := usercontext.UserID(ctx)
 	if !ok {

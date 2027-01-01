@@ -30,6 +30,7 @@ func (r *Postgres) InsertTask(ctx context.Context, task domain.Task) (domain.Tas
 		pointerToNull(task.DueDate),
 		task.CreatedAt,
 		task.UpdatedAt,
+		pointerToNull(task.ParentID),
 		task.ProjectID,
 	)
 

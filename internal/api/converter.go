@@ -12,6 +12,7 @@ import (
 func taskToAPI(task domain.Task) generated.Task {
 	return generated.Task{
 		ID:              task.ID,
+		ParentID:        task.ParentID,
 		CreatedBy:       task.CreatedBy,
 		AssigneeIDs:     append([]int{}, task.AssigneeIDs...),
 		ProjectID:       task.ProjectID,

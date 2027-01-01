@@ -27,6 +27,10 @@ func (u *Usecase) Do(ctx context.Context, projectID, taskID int) error {
 			return err
 		}
 
+		if err := u.tasks.DetachSubtasks(ctx, projectID, taskID); err != nil {
+			return err
+		}
+
 		if err := u.tasks.DeleteTaskWatchers(ctx, taskID); err != nil {
 			return err
 		}

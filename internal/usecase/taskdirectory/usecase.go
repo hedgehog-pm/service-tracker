@@ -22,6 +22,7 @@ type Query struct {
 
 type Item struct {
 	ID          int
+	ParentID    *int
 	ProjectID   int
 	ProjectName string
 	Key         string

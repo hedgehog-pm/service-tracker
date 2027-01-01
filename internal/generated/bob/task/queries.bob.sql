@@ -12,6 +12,7 @@ WHERE
 -- GetTask
 SELECT
   t.id,
+  t.parent_id,
   t.created_by,
   ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids,
   t.project_id,
@@ -36,9 +37,26 @@ WHERE
   t.project_id = $1
   AND t.id = $2;
 
+-- ListTaskPreviews
+SELECT
+  t.id,
+  t.parent_id,
+  p.key || '-' || t.number::TEXT AS task_key,
+  t.title,
+  t.status_id,
+  s.name AS status_name,
+  s.category AS status_category
+FROM tasks AS t
+JOIN projects AS p ON p.id = t.project_id
+JOIN statuses AS s ON s.id = t.status_id
+WHERE t.project_id = $1
+  AND (t.parent_id = $2 OR t.id = $3)
+ORDER BY t.id;
+
 -- GetTaskForUpdate
 SELECT
   t.id,
+  t.parent_id,
   t.created_by,
   ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids,
   t.project_id,
@@ -67,6 +85,7 @@ FOR UPDATE OF t;
 -- ListTasks
 SELECT
   t.id,
+  t.parent_id,
   t.created_by,
   ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids,
   t.project_id,
@@ -111,7 +130,8 @@ INSERT INTO
     estimate_seconds,
     due_date,
     created_at,
-    updated_at
+    updated_at,
+    parent_id
   )
 SELECT
   p.id,
@@ -130,11 +150,12 @@ SELECT
   $11,
   $12,
   $13,
-  $14
+  $14,
+  $15
 FROM
   projects AS p
 WHERE
-  p.id = $15
+  p.id = $16
 RETURNING
   id,
   created_at,
@@ -171,6 +192,16 @@ RETURNING
   created_at,
   updated_at;
 
+-- SetTaskParent
+UPDATE tasks
+SET parent_id = $1, updated_at = CURRENT_TIMESTAMP
+WHERE project_id = $2 AND id = $3;
+
+-- DetachSubtasks
+UPDATE tasks
+SET parent_id = NULL, updated_at = CURRENT_TIMESTAMP
+WHERE project_id = $1 AND parent_id = $2;
+
 -- DeleteTask
 DELETE FROM
   tasks
@@ -181,6 +212,7 @@ WHERE
 -- ListTaskOrder
 SELECT
   t.id,
+  t.parent_id,
   t.created_by,
   ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids,
   t.project_id,
@@ -287,6 +319,7 @@ RETURNING
 -- ListBoardColumnTasks
 SELECT
   t.id,
+  t.parent_id,
   t.created_by,
   ARRAY(SELECT a.user_id FROM task_assignees AS a WHERE a.task_id = t.id ORDER BY a.user_id) AS assignee_ids,
   t.project_id,
@@ -354,6 +387,7 @@ WHERE m.workspace_id = $1 AND m.user_id = $2
 -- ListTaskDirectory
 SELECT
   t.id,
+  t.parent_id,
   t.project_id,
   p.name AS project_name,
   p.key || '-' || t.number::TEXT AS task_key,

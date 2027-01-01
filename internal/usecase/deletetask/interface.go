@@ -7,6 +7,7 @@ import (
 )
 
 type taskRepository interface {
+	DetachSubtasks(ctx context.Context, projectID, taskID int) error
 	DeleteTaskWatchers(ctx context.Context, taskID int) error
 	GetTaskForUpdate(ctx context.Context, projectID, taskID int) (domain.Task, error)
 	DeleteTask(ctx context.Context, projectID, taskID int) error

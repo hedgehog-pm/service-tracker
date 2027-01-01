@@ -11,6 +11,7 @@ import (
 )
 
 type Params struct {
+	ParentID        *int
 	AssigneeIDs     []int
 	ProjectID       int
 	TaskTypeID      int
@@ -113,6 +114,7 @@ func (u *Usecase) Do(ctx context.Context, params Params) (domain.Task, error) {
 		now := time.Now().UTC()
 
 		task, err = u.tasks.InsertTask(ctx, domain.Task{
+			ParentID:   params.ParentID,
 			CreatedBy:  &userID,
 			ProjectID:  params.ProjectID,
 			ProjectKey: key,

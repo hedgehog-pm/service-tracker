@@ -19,6 +19,7 @@ type Task struct {
 }
 
 type TaskSpec struct {
+	ParentID        *int
 	AssigneeIDs     []int
 	Title           string
 	TaskTypeID      int
@@ -35,6 +36,7 @@ func (p Project) AddTask(t testing.TB, spec TaskSpec) *Task {
 	}
 
 	body := generated.CreateTask{
+		ParentID:        spec.ParentID,
 		Title:           spec.Title,
 		TaskTypeID:      taskTypeID,
 		EstimateSeconds: spec.EstimateSeconds,

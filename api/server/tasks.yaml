@@ -2,9 +2,9 @@ components:
   schemas:
     Task:
       type: object
-      additionalProperties: false
       required:
       - id
+      - parent_id
       - created_by
       - assignee_ids
       - project_id
@@ -21,6 +21,12 @@ components:
       - task_type_id
       - priority_id
       properties:
+        parent_id:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+          nullable: true
         assignee_ids:
           x-go-name: AssigneeIDs
           type: array
@@ -96,6 +102,34 @@ components:
           format: int32
           x-go-type: int
           minimum: 1
+    TaskPreview:
+      type: object
+      additionalProperties: false
+      required: [id, key, title, status]
+      properties:
+        id:
+          type: integer
+        key:
+          type: string
+        title:
+          type: string
+        status:
+          $ref: ./statuses.yaml#/components/schemas/Status
+    TaskDetails:
+      allOf:
+        - $ref: '#/components/schemas/Task'
+        - type: object
+          required: [parent, subtasks]
+          properties:
+            parent:
+              type: object
+              nullable: true
+              allOf:
+                - $ref: '#/components/schemas/TaskPreview'
+            subtasks:
+              type: array
+              items:
+                $ref: '#/components/schemas/TaskPreview'
     CreateTask:
       type: object
       additionalProperties: false
@@ -103,6 +137,12 @@ components:
       - title
       - task_type_id
       properties:
+        parent_id:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+          nullable: true
         assignee_ids:
           x-go-name: AssigneeIDs
           type: array
@@ -176,6 +216,17 @@ components:
           format: int32
           x-go-type: int
           minimum: 1
+    PatchTask:
+      type: object
+      additionalProperties: false
+      required: [parent_id]
+      properties:
+        parent_id:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+          nullable: true
     TaskList:
       type: object
       additionalProperties: false
@@ -336,11 +387,35 @@ x-paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Task"
+                $ref: "#/components/schemas/TaskDetails"
         '400':
           $ref: ./common.yaml#/components/responses/BadRequest
         '404':
           $ref: ./common.yaml#/components/responses/NotFound
+        '500':
+          $ref: ./common.yaml#/components/responses/InternalError
+    patch:
+      operationId: patchTask
+      tags: [tasks]
+      summary: Назначить, сменить или убрать родительскую задачу
+      parameters:
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchTask'
+      responses:
+        '204':
+          description: ''
+        '400':
+          $ref: ./common.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ./common.yaml#/components/responses/NotFound
+        '409':
+          $ref: ./common.yaml#/components/responses/Conflict
         '500':
           $ref: ./common.yaml#/components/responses/InternalError
     put:

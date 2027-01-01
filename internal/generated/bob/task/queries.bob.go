@@ -86,7 +86,7 @@ func (o getProjectKey) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Di
 	return o.subExpr(0, len(getProjectKeySQL)).WriteSQL(ctx, w, d, start)
 }
 
-var getTaskSQL = formattedQueries_queries[209:692]
+var getTaskSQL = formattedQueries_queries[209:707]
 
 type GetTaskQuery = orm.ModQuery[*dialect.SelectQuery, getTask, GetTaskRow, []GetTaskRow, getTaskTransformer]
 
@@ -109,23 +109,24 @@ func GetTask(ProjectID int, ID int) *GetTaskQuery {
 				return func(row *scan.Row) (any, error) {
 						var t GetTaskRow
 						row.ScheduleScanByIndex(0, &t.ID)
-						row.ScheduleScanByIndex(1, &t.CreatedBy)
-						row.ScheduleScanByIndex(2, &t.AssigneeIds)
-						row.ScheduleScanByIndex(3, &t.ProjectID)
-						row.ScheduleScanByIndex(4, &t.ProjectKey)
-						row.ScheduleScanByIndex(5, &t.Number)
-						row.ScheduleScanByIndex(6, &t.Rank)
-						row.ScheduleScanByIndex(7, &t.Title)
-						row.ScheduleScanByIndex(8, &t.Description)
-						row.ScheduleScanByIndex(9, &t.TaskTypeID)
-						row.ScheduleScanByIndex(10, &t.WorkflowID)
-						row.ScheduleScanByIndex(11, &t.StatusID)
-						row.ScheduleScanByIndex(12, &t.PriorityID)
-						row.ScheduleScanByIndex(13, &t.ModuleID)
-						row.ScheduleScanByIndex(14, &t.EstimateSeconds)
-						row.ScheduleScanByIndex(15, &t.DueDate)
-						row.ScheduleScanByIndex(16, &t.CreatedAt)
-						row.ScheduleScanByIndex(17, &t.UpdatedAt)
+						row.ScheduleScanByIndex(1, &t.ParentID)
+						row.ScheduleScanByIndex(2, &t.CreatedBy)
+						row.ScheduleScanByIndex(3, &t.AssigneeIds)
+						row.ScheduleScanByIndex(4, &t.ProjectID)
+						row.ScheduleScanByIndex(5, &t.ProjectKey)
+						row.ScheduleScanByIndex(6, &t.Number)
+						row.ScheduleScanByIndex(7, &t.Rank)
+						row.ScheduleScanByIndex(8, &t.Title)
+						row.ScheduleScanByIndex(9, &t.Description)
+						row.ScheduleScanByIndex(10, &t.TaskTypeID)
+						row.ScheduleScanByIndex(11, &t.WorkflowID)
+						row.ScheduleScanByIndex(12, &t.StatusID)
+						row.ScheduleScanByIndex(13, &t.PriorityID)
+						row.ScheduleScanByIndex(14, &t.ModuleID)
+						row.ScheduleScanByIndex(15, &t.EstimateSeconds)
+						row.ScheduleScanByIndex(16, &t.DueDate)
+						row.ScheduleScanByIndex(17, &t.CreatedAt)
+						row.ScheduleScanByIndex(18, &t.UpdatedAt)
 						return &t, nil
 					}, func(v any) (GetTaskRow, error) {
 						return *v.(*GetTaskRow), nil
@@ -133,9 +134,9 @@ func GetTask(ProjectID int, ID int) *GetTaskQuery {
 			},
 		},
 		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
-			q.AppendSelect(expressionTypArgs.subExpr(9, 379))
-			q.SetTable(expressionTypArgs.subExpr(387, 441))
-			q.AppendWhere(expressionTypArgs.subExpr(450, 483))
+			q.AppendSelect(expressionTypArgs.subExpr(9, 394))
+			q.SetTable(expressionTypArgs.subExpr(402, 456))
+			q.AppendWhere(expressionTypArgs.subExpr(465, 498))
 		}),
 		Build: psql.Select,
 	}
@@ -143,6 +144,7 @@ func GetTask(ProjectID int, ID int) *GetTaskQuery {
 
 type GetTaskRow = struct {
 	ID              int                 `db:"id"`
+	ParentID        sql.Null[int]       `db:"parent_id"`
 	CreatedBy       sql.Null[int]       `db:"created_by"`
 	AssigneeIds     []int               `db:"assignee_ids"`
 	ProjectID       int                 `db:"project_id"`
@@ -173,8 +175,8 @@ func (o getTask) args() iter.Seq[orm.ArgWithPosition] {
 	return func(yield func(arg orm.ArgWithPosition) bool) {
 		if !yield(orm.ArgWithPosition{
 			Name:       "projectID",
-			Start:      465,
-			Stop:       467,
+			Start:      480,
+			Stop:       482,
 			Expression: o.ProjectID,
 		}) {
 			return
@@ -182,8 +184,8 @@ func (o getTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "id",
-			Start:      481,
-			Stop:       483,
+			Start:      496,
+			Stop:       498,
 			Expression: o.ID,
 		}) {
 			return
@@ -203,7 +205,114 @@ func (o getTask) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect,
 	return o.subExpr(0, len(getTaskSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var getTaskForUpdateSQL = formattedQueries_queries[715:1214]
+var listTaskPreviewsSQL = formattedQueries_queries[730:1063]
+
+type ListTaskPreviewsQuery = orm.ModQuery[*dialect.SelectQuery, listTaskPreviews, ListTaskPreviewsRow, []ListTaskPreviewsRow, listTaskPreviewsTransformer]
+
+func ListTaskPreviews(ProjectID int, TaskID int, ParentID sql.Null[int]) *ListTaskPreviewsQuery {
+	var expressionTypArgs listTaskPreviews
+
+	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
+	expressionTypArgs.TaskID = psql.Arg(TaskID)
+	expressionTypArgs.ParentID = psql.Arg(ParentID)
+
+	return &ListTaskPreviewsQuery{
+		Query: orm.Query[listTaskPreviews, ListTaskPreviewsRow, []ListTaskPreviewsRow, listTaskPreviewsTransformer]{
+			ExecQuery: orm.ExecQuery[listTaskPreviews]{
+				BaseQuery: bob.BaseQuery[listTaskPreviews]{
+					Expression: expressionTypArgs,
+					Dialect:    dialect.Dialect,
+					QueryType:  bob.QueryTypeSelect,
+				},
+			},
+			Scanner: func(context.Context, []string) (func(*scan.Row) (any, error), func(any) (ListTaskPreviewsRow, error)) {
+				return func(row *scan.Row) (any, error) {
+						var t ListTaskPreviewsRow
+						row.ScheduleScanByIndex(0, &t.ID)
+						row.ScheduleScanByIndex(1, &t.ParentID)
+						row.ScheduleScanByIndex(2, &t.TaskKey)
+						row.ScheduleScanByIndex(3, &t.Title)
+						row.ScheduleScanByIndex(4, &t.StatusID)
+						row.ScheduleScanByIndex(5, &t.StatusName)
+						row.ScheduleScanByIndex(6, &t.StatusCategory)
+						return &t, nil
+					}, func(v any) (ListTaskPreviewsRow, error) {
+						return *v.(*ListTaskPreviewsRow), nil
+					}
+			},
+		},
+		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
+			q.AppendSelect(expressionTypArgs.subExpr(9, 158))
+			q.SetTable(expressionTypArgs.subExpr(164, 257))
+			q.AppendWhere(expressionTypArgs.subExpr(264, 319))
+			q.AppendOrder(expressionTypArgs.subExpr(329, 333))
+		}),
+		Build: psql.Select,
+	}
+}
+
+type ListTaskPreviewsRow = struct {
+	ID             int           `db:"id"`
+	ParentID       sql.Null[int] `db:"parent_id"`
+	TaskKey        string        `db:"task_key"`
+	Title          string        `db:"title"`
+	StatusID       int           `db:"status_id"`
+	StatusName     string        `db:"status_name"`
+	StatusCategory string        `db:"status_category"`
+}
+
+type listTaskPreviewsTransformer = bob.SliceTransformer[ListTaskPreviewsRow, []ListTaskPreviewsRow]
+
+type listTaskPreviews struct {
+	ProjectID bob.Expression
+	TaskID    bob.Expression
+	ParentID  bob.Expression
+}
+
+func (o listTaskPreviews) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "projectID",
+			Start:      279,
+			Stop:       281,
+			Expression: o.ProjectID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "taskID",
+			Start:      303,
+			Stop:       305,
+			Expression: o.TaskID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "parentID",
+			Start:      316,
+			Stop:       318,
+			Expression: o.ParentID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o listTaskPreviews) raw(from, to int) string {
+	return listTaskPreviewsSQL[from:to]
+}
+
+func (o listTaskPreviews) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(listTaskPreviewsSQL, from, to, o.args())
+}
+
+func (o listTaskPreviews) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(listTaskPreviewsSQL)).WriteSQL(ctx, w, d, start)
+}
+
+var getTaskForUpdateSQL = formattedQueries_queries[1086:1600]
 
 type GetTaskForUpdateQuery = orm.ModQuery[*dialect.SelectQuery, getTaskForUpdate, GetTaskForUpdateRow, []GetTaskForUpdateRow, getTaskForUpdateTransformer]
 
@@ -226,23 +335,24 @@ func GetTaskForUpdate(ProjectID int, ID int) *GetTaskForUpdateQuery {
 				return func(row *scan.Row) (any, error) {
 						var t GetTaskForUpdateRow
 						row.ScheduleScanByIndex(0, &t.ID)
-						row.ScheduleScanByIndex(1, &t.CreatedBy)
-						row.ScheduleScanByIndex(2, &t.AssigneeIds)
-						row.ScheduleScanByIndex(3, &t.ProjectID)
-						row.ScheduleScanByIndex(4, &t.ProjectKey)
-						row.ScheduleScanByIndex(5, &t.Number)
-						row.ScheduleScanByIndex(6, &t.Rank)
-						row.ScheduleScanByIndex(7, &t.Title)
-						row.ScheduleScanByIndex(8, &t.Description)
-						row.ScheduleScanByIndex(9, &t.TaskTypeID)
-						row.ScheduleScanByIndex(10, &t.WorkflowID)
-						row.ScheduleScanByIndex(11, &t.StatusID)
-						row.ScheduleScanByIndex(12, &t.PriorityID)
-						row.ScheduleScanByIndex(13, &t.ModuleID)
-						row.ScheduleScanByIndex(14, &t.EstimateSeconds)
-						row.ScheduleScanByIndex(15, &t.DueDate)
-						row.ScheduleScanByIndex(16, &t.CreatedAt)
-						row.ScheduleScanByIndex(17, &t.UpdatedAt)
+						row.ScheduleScanByIndex(1, &t.ParentID)
+						row.ScheduleScanByIndex(2, &t.CreatedBy)
+						row.ScheduleScanByIndex(3, &t.AssigneeIds)
+						row.ScheduleScanByIndex(4, &t.ProjectID)
+						row.ScheduleScanByIndex(5, &t.ProjectKey)
+						row.ScheduleScanByIndex(6, &t.Number)
+						row.ScheduleScanByIndex(7, &t.Rank)
+						row.ScheduleScanByIndex(8, &t.Title)
+						row.ScheduleScanByIndex(9, &t.Description)
+						row.ScheduleScanByIndex(10, &t.TaskTypeID)
+						row.ScheduleScanByIndex(11, &t.WorkflowID)
+						row.ScheduleScanByIndex(12, &t.StatusID)
+						row.ScheduleScanByIndex(13, &t.PriorityID)
+						row.ScheduleScanByIndex(14, &t.ModuleID)
+						row.ScheduleScanByIndex(15, &t.EstimateSeconds)
+						row.ScheduleScanByIndex(16, &t.DueDate)
+						row.ScheduleScanByIndex(17, &t.CreatedAt)
+						row.ScheduleScanByIndex(18, &t.UpdatedAt)
 						return &t, nil
 					}, func(v any) (GetTaskForUpdateRow, error) {
 						return *v.(*GetTaskForUpdateRow), nil
@@ -251,9 +361,9 @@ func GetTaskForUpdate(ProjectID int, ID int) *GetTaskForUpdateQuery {
 		},
 		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
 			q.AppendLock(clause.Lock{Strength: "UPDATE", Tables: []interface{}{"t"}, Wait: ""})
-			q.AppendSelect(expressionTypArgs.subExpr(9, 379))
-			q.SetTable(expressionTypArgs.subExpr(387, 441))
-			q.AppendWhere(expressionTypArgs.subExpr(450, 483))
+			q.AppendSelect(expressionTypArgs.subExpr(9, 394))
+			q.SetTable(expressionTypArgs.subExpr(402, 456))
+			q.AppendWhere(expressionTypArgs.subExpr(465, 498))
 		}),
 		Build: psql.Select,
 	}
@@ -261,6 +371,7 @@ func GetTaskForUpdate(ProjectID int, ID int) *GetTaskForUpdateQuery {
 
 type GetTaskForUpdateRow = struct {
 	ID              int                 `db:"id"`
+	ParentID        sql.Null[int]       `db:"parent_id"`
 	CreatedBy       sql.Null[int]       `db:"created_by"`
 	AssigneeIds     []int               `db:"assignee_ids"`
 	ProjectID       int                 `db:"project_id"`
@@ -291,8 +402,8 @@ func (o getTaskForUpdate) args() iter.Seq[orm.ArgWithPosition] {
 	return func(yield func(arg orm.ArgWithPosition) bool) {
 		if !yield(orm.ArgWithPosition{
 			Name:       "projectID",
-			Start:      465,
-			Stop:       467,
+			Start:      480,
+			Stop:       482,
 			Expression: o.ProjectID,
 		}) {
 			return
@@ -300,8 +411,8 @@ func (o getTaskForUpdate) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "id",
-			Start:      481,
-			Stop:       483,
+			Start:      496,
+			Stop:       498,
 			Expression: o.ID,
 		}) {
 			return
@@ -321,7 +432,7 @@ func (o getTaskForUpdate) WriteSQL(ctx context.Context, w io.StringWriter, d bob
 	return o.subExpr(0, len(getTaskForUpdateSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var listTasksSQL = formattedQueries_queries[1230:1721]
+var listTasksSQL = formattedQueries_queries[1616:2122]
 
 type ListTasksQuery = orm.ModQuery[*dialect.SelectQuery, listTasks, ListTasksRow, []ListTasksRow, listTasksTransformer]
 
@@ -343,23 +454,24 @@ func ListTasks(ProjectID int) *ListTasksQuery {
 				return func(row *scan.Row) (any, error) {
 						var t ListTasksRow
 						row.ScheduleScanByIndex(0, &t.ID)
-						row.ScheduleScanByIndex(1, &t.CreatedBy)
-						row.ScheduleScanByIndex(2, &t.AssigneeIds)
-						row.ScheduleScanByIndex(3, &t.ProjectID)
-						row.ScheduleScanByIndex(4, &t.ProjectKey)
-						row.ScheduleScanByIndex(5, &t.Number)
-						row.ScheduleScanByIndex(6, &t.Rank)
-						row.ScheduleScanByIndex(7, &t.Title)
-						row.ScheduleScanByIndex(8, &t.Description)
-						row.ScheduleScanByIndex(9, &t.TaskTypeID)
-						row.ScheduleScanByIndex(10, &t.WorkflowID)
-						row.ScheduleScanByIndex(11, &t.StatusID)
-						row.ScheduleScanByIndex(12, &t.PriorityID)
-						row.ScheduleScanByIndex(13, &t.ModuleID)
-						row.ScheduleScanByIndex(14, &t.EstimateSeconds)
-						row.ScheduleScanByIndex(15, &t.DueDate)
-						row.ScheduleScanByIndex(16, &t.CreatedAt)
-						row.ScheduleScanByIndex(17, &t.UpdatedAt)
+						row.ScheduleScanByIndex(1, &t.ParentID)
+						row.ScheduleScanByIndex(2, &t.CreatedBy)
+						row.ScheduleScanByIndex(3, &t.AssigneeIds)
+						row.ScheduleScanByIndex(4, &t.ProjectID)
+						row.ScheduleScanByIndex(5, &t.ProjectKey)
+						row.ScheduleScanByIndex(6, &t.Number)
+						row.ScheduleScanByIndex(7, &t.Rank)
+						row.ScheduleScanByIndex(8, &t.Title)
+						row.ScheduleScanByIndex(9, &t.Description)
+						row.ScheduleScanByIndex(10, &t.TaskTypeID)
+						row.ScheduleScanByIndex(11, &t.WorkflowID)
+						row.ScheduleScanByIndex(12, &t.StatusID)
+						row.ScheduleScanByIndex(13, &t.PriorityID)
+						row.ScheduleScanByIndex(14, &t.ModuleID)
+						row.ScheduleScanByIndex(15, &t.EstimateSeconds)
+						row.ScheduleScanByIndex(16, &t.DueDate)
+						row.ScheduleScanByIndex(17, &t.CreatedAt)
+						row.ScheduleScanByIndex(18, &t.UpdatedAt)
 						return &t, nil
 					}, func(v any) (ListTasksRow, error) {
 						return *v.(*ListTasksRow), nil
@@ -367,10 +479,10 @@ func ListTasks(ProjectID int) *ListTasksQuery {
 			},
 		},
 		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
-			q.AppendSelect(expressionTypArgs.subExpr(9, 379))
-			q.SetTable(expressionTypArgs.subExpr(387, 441))
-			q.AppendWhere(expressionTypArgs.subExpr(450, 467))
-			q.AppendOrder(expressionTypArgs.subExpr(479, 491))
+			q.AppendSelect(expressionTypArgs.subExpr(9, 394))
+			q.SetTable(expressionTypArgs.subExpr(402, 456))
+			q.AppendWhere(expressionTypArgs.subExpr(465, 482))
+			q.AppendOrder(expressionTypArgs.subExpr(494, 506))
 		}),
 		Build: psql.Select,
 	}
@@ -378,6 +490,7 @@ func ListTasks(ProjectID int) *ListTasksQuery {
 
 type ListTasksRow = struct {
 	ID              int                 `db:"id"`
+	ParentID        sql.Null[int]       `db:"parent_id"`
 	CreatedBy       sql.Null[int]       `db:"created_by"`
 	AssigneeIds     []int               `db:"assignee_ids"`
 	ProjectID       int                 `db:"project_id"`
@@ -407,8 +520,8 @@ func (o listTasks) args() iter.Seq[orm.ArgWithPosition] {
 	return func(yield func(arg orm.ArgWithPosition) bool) {
 		if !yield(orm.ArgWithPosition{
 			Name:       "projectID",
-			Start:      465,
-			Stop:       467,
+			Start:      480,
+			Stop:       482,
 			Expression: o.ProjectID,
 		}) {
 			return
@@ -428,11 +541,11 @@ func (o listTasks) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialec
 	return o.subExpr(0, len(listTasksSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var insertTaskSQL = formattedQueries_queries[1738:2276]
+var insertTaskSQL = formattedQueries_queries[2139:2699]
 
 type InsertTaskQuery = orm.ModQuery[*dialect.InsertQuery, insertTask, InsertTaskRow, []InsertTaskRow, insertTaskTransformer]
 
-func InsertTask(CreatedBy sql.Null[int], Number int, Rank int, Title string, Description string, TaskTypeID int, WorkflowID int, StatusID int, PriorityID int, ModuleID sql.Null[int], EstimateSeconds sql.Null[int], DueDate sql.Null[time.Time], CreatedAt time.Time, UpdatedAt time.Time, ProjectID int) *InsertTaskQuery {
+func InsertTask(CreatedBy sql.Null[int], Number int, Rank int, Title string, Description string, TaskTypeID int, WorkflowID int, StatusID int, PriorityID int, ModuleID sql.Null[int], EstimateSeconds sql.Null[int], DueDate sql.Null[time.Time], CreatedAt time.Time, UpdatedAt time.Time, ParentID sql.Null[int], ProjectID int) *InsertTaskQuery {
 	var expressionTypArgs insertTask
 
 	expressionTypArgs.CreatedBy = psql.Arg(CreatedBy)
@@ -449,6 +562,7 @@ func InsertTask(CreatedBy sql.Null[int], Number int, Rank int, Title string, Des
 	expressionTypArgs.DueDate = psql.Arg(DueDate)
 	expressionTypArgs.CreatedAt = psql.Arg(CreatedAt)
 	expressionTypArgs.UpdatedAt = psql.Arg(UpdatedAt)
+	expressionTypArgs.ParentID = psql.Arg(ParentID)
 	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
 
 	return &InsertTaskQuery{
@@ -473,14 +587,14 @@ func InsertTask(CreatedBy sql.Null[int], Number int, Rank int, Title string, Des
 			},
 		},
 		Mod: bob.ModFunc[*dialect.InsertQuery](func(q *dialect.InsertQuery) {
-			q.TableRef.Columns = []string{"project_id", "created_by", "workflow_scheme_id", "priority_scheme_id", "number", "rank", "title", "description", "task_type_id", "workflow_id", "status_id", "priority_id", "module_id", "estimate_seconds", "due_date", "created_at", "updated_at"}
+			q.TableRef.Columns = []string{"project_id", "created_by", "workflow_scheme_id", "priority_scheme_id", "number", "rank", "title", "description", "task_type_id", "workflow_id", "status_id", "priority_id", "module_id", "estimate_seconds", "due_date", "created_at", "updated_at", "parent_id"}
 			q.TableRef.Expression = expressionTypArgs.subExpr(14, 19)
 			q.Query = bob.BaseQuery[bob.Expression]{
-				Expression: expressionTypArgs.subExpr(305, 495),
+				Expression: expressionTypArgs.subExpr(320, 517),
 				Dialect:    dialect.Dialect,
 				QueryType:  bob.QueryTypeSelect,
 			}
-			q.AppendReturning(expressionTypArgs.subExpr(508, 538))
+			q.AppendReturning(expressionTypArgs.subExpr(530, 560))
 		}),
 		Build: psql.Insert,
 	}
@@ -509,6 +623,7 @@ type insertTask struct {
 	DueDate         bob.Expression
 	CreatedAt       bob.Expression
 	UpdatedAt       bob.Expression
+	ParentID        bob.Expression
 	ProjectID       bob.Expression
 }
 
@@ -516,8 +631,8 @@ func (o insertTask) args() iter.Seq[orm.ArgWithPosition] {
 	return func(yield func(arg orm.ArgWithPosition) bool) {
 		if !yield(orm.ArgWithPosition{
 			Name:       "createdBy",
-			Start:      322,
-			Stop:       324,
+			Start:      337,
+			Stop:       339,
 			Expression: o.CreatedBy,
 		}) {
 			return
@@ -525,8 +640,8 @@ func (o insertTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "number",
-			Start:      376,
-			Stop:       378,
+			Start:      391,
+			Stop:       393,
 			Expression: o.Number,
 		}) {
 			return
@@ -534,8 +649,8 @@ func (o insertTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "rank",
-			Start:      382,
-			Stop:       384,
+			Start:      397,
+			Stop:       399,
 			Expression: o.Rank,
 		}) {
 			return
@@ -543,8 +658,8 @@ func (o insertTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "title",
-			Start:      388,
-			Stop:       390,
+			Start:      403,
+			Stop:       405,
 			Expression: o.Title,
 		}) {
 			return
@@ -552,8 +667,8 @@ func (o insertTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "description",
-			Start:      394,
-			Stop:       396,
+			Start:      409,
+			Stop:       411,
 			Expression: o.Description,
 		}) {
 			return
@@ -561,8 +676,8 @@ func (o insertTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "taskTypeID",
-			Start:      400,
-			Stop:       402,
+			Start:      415,
+			Stop:       417,
 			Expression: o.TaskTypeID,
 		}) {
 			return
@@ -570,8 +685,8 @@ func (o insertTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "workflowID",
-			Start:      406,
-			Stop:       408,
+			Start:      421,
+			Stop:       423,
 			Expression: o.WorkflowID,
 		}) {
 			return
@@ -579,8 +694,8 @@ func (o insertTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "statusID",
-			Start:      412,
-			Stop:       414,
+			Start:      427,
+			Stop:       429,
 			Expression: o.StatusID,
 		}) {
 			return
@@ -588,8 +703,8 @@ func (o insertTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "priorityID",
-			Start:      418,
-			Stop:       420,
+			Start:      433,
+			Stop:       435,
 			Expression: o.PriorityID,
 		}) {
 			return
@@ -597,8 +712,8 @@ func (o insertTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "moduleID",
-			Start:      424,
-			Stop:       427,
+			Start:      439,
+			Stop:       442,
 			Expression: o.ModuleID,
 		}) {
 			return
@@ -606,8 +721,8 @@ func (o insertTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "estimateSeconds",
-			Start:      431,
-			Stop:       434,
+			Start:      446,
+			Stop:       449,
 			Expression: o.EstimateSeconds,
 		}) {
 			return
@@ -615,8 +730,8 @@ func (o insertTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "dueDate",
-			Start:      438,
-			Stop:       441,
+			Start:      453,
+			Stop:       456,
 			Expression: o.DueDate,
 		}) {
 			return
@@ -624,8 +739,8 @@ func (o insertTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "createdAt",
-			Start:      445,
-			Stop:       448,
+			Start:      460,
+			Stop:       463,
 			Expression: o.CreatedAt,
 		}) {
 			return
@@ -633,17 +748,26 @@ func (o insertTask) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "updatedAt",
-			Start:      452,
-			Stop:       455,
+			Start:      467,
+			Stop:       470,
 			Expression: o.UpdatedAt,
 		}) {
 			return
 		}
 
 		if !yield(orm.ArgWithPosition{
+			Name:       "parentID",
+			Start:      474,
+			Stop:       477,
+			Expression: o.ParentID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
 			Name:       "projectID",
-			Start:      492,
-			Stop:       495,
+			Start:      514,
+			Stop:       517,
 			Expression: o.ProjectID,
 		}) {
 			return
@@ -663,7 +787,7 @@ func (o insertTask) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Diale
 	return o.subExpr(0, len(insertTaskSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var updateTaskSQL = formattedQueries_queries[2293:2518]
+var updateTaskSQL = formattedQueries_queries[2716:2941]
 
 type UpdateTaskQuery = orm.ModQuery[*dialect.UpdateQuery, updateTask, UpdateTaskRow, []UpdateTaskRow, updateTaskTransformer]
 
@@ -826,7 +950,7 @@ func (o updateTask) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Diale
 	return o.subExpr(0, len(updateTaskSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var updateStatusSQL = formattedQueries_queries[2537:2666]
+var updateStatusSQL = formattedQueries_queries[2960:3089]
 
 type UpdateStatusQuery = orm.ModQuery[*dialect.UpdateQuery, updateStatus, UpdateStatusRow, []UpdateStatusRow, updateStatusTransformer]
 
@@ -934,7 +1058,150 @@ func (o updateStatus) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dia
 	return o.subExpr(0, len(updateStatusSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var deleteTaskSQL = formattedQueries_queries[2683:2740]
+var setTaskParentSQL = formattedQueries_queries[3109:3206]
+
+type SetTaskParentQuery = orm.ModExecQuery[*dialect.UpdateQuery, setTaskParent]
+
+func SetTaskParent(ParentID sql.Null[int], ProjectID int, ID int) *SetTaskParentQuery {
+	var expressionTypArgs setTaskParent
+
+	expressionTypArgs.ParentID = psql.Arg(ParentID)
+	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
+	expressionTypArgs.ID = psql.Arg(ID)
+
+	return &SetTaskParentQuery{
+		ExecQuery: orm.ExecQuery[setTaskParent]{
+			BaseQuery: bob.BaseQuery[setTaskParent]{
+				Expression: expressionTypArgs,
+				Dialect:    dialect.Dialect,
+				QueryType:  bob.QueryTypeUpdate,
+			},
+		},
+		Mod: bob.ModFunc[*dialect.UpdateQuery](func(q *dialect.UpdateQuery) {
+			q.Table.Expression = expressionTypArgs.subExpr(7, 12)
+			q.AppendSet(expressionTypArgs.subExpr(17, 63))
+			q.AppendWhere(expressionTypArgs.subExpr(70, 97))
+		}),
+		Build: psql.Update,
+	}
+}
+
+type setTaskParent struct {
+	ParentID  bob.Expression
+	ProjectID bob.Expression
+	ID        bob.Expression
+}
+
+func (o setTaskParent) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "parentID",
+			Start:      29,
+			Stop:       31,
+			Expression: o.ParentID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "projectID",
+			Start:      83,
+			Stop:       85,
+			Expression: o.ProjectID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "id",
+			Start:      95,
+			Stop:       97,
+			Expression: o.ID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o setTaskParent) raw(from, to int) string {
+	return setTaskParentSQL[from:to]
+}
+
+func (o setTaskParent) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(setTaskParentSQL, from, to, o.args())
+}
+
+func (o setTaskParent) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(setTaskParentSQL)).WriteSQL(ctx, w, d, start)
+}
+
+var detachSubtasksSQL = formattedQueries_queries[3227:3333]
+
+type DetachSubtasksQuery = orm.ModExecQuery[*dialect.UpdateQuery, detachSubtasks]
+
+func DetachSubtasks(ProjectID int, ParentID int) *DetachSubtasksQuery {
+	var expressionTypArgs detachSubtasks
+
+	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
+	expressionTypArgs.ParentID = psql.Arg(ParentID)
+
+	return &DetachSubtasksQuery{
+		ExecQuery: orm.ExecQuery[detachSubtasks]{
+			BaseQuery: bob.BaseQuery[detachSubtasks]{
+				Expression: expressionTypArgs,
+				Dialect:    dialect.Dialect,
+				QueryType:  bob.QueryTypeUpdate,
+			},
+		},
+		Mod: bob.ModFunc[*dialect.UpdateQuery](func(q *dialect.UpdateQuery) {
+			q.Table.Expression = expressionTypArgs.subExpr(7, 12)
+			q.AppendSet(expressionTypArgs.subExpr(17, 65))
+			q.AppendWhere(expressionTypArgs.subExpr(72, 106))
+		}),
+		Build: psql.Update,
+	}
+}
+
+type detachSubtasks struct {
+	ProjectID bob.Expression
+	ParentID  bob.Expression
+}
+
+func (o detachSubtasks) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "projectID",
+			Start:      85,
+			Stop:       87,
+			Expression: o.ProjectID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "parentID",
+			Start:      104,
+			Stop:       106,
+			Expression: o.ParentID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o detachSubtasks) raw(from, to int) string {
+	return detachSubtasksSQL[from:to]
+}
+
+func (o detachSubtasks) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(detachSubtasksSQL, from, to, o.args())
+}
+
+func (o detachSubtasks) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(detachSubtasksSQL)).WriteSQL(ctx, w, d, start)
+}
+
+var deleteTaskSQL = formattedQueries_queries[3350:3407]
 
 type DeleteTaskQuery = orm.ModExecQuery[*dialect.DeleteQuery, deleteTask]
 
@@ -999,7 +1266,7 @@ func (o deleteTask) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Diale
 	return o.subExpr(0, len(deleteTaskSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var listTaskOrderSQL = formattedQueries_queries[2760:3257]
+var listTaskOrderSQL = formattedQueries_queries[3427:3939]
 
 type ListTaskOrderQuery = orm.ModQuery[*dialect.SelectQuery, listTaskOrder, ListTaskOrderRow, []ListTaskOrderRow, listTaskOrderTransformer]
 
@@ -1021,23 +1288,24 @@ func ListTaskOrder(ProjectID int) *ListTaskOrderQuery {
 				return func(row *scan.Row) (any, error) {
 						var t ListTaskOrderRow
 						row.ScheduleScanByIndex(0, &t.ID)
-						row.ScheduleScanByIndex(1, &t.CreatedBy)
-						row.ScheduleScanByIndex(2, &t.AssigneeIds)
-						row.ScheduleScanByIndex(3, &t.ProjectID)
-						row.ScheduleScanByIndex(4, &t.ProjectKey)
-						row.ScheduleScanByIndex(5, &t.Number)
-						row.ScheduleScanByIndex(6, &t.Rank)
-						row.ScheduleScanByIndex(7, &t.Title)
-						row.ScheduleScanByIndex(8, &t.Description)
-						row.ScheduleScanByIndex(9, &t.TaskTypeID)
-						row.ScheduleScanByIndex(10, &t.WorkflowID)
-						row.ScheduleScanByIndex(11, &t.StatusID)
-						row.ScheduleScanByIndex(12, &t.PriorityID)
-						row.ScheduleScanByIndex(13, &t.ModuleID)
-						row.ScheduleScanByIndex(14, &t.EstimateSeconds)
-						row.ScheduleScanByIndex(15, &t.DueDate)
-						row.ScheduleScanByIndex(16, &t.CreatedAt)
-						row.ScheduleScanByIndex(17, &t.UpdatedAt)
+						row.ScheduleScanByIndex(1, &t.ParentID)
+						row.ScheduleScanByIndex(2, &t.CreatedBy)
+						row.ScheduleScanByIndex(3, &t.AssigneeIds)
+						row.ScheduleScanByIndex(4, &t.ProjectID)
+						row.ScheduleScanByIndex(5, &t.ProjectKey)
+						row.ScheduleScanByIndex(6, &t.Number)
+						row.ScheduleScanByIndex(7, &t.Rank)
+						row.ScheduleScanByIndex(8, &t.Title)
+						row.ScheduleScanByIndex(9, &t.Description)
+						row.ScheduleScanByIndex(10, &t.TaskTypeID)
+						row.ScheduleScanByIndex(11, &t.WorkflowID)
+						row.ScheduleScanByIndex(12, &t.StatusID)
+						row.ScheduleScanByIndex(13, &t.PriorityID)
+						row.ScheduleScanByIndex(14, &t.ModuleID)
+						row.ScheduleScanByIndex(15, &t.EstimateSeconds)
+						row.ScheduleScanByIndex(16, &t.DueDate)
+						row.ScheduleScanByIndex(17, &t.CreatedAt)
+						row.ScheduleScanByIndex(18, &t.UpdatedAt)
 						return &t, nil
 					}, func(v any) (ListTaskOrderRow, error) {
 						return *v.(*ListTaskOrderRow), nil
@@ -1045,10 +1313,10 @@ func ListTaskOrder(ProjectID int) *ListTaskOrderQuery {
 			},
 		},
 		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
-			q.AppendSelect(expressionTypArgs.subExpr(9, 379))
-			q.SetTable(expressionTypArgs.subExpr(387, 441))
-			q.AppendWhere(expressionTypArgs.subExpr(450, 467))
-			q.AppendOrder(expressionTypArgs.subExpr(479, 497))
+			q.AppendSelect(expressionTypArgs.subExpr(9, 394))
+			q.SetTable(expressionTypArgs.subExpr(402, 456))
+			q.AppendWhere(expressionTypArgs.subExpr(465, 482))
+			q.AppendOrder(expressionTypArgs.subExpr(494, 512))
 		}),
 		Build: psql.Select,
 	}
@@ -1056,6 +1324,7 @@ func ListTaskOrder(ProjectID int) *ListTaskOrderQuery {
 
 type ListTaskOrderRow = struct {
 	ID              int                 `db:"id"`
+	ParentID        sql.Null[int]       `db:"parent_id"`
 	CreatedBy       sql.Null[int]       `db:"created_by"`
 	AssigneeIds     []int               `db:"assignee_ids"`
 	ProjectID       int                 `db:"project_id"`
@@ -1085,8 +1354,8 @@ func (o listTaskOrder) args() iter.Seq[orm.ArgWithPosition] {
 	return func(yield func(arg orm.ArgWithPosition) bool) {
 		if !yield(orm.ArgWithPosition{
 			Name:       "projectID",
-			Start:      465,
-			Stop:       467,
+			Start:      480,
+			Stop:       482,
 			Expression: o.ProjectID,
 		}) {
 			return
@@ -1106,7 +1375,7 @@ func (o listTaskOrder) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Di
 	return o.subExpr(0, len(listTaskOrderSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var getLastRankSQL = formattedQueries_queries[3275:3354]
+var getLastRankSQL = formattedQueries_queries[3957:4036]
 
 type GetLastRankQuery = orm.ModQuery[*dialect.SelectQuery, getLastRank, int, []int, getLastRankTransformer]
 
@@ -1172,7 +1441,7 @@ func (o getLastRank) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dial
 	return o.subExpr(0, len(getLastRankSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var getPreviousRankSQL = formattedQueries_queries[3376:3486]
+var getPreviousRankSQL = formattedQueries_queries[4058:4168]
 
 type GetPreviousRankQuery = orm.ModQuery[*dialect.SelectQuery, getPreviousRank, int, []int, getPreviousRankTransformer]
 
@@ -1260,7 +1529,7 @@ func (o getPreviousRank) WriteSQL(ctx context.Context, w io.StringWriter, d bob.
 	return o.subExpr(0, len(getPreviousRankSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var getNextRankSQL = formattedQueries_queries[3504:3609]
+var getNextRankSQL = formattedQueries_queries[4186:4291]
 
 type GetNextRankQuery = orm.ModQuery[*dialect.SelectQuery, getNextRank, int, []int, getNextRankTransformer]
 
@@ -1348,7 +1617,7 @@ func (o getNextRank) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dial
 	return o.subExpr(0, len(getNextRankSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var getLastColumnRankSQL = formattedQueries_queries[3633:3975]
+var getLastColumnRankSQL = formattedQueries_queries[4315:4657]
 
 type GetLastColumnRankQuery = orm.ModQuery[*dialect.SelectQuery, getLastColumnRank, int, []int, getLastColumnRankTransformer]
 
@@ -1447,7 +1716,7 @@ func (o getLastColumnRank) WriteSQL(ctx context.Context, w io.StringWriter, d bo
 	return o.subExpr(0, len(getLastColumnRankSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var updateRankSQL = formattedQueries_queries[3992:4060]
+var updateRankSQL = formattedQueries_queries[4674:4742]
 
 type UpdateRankQuery = orm.ModExecQuery[*dialect.UpdateQuery, updateRank]
 
@@ -1524,7 +1793,7 @@ func (o updateRank) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Diale
 	return o.subExpr(0, len(updateRankSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var updatePositionSQL = formattedQueries_queries[4081:4223]
+var updatePositionSQL = formattedQueries_queries[4763:4905]
 
 type UpdatePositionQuery = orm.ModQuery[*dialect.UpdateQuery, updatePosition, UpdatePositionRow, []UpdatePositionRow, updatePositionTransformer]
 
@@ -1643,7 +1912,7 @@ func (o updatePosition) WriteSQL(ctx context.Context, w io.StringWriter, d bob.D
 	return o.subExpr(0, len(updatePositionSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var listBoardColumnTasksSQL = formattedQueries_queries[4250:5054]
+var listBoardColumnTasksSQL = formattedQueries_queries[4932:5751]
 
 type ListBoardColumnTasksQuery = orm.ModQuery[*dialect.SelectQuery, listBoardColumnTasks, ListBoardColumnTasksRow, []ListBoardColumnTasksRow, listBoardColumnTasksTransformer]
 
@@ -1669,23 +1938,24 @@ func ListBoardColumnTasks(ProjectID int, ID int, ColumnID int, Limit int, Offset
 				return func(row *scan.Row) (any, error) {
 						var t ListBoardColumnTasksRow
 						row.ScheduleScanByIndex(0, &t.ID)
-						row.ScheduleScanByIndex(1, &t.CreatedBy)
-						row.ScheduleScanByIndex(2, &t.AssigneeIds)
-						row.ScheduleScanByIndex(3, &t.ProjectID)
-						row.ScheduleScanByIndex(4, &t.ProjectKey)
-						row.ScheduleScanByIndex(5, &t.Number)
-						row.ScheduleScanByIndex(6, &t.Rank)
-						row.ScheduleScanByIndex(7, &t.Title)
-						row.ScheduleScanByIndex(8, &t.Description)
-						row.ScheduleScanByIndex(9, &t.TaskTypeID)
-						row.ScheduleScanByIndex(10, &t.WorkflowID)
-						row.ScheduleScanByIndex(11, &t.StatusID)
-						row.ScheduleScanByIndex(12, &t.PriorityID)
-						row.ScheduleScanByIndex(13, &t.ModuleID)
-						row.ScheduleScanByIndex(14, &t.EstimateSeconds)
-						row.ScheduleScanByIndex(15, &t.DueDate)
-						row.ScheduleScanByIndex(16, &t.CreatedAt)
-						row.ScheduleScanByIndex(17, &t.UpdatedAt)
+						row.ScheduleScanByIndex(1, &t.ParentID)
+						row.ScheduleScanByIndex(2, &t.CreatedBy)
+						row.ScheduleScanByIndex(3, &t.AssigneeIds)
+						row.ScheduleScanByIndex(4, &t.ProjectID)
+						row.ScheduleScanByIndex(5, &t.ProjectKey)
+						row.ScheduleScanByIndex(6, &t.Number)
+						row.ScheduleScanByIndex(7, &t.Rank)
+						row.ScheduleScanByIndex(8, &t.Title)
+						row.ScheduleScanByIndex(9, &t.Description)
+						row.ScheduleScanByIndex(10, &t.TaskTypeID)
+						row.ScheduleScanByIndex(11, &t.WorkflowID)
+						row.ScheduleScanByIndex(12, &t.StatusID)
+						row.ScheduleScanByIndex(13, &t.PriorityID)
+						row.ScheduleScanByIndex(14, &t.ModuleID)
+						row.ScheduleScanByIndex(15, &t.EstimateSeconds)
+						row.ScheduleScanByIndex(16, &t.DueDate)
+						row.ScheduleScanByIndex(17, &t.CreatedAt)
+						row.ScheduleScanByIndex(18, &t.UpdatedAt)
 						return &t, nil
 					}, func(v any) (ListBoardColumnTasksRow, error) {
 						return *v.(*ListBoardColumnTasksRow), nil
@@ -1693,12 +1963,12 @@ func ListBoardColumnTasks(ProjectID int, ID int, ColumnID int, Limit int, Offset
 			},
 		},
 		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
-			q.AppendSelect(expressionTypArgs.subExpr(9, 379))
-			q.SetTable(expressionTypArgs.subExpr(387, 441))
-			q.AppendWhere(expressionTypArgs.subExpr(450, 755))
-			q.AppendOrder(expressionTypArgs.subExpr(767, 785))
-			q.SetLimit(expressionTypArgs.subExpr(792, 794))
-			q.SetOffset(expressionTypArgs.subExpr(802, 804))
+			q.AppendSelect(expressionTypArgs.subExpr(9, 394))
+			q.SetTable(expressionTypArgs.subExpr(402, 456))
+			q.AppendWhere(expressionTypArgs.subExpr(465, 770))
+			q.AppendOrder(expressionTypArgs.subExpr(782, 800))
+			q.SetLimit(expressionTypArgs.subExpr(807, 809))
+			q.SetOffset(expressionTypArgs.subExpr(817, 819))
 		}),
 		Build: psql.Select,
 	}
@@ -1706,6 +1976,7 @@ func ListBoardColumnTasks(ProjectID int, ID int, ColumnID int, Limit int, Offset
 
 type ListBoardColumnTasksRow = struct {
 	ID              int                 `db:"id"`
+	ParentID        sql.Null[int]       `db:"parent_id"`
 	CreatedBy       sql.Null[int]       `db:"created_by"`
 	AssigneeIds     []int               `db:"assignee_ids"`
 	ProjectID       int                 `db:"project_id"`
@@ -1739,8 +2010,8 @@ func (o listBoardColumnTasks) args() iter.Seq[orm.ArgWithPosition] {
 	return func(yield func(arg orm.ArgWithPosition) bool) {
 		if !yield(orm.ArgWithPosition{
 			Name:       "projectID",
-			Start:      465,
-			Stop:       467,
+			Start:      480,
+			Stop:       482,
 			Expression: o.ProjectID,
 		}) {
 			return
@@ -1748,8 +2019,8 @@ func (o listBoardColumnTasks) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "id",
-			Start:      630,
-			Stop:       632,
+			Start:      645,
+			Stop:       647,
 			Expression: o.ID,
 		}) {
 			return
@@ -1757,8 +2028,8 @@ func (o listBoardColumnTasks) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "columnID",
-			Start:      704,
-			Stop:       706,
+			Start:      719,
+			Stop:       721,
 			Expression: o.ColumnID,
 		}) {
 			return
@@ -1766,8 +2037,8 @@ func (o listBoardColumnTasks) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "limit",
-			Start:      792,
-			Stop:       794,
+			Start:      807,
+			Stop:       809,
 			Expression: o.Limit,
 		}) {
 			return
@@ -1775,8 +2046,8 @@ func (o listBoardColumnTasks) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "offset",
-			Start:      802,
-			Stop:       804,
+			Start:      817,
+			Stop:       819,
 			Expression: o.Offset,
 		}) {
 			return
@@ -1796,7 +2067,7 @@ func (o listBoardColumnTasks) WriteSQL(ctx context.Context, w io.StringWriter, d
 	return o.subExpr(0, len(listBoardColumnTasksSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var addTaskAssigneeSQL = formattedQueries_queries[5076:5344]
+var addTaskAssigneeSQL = formattedQueries_queries[5773:6041]
 
 type AddTaskAssigneeQuery = orm.ModQuery[*dialect.SelectQuery, addTaskAssignee, int, []int, addTaskAssigneeTransformer]
 
@@ -1883,7 +2154,7 @@ func (o addTaskAssignee) WriteSQL(ctx context.Context, w io.StringWriter, d bob.
 	return o.subExpr(0, len(addTaskAssigneeSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var deleteTaskAssigneeSQL = formattedQueries_queries[5369:5530]
+var deleteTaskAssigneeSQL = formattedQueries_queries[6066:6227]
 
 type DeleteTaskAssigneeQuery = orm.ModQuery[*dialect.SelectQuery, deleteTaskAssignee, int, []int, deleteTaskAssigneeTransformer]
 
@@ -1988,7 +2259,7 @@ func (o deleteTaskAssignee) WriteSQL(ctx context.Context, w io.StringWriter, d b
 	return o.subExpr(0, len(deleteTaskAssigneeSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var deleteProjectAssigneesSQL = formattedQueries_queries[5559:5624]
+var deleteProjectAssigneesSQL = formattedQueries_queries[6256:6321]
 
 type DeleteProjectAssigneesQuery = orm.ModExecQuery[*dialect.DeleteQuery, deleteProjectAssignees]
 
@@ -2053,7 +2324,7 @@ func (o deleteProjectAssignees) WriteSQL(ctx context.Context, w io.StringWriter,
 	return o.subExpr(0, len(deleteProjectAssigneesSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var deleteWorkspaceAssigneesSQL = formattedQueries_queries[5655:5818]
+var deleteWorkspaceAssigneesSQL = formattedQueries_queries[6352:6515]
 
 type DeleteWorkspaceAssigneesQuery = orm.ModExecQuery[*dialect.DeleteQuery, deleteWorkspaceAssignees]
 
@@ -2119,7 +2390,7 @@ func (o deleteWorkspaceAssignees) WriteSQL(ctx context.Context, w io.StringWrite
 	return o.subExpr(0, len(deleteWorkspaceAssigneesSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var listTaskDirectorySQL = formattedQueries_queries[5842:7290]
+var listTaskDirectorySQL = formattedQueries_queries[6539:8002]
 
 type ListTaskDirectoryQuery = orm.ModQuery[*dialect.SelectQuery, listTaskDirectory, ListTaskDirectoryRow, []ListTaskDirectoryRow, listTaskDirectoryTransformer]
 
@@ -2149,20 +2420,21 @@ func ListTaskDirectory(UserID int, ProjectIds []int, Scope string, WorkspaceID *
 				return func(row *scan.Row) (any, error) {
 						var t ListTaskDirectoryRow
 						row.ScheduleScanByIndex(0, &t.ID)
-						row.ScheduleScanByIndex(1, &t.ProjectID)
-						row.ScheduleScanByIndex(2, &t.ProjectName)
-						row.ScheduleScanByIndex(3, &t.TaskKey)
-						row.ScheduleScanByIndex(4, &t.Title)
-						row.ScheduleScanByIndex(5, &t.CreatedBy)
-						row.ScheduleScanByIndex(6, &t.AssigneeIds)
-						row.ScheduleScanByIndex(7, &t.DueDate)
-						row.ScheduleScanByIndex(8, &t.StatusID)
-						row.ScheduleScanByIndex(9, &t.StatusName)
-						row.ScheduleScanByIndex(10, &t.StatusCategory)
-						row.ScheduleScanByIndex(11, &t.PriorityID)
-						row.ScheduleScanByIndex(12, &t.PriorityName)
-						row.ScheduleScanByIndex(13, &t.PriorityPosition)
-						row.ScheduleScanByIndex(14, &t.Watching)
+						row.ScheduleScanByIndex(1, &t.ParentID)
+						row.ScheduleScanByIndex(2, &t.ProjectID)
+						row.ScheduleScanByIndex(3, &t.ProjectName)
+						row.ScheduleScanByIndex(4, &t.TaskKey)
+						row.ScheduleScanByIndex(5, &t.Title)
+						row.ScheduleScanByIndex(6, &t.CreatedBy)
+						row.ScheduleScanByIndex(7, &t.AssigneeIds)
+						row.ScheduleScanByIndex(8, &t.DueDate)
+						row.ScheduleScanByIndex(9, &t.StatusID)
+						row.ScheduleScanByIndex(10, &t.StatusName)
+						row.ScheduleScanByIndex(11, &t.StatusCategory)
+						row.ScheduleScanByIndex(12, &t.PriorityID)
+						row.ScheduleScanByIndex(13, &t.PriorityName)
+						row.ScheduleScanByIndex(14, &t.PriorityPosition)
+						row.ScheduleScanByIndex(15, &t.Watching)
 						return &t, nil
 					}, func(v any) (ListTaskDirectoryRow, error) {
 						return *v.(*ListTaskDirectoryRow), nil
@@ -2170,12 +2442,12 @@ func ListTaskDirectory(UserID int, ProjectIds []int, Scope string, WorkspaceID *
 			},
 		},
 		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
-			q.AppendSelect(expressionTypArgs.subExpr(9, 455))
-			q.SetTable(expressionTypArgs.subExpr(461, 681))
-			q.AppendWhere(expressionTypArgs.subExpr(688, 1362))
-			q.AppendOrder(expressionTypArgs.subExpr(1372, 1429))
-			q.SetOffset(expressionTypArgs.subExpr(1437, 1439))
-			q.SetLimit(expressionTypArgs.subExpr(1446, 1448))
+			q.AppendSelect(expressionTypArgs.subExpr(9, 470))
+			q.SetTable(expressionTypArgs.subExpr(476, 696))
+			q.AppendWhere(expressionTypArgs.subExpr(703, 1377))
+			q.AppendOrder(expressionTypArgs.subExpr(1387, 1444))
+			q.SetOffset(expressionTypArgs.subExpr(1452, 1454))
+			q.SetLimit(expressionTypArgs.subExpr(1461, 1463))
 		}),
 		Build: psql.Select,
 	}
@@ -2183,6 +2455,7 @@ func ListTaskDirectory(UserID int, ProjectIds []int, Scope string, WorkspaceID *
 
 type ListTaskDirectoryRow = struct {
 	ID               int                 `db:"id"`
+	ParentID         sql.Null[int]       `db:"parent_id"`
 	ProjectID        int                 `db:"project_id"`
 	ProjectName      string              `db:"project_name"`
 	TaskKey          string              `db:"task_key"`
@@ -2217,8 +2490,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 	return func(yield func(arg orm.ArgWithPosition) bool) {
 		if !yield(orm.ArgWithPosition{
 			Name:       "userID",
-			Start:      679,
-			Stop:       681,
+			Start:      694,
+			Stop:       696,
 			Expression: o.UserID,
 		}) {
 			return
@@ -2226,8 +2499,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "projectIds",
-			Start:      707,
-			Stop:       709,
+			Start:      722,
+			Stop:       724,
 			Expression: o.ProjectIds,
 		}) {
 			return
@@ -2235,8 +2508,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "scope",
-			Start:      729,
-			Stop:       731,
+			Start:      744,
+			Stop:       746,
 			Expression: o.Scope,
 		}) {
 			return
@@ -2244,8 +2517,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "userID",
-			Start:      835,
-			Stop:       837,
+			Start:      850,
+			Stop:       852,
 			Expression: o.UserID,
 		}) {
 			return
@@ -2253,8 +2526,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "userID",
-			Start:      878,
-			Stop:       880,
+			Start:      893,
+			Stop:       895,
 			Expression: o.UserID,
 		}) {
 			return
@@ -2262,8 +2535,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "workspaceID",
-			Start:      981,
-			Stop:       983,
+			Start:      996,
+			Stop:       998,
 			Expression: o.WorkspaceID,
 		}) {
 			return
@@ -2271,8 +2544,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "workspaceID",
-			Start:      1017,
-			Stop:       1019,
+			Start:      1032,
+			Stop:       1034,
 			Expression: o.WorkspaceID,
 		}) {
 			return
@@ -2280,8 +2553,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "assigneeID",
-			Start:      1028,
-			Stop:       1030,
+			Start:      1043,
+			Stop:       1045,
 			Expression: o.AssigneeID,
 		}) {
 			return
@@ -2289,8 +2562,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "assigneeID",
-			Start:      1124,
-			Stop:       1126,
+			Start:      1139,
+			Stop:       1141,
 			Expression: o.AssigneeID,
 		}) {
 			return
@@ -2298,8 +2571,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "statusID",
-			Start:      1139,
-			Stop:       1141,
+			Start:      1154,
+			Stop:       1156,
 			Expression: o.StatusID,
 		}) {
 			return
@@ -2307,8 +2580,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "statusID",
-			Start:      1172,
-			Stop:       1174,
+			Start:      1187,
+			Stop:       1189,
 			Expression: o.StatusID,
 		}) {
 			return
@@ -2316,8 +2589,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "search",
-			Start:      1188,
-			Stop:       1190,
+			Start:      1203,
+			Stop:       1205,
 			Expression: o.Search,
 		}) {
 			return
@@ -2325,8 +2598,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "search",
-			Start:      1238,
-			Stop:       1240,
+			Start:      1253,
+			Stop:       1255,
 			Expression: o.Search,
 		}) {
 			return
@@ -2334,8 +2607,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "search",
-			Start:      1306,
-			Stop:       1308,
+			Start:      1321,
+			Stop:       1323,
 			Expression: o.Search,
 		}) {
 			return
@@ -2343,8 +2616,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "search",
-			Start:      1350,
-			Stop:       1352,
+			Start:      1365,
+			Stop:       1367,
 			Expression: o.Search,
 		}) {
 			return
@@ -2352,8 +2625,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "offset",
-			Start:      1437,
-			Stop:       1439,
+			Start:      1452,
+			Stop:       1454,
 			Expression: o.Offset,
 		}) {
 			return
@@ -2361,8 +2634,8 @@ func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
 
 		if !yield(orm.ArgWithPosition{
 			Name:       "limit",
-			Start:      1446,
-			Stop:       1448,
+			Start:      1461,
+			Stop:       1463,
 			Expression: o.Limit,
 		}) {
 			return
@@ -2382,7 +2655,7 @@ func (o listTaskDirectory) WriteSQL(ctx context.Context, w io.StringWriter, d bo
 	return o.subExpr(0, len(listTaskDirectorySQL)).WriteSQL(ctx, w, d, start)
 }
 
-var watchTaskSQL = formattedQueries_queries[7306:7535]
+var watchTaskSQL = formattedQueries_queries[8018:8247]
 
 type WatchTaskQuery = orm.ModQuery[*dialect.SelectQuery, watchTask, int, []int, watchTaskTransformer]
 
@@ -2469,7 +2742,7 @@ func (o watchTask) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialec
 	return o.subExpr(0, len(watchTaskSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var unwatchTaskSQL = formattedQueries_queries[7553:7746]
+var unwatchTaskSQL = formattedQueries_queries[8265:8458]
 
 type UnwatchTaskQuery = orm.ModQuery[*dialect.SelectQuery, unwatchTask, int, []int, unwatchTaskTransformer]
 
@@ -2556,7 +2829,7 @@ func (o unwatchTask) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dial
 	return o.subExpr(0, len(unwatchTaskSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var deleteTaskWatchersSQL = formattedQueries_queries[7771:7815]
+var deleteTaskWatchersSQL = formattedQueries_queries[8483:8527]
 
 type DeleteTaskWatchersQuery = orm.ModExecQuery[*dialect.DeleteQuery, deleteTaskWatchers]
 
@@ -2610,7 +2883,7 @@ func (o deleteTaskWatchers) WriteSQL(ctx context.Context, w io.StringWriter, d b
 	return o.subExpr(0, len(deleteTaskWatchersSQL)).WriteSQL(ctx, w, d, start)
 }
 
-var deleteProjectWatchersSQL = formattedQueries_queries[7843:7930]
+var deleteProjectWatchersSQL = formattedQueries_queries[8555:8642]
 
 type DeleteProjectWatchersQuery = orm.ModExecQuery[*dialect.DeleteQuery, deleteProjectWatchers]
 

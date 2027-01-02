@@ -19,14 +19,17 @@ type Service struct {
 	stack *compose.DockerCompose
 }
 
-func StartService(t testing.TB) Service {
+func StartService(t testing.TB, profiles ...string) Service {
 	t.Helper()
 
 	if os.Getenv("TRACKER_E2E") != "1" {
 		t.Skip("run e2e tests with make test-e2e")
 	}
 
-	stack, err := compose.NewDockerCompose("compose.yaml")
+	stack, err := compose.NewDockerComposeWith(
+		compose.WithStackFiles("compose.yaml"),
+		compose.WithProfiles(profiles...),
+	)
 	require.NoError(t, err)
 
 	t.Cleanup(func() {

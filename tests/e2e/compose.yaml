@@ -18,6 +18,26 @@ services:
     ports:
       - "127.0.0.1::50051"
 
+  s3:
+    profiles: [attachments]
+    image: chrislusf/seaweedfs:4.60
+    stop_grace_period: 1s
+    environment:
+      AWS_ACCESS_KEY_ID: &access-key tracker-e2e
+      AWS_SECRET_ACCESS_KEY: &secret-key tracker-e2e-secret
+      S3_BUCKET: &bucket tracker-attachments
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsI --aws-sigv4 aws:amz:us-east-1:s3
+          -u "$$AWS_ACCESS_KEY_ID:$$AWS_SECRET_ACCESS_KEY"
+          "http://127.0.0.1:8333/$$S3_BUCKET"
+      interval: 1s
+      timeout: 3s
+      retries: 30
+    networks: [attachments]
+
   service-tracker:
     build: ../..
     command: [sh, -ec, "/app/migrate && exec /app/service"]
@@ -26,10 +46,21 @@ services:
       SPICEDB_SYSTEM_ID: tracker
       SPICEDB_ENDPOINT: spicedb:50051
       SPICEDB_TOKEN: ${SPICEDB_TOKEN}
+      S3_ENDPOINT: http://s3:8333
+      S3_BUCKET: *bucket
+      S3_ACCESS_KEY: *access-key
+      S3_SECRET_KEY: *secret-key
     depends_on:
+      s3:
+        condition: service_healthy
+        required: false
       spicedb:
         condition: service_started
       postgres:
         condition: service_healthy
+    networks: [default, attachments]
     ports:
       - "127.0.0.1::8080"
+
+networks:
+  attachments: {internal: true}

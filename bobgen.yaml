@@ -19,6 +19,7 @@ psql:
     - internal/generated/bob/workflow
     - internal/generated/bob/priority
     - internal/generated/bob/board
+    - internal/generated/bob/taskattachment
     - internal/generated/bob/taskcomment
     - internal/generated/bob/taskworklog
     - internal/generated/bob/workspace

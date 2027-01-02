@@ -1,0 +1,167 @@
+components:
+  schemas:
+    TaskAttachment:
+      type: object
+      required: [id, task_id, author_id, name, size, created_at, download_url]
+      properties:
+        id:
+          type: string
+        task_id:
+          type: integer
+        author_id:
+          type: integer
+        name:
+          type: string
+        size:
+          type: integer
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+        download_url:
+          type: string
+    TaskAttachmentList:
+      type: object
+      required: [items, limit, offset]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskAttachment'
+        limit:
+          type: integer
+        offset:
+          type: integer
+  parameters:
+    AttachmentID:
+      name: attachment_id
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+x-paths:
+  collection:
+    get:
+      operationId: listTaskAttachments
+      tags: [task-attachments]
+      summary: Получить вложения задачи
+      parameters:
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
+      - $ref: ./common.yaml#/components/parameters/Limit
+      - $ref: ./common.yaml#/components/parameters/Offset
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskAttachmentList'
+        '400':
+          $ref: ./common.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ./common.yaml#/components/responses/NotFound
+        '500':
+          $ref: ./common.yaml#/components/responses/InternalError
+    post:
+      operationId: uploadTaskAttachment
+      tags: [task-attachments]
+      summary: Загрузить файл до 10 МиБ
+      parameters:
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
+      - name: name
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 255
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '201':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskAttachment'
+        '400':
+          $ref: ./common.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ./common.yaml#/components/responses/NotFound
+        '409':
+          $ref: ./common.yaml#/components/responses/Conflict
+        '413':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+        '415':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: ./common.yaml#/components/schemas/Error
+        '500':
+          $ref: ./common.yaml#/components/responses/InternalError
+  item:
+    get:
+      operationId: downloadTaskAttachment
+      tags: [task-attachments]
+      summary: Скачать вложение задачи
+      parameters:
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
+      - $ref: '#/components/parameters/AttachmentID'
+      responses:
+        '200':
+          description: ''
+          headers:
+            Content-Disposition:
+              required: true
+              schema:
+                type: string
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+            X-Content-Type-Options:
+              required: true
+              schema:
+                type: string
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: ./common.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ./common.yaml#/components/responses/NotFound
+        '500':
+          $ref: ./common.yaml#/components/responses/InternalError
+    delete:
+      operationId: deleteTaskAttachment
+      tags: [task-attachments]
+      summary: Удалить вложение задачи
+      parameters:
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
+      - $ref: '#/components/parameters/AttachmentID'
+      responses:
+        '204':
+          description: ''
+        '400':
+          $ref: ./common.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ./common.yaml#/components/responses/NotFound
+        '500':
+          $ref: ./common.yaml#/components/responses/InternalError

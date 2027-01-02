@@ -7,13 +7,14 @@ import (
 )
 
 type Usecase struct {
-	tasks    taskRepository
-	comments commentRepository
-	tx       transactor
+	tasks       taskRepository
+	comments    commentRepository
+	attachments attachmentRepository
+	tx          transactor
 }
 
-func New(tasks taskRepository, comments commentRepository, tx transactor) *Usecase {
-	return &Usecase{tasks: tasks, comments: comments, tx: tx}
+func New(tasks taskRepository, comments commentRepository, attachments attachmentRepository, tx transactor) *Usecase {
+	return &Usecase{tasks: tasks, comments: comments, attachments: attachments, tx: tx}
 }
 
 func (u *Usecase) Do(ctx context.Context, projectID, taskID int) error {
@@ -27,6 +28,10 @@ func (u *Usecase) Do(ctx context.Context, projectID, taskID int) error {
 		}
 
 		if err := u.comments.DeleteTaskComments(ctx, taskID); err != nil {
+			return err
+		}
+
+		if err := u.attachments.DeleteTaskAttachments(ctx, taskID); err != nil {
 			return err
 		}
 

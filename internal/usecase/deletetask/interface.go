@@ -15,6 +15,10 @@ type commentRepository interface {
 	DeleteTaskComments(ctx context.Context, taskID int) error
 }
 
+type attachmentRepository interface {
+	DeleteTaskAttachments(ctx context.Context, taskID int) error
+}
+
 type transactor interface {
 	InTx(ctx context.Context, fn func(context.Context) error) error
 }

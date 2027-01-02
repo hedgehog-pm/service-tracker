@@ -63,6 +63,29 @@ curl --request PUT http://localhost:8080/projects/1/tasks/1 --json '{
 Исправить текст может только автор. Удалить комментарий может и администратор проекта.
 Если на комментарий уже ответили, он останется в списке с `deleted: true` и `body: null`.
 
+## Прикрепить файл {#attachments}
+
+Загрузите файл в задачу и вставьте ссылку из поля `download_url` в описание
+или комментарий. Например, так можно приложить отчёт к лабораторной работе.
+
+```sh
+curl -H 'X-UserId: 1' -H 'Content-Type: application/octet-stream' \
+  --data-binary @report.pdf \
+  'http://localhost:8080/projects/1/tasks/1/attachments?name=report.pdf'
+```
+
+```md
+[Отчёт](/api/projects/1/tasks/1/attachments/f0fcbb7a-7aa4-4361-9120-c0523482068d)
+```
+
+Ссылка ведёт через шлюз. Скачать файл может тот, кто видит задачу.
+Для загрузки нужно право `task_comment`. Размер одного файла — до 10 МиБ.
+
+Все файлы задачи доступны по `GET /projects/{project_id}/tasks/{task_id}/attachments`.
+Удаление комментария оставляет файл в задаче. Автор с правом `task_comment`
+или администратор проекта может удалить его по `DELETE /projects/{project_id}/tasks/{task_id}/attachments/{attachment_id}`.
+После этого ссылка перестанет работать во всех комментариях.
+
 ## Учесть выполненную работу {#worklogs}
 
 Чтобы записать время, потраченное на задачу, добавьте отдельную запись трудозатрат.

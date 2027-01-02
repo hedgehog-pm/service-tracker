@@ -44,6 +44,7 @@ func newHTTPClient(t testing.TB) *http.Client {
 
 type Response[T any] struct {
 	StatusCode int
+	Header     http.Header
 	Body       []byte
 	method     string
 	path       string
@@ -90,7 +91,11 @@ func request[T any](
 ) (Response[T], error) {
 	var content io.Reader
 
-	if body != nil {
+	contentType := "application/json"
+	if raw, ok := body.([]byte); ok {
+		contentType = "application/octet-stream"
+		content = bytes.NewReader(raw)
+	} else if body != nil {
 		data, err := json.Marshal(body)
 		if err != nil {
 			return Response[T]{}, fmt.Errorf("encode %s %s: %w", method, path, err)
@@ -109,7 +114,7 @@ func request[T any](
 	req.Header.Set("X-UserId", strconv.Itoa(client.userID))
 
 	if content != nil {
-		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Content-Type", contentType)
 	}
 
 	resp, err := client.http.Do(req)
@@ -125,6 +130,7 @@ func request[T any](
 
 	return Response[T]{
 		StatusCode: resp.StatusCode,
+		Header:     resp.Header,
 		Body:       data,
 		method:     method,
 		path:       path,

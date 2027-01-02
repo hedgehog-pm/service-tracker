@@ -136,7 +136,7 @@ func run(ctx context.Context) error {
 			listmodules.New(modules, projects),
 		),
 		TaskHandler: api.NewTaskHandler(
-			taskusecase.New(tasks),
+			taskusecase.New(tasks, tasks),
 			deletetask.New(tasks, comments, attachments, transactor),
 			createtask.New(tasks, tasks, projects, workflows, priorities, transactor),
 			listtasks.New(tasks),

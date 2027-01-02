@@ -42,6 +42,7 @@ func (r *Postgres) ListTaskDirectory(
 	return lo.Map(rows, func(row bobgen.ListTaskDirectoryRow, _ int) taskdirectory.Item {
 		return taskdirectory.Item{
 			ID:          row.ID,
+			ParentID:    nullToPointer(row.ParentID),
 			ProjectID:   row.ProjectID,
 			ProjectName: row.ProjectName,
 			Key:         row.TaskKey,

@@ -49,6 +49,7 @@ func (h *TaskHandler) CreateTask(
 	body := request.Body
 
 	params := createtask.Params{
+		ParentID:        body.ParentID,
 		ProjectID:       request.ProjectID,
 		AssigneeIDs:     lo.FromPtr(body.AssigneeIDs),
 		Title:           body.Title,
@@ -72,12 +73,23 @@ func (h *TaskHandler) GetTask(
 	ctx context.Context,
 	request generated.GetTaskRequestObject,
 ) (generated.GetTaskResponseObject, error) {
-	task, err := h.tasks.Get(ctx, request.ProjectID, request.TaskID)
+	details, err := h.tasks.Get(ctx, request.ProjectID, request.TaskID)
 	if err != nil {
 		return nil, err
 	}
 
-	return generated.GetTask200JSONResponse(taskToAPI(task)), nil
+	return generated.GetTask200JSONResponse(taskDetailsToAPI(details)), nil
+}
+
+func (h *TaskHandler) PatchTask(
+	ctx context.Context,
+	request generated.PatchTaskRequestObject,
+) (generated.PatchTaskResponseObject, error) {
+	if err := h.tasks.SetParent(ctx, request.ProjectID, request.TaskID, request.Body.ParentID); err != nil {
+		return nil, err
+	}
+
+	return generated.PatchTask204Response{}, nil
 }
 
 func (h *TaskHandler) ListTasks(
@@ -164,4 +176,46 @@ func (h *TaskHandler) DeleteTaskAssignee(
 	}
 
 	return generated.DeleteTaskAssignee204Response{}, nil
+}
+
+func taskDetailsToAPI(details task.Details) generated.TaskDetails {
+	result := generated.TaskDetails{
+		ID:              details.ID,
+		CreatedBy:       details.CreatedBy,
+		AssigneeIDs:     append([]int{}, details.AssigneeIDs...),
+		ProjectID:       details.ProjectID,
+		Number:          details.Number,
+		Key:             details.Key(),
+		Title:           details.Title,
+		Description:     details.Description,
+		StatusID:        details.StatusID,
+		TaskTypeID:      details.TaskTypeID,
+		PriorityID:      details.PriorityID,
+		ModuleID:        details.ModuleID,
+		EstimateSeconds: details.EstimateSeconds,
+		DueDate:         dateToAPI(details.DueDate),
+		CreatedAt:       details.CreatedAt,
+		UpdatedAt:       details.UpdatedAt,
+		Subtasks:        make([]generated.TaskPreview, len(details.Subtasks)),
+	}
+
+	if details.Parent != nil {
+		result.Parent = new(taskPreviewToAPI(*details.Parent))
+		result.ParentID = &result.Parent.ID
+	}
+
+	for i, child := range details.Subtasks {
+		result.Subtasks[i] = taskPreviewToAPI(child)
+	}
+
+	return result
+}
+
+func taskPreviewToAPI(preview task.Preview) generated.TaskPreview {
+	return generated.TaskPreview{
+		ID:     preview.ID,
+		Key:    preview.Key,
+		Title:  preview.Title,
+		Status: statusToAPI(preview.Status),
+	}
 }

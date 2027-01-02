@@ -30,6 +30,7 @@ func (f TaskFields) Validate() error {
 
 type Task struct {
 	ID          int
+	ParentID    *int
 	ProjectID   int
 	ProjectKey  string
 	Number      int

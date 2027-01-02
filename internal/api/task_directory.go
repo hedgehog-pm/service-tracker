@@ -39,6 +39,7 @@ func (h *TaskHandler) ListTaskDirectory(
 func directoryItemToAPI(item taskdirectory.Item, _ int) generated.TaskDirectoryItem {
 	return generated.TaskDirectoryItem{
 		ID:          item.ID,
+		ParentID:    item.ParentID,
 		ProjectID:   item.ProjectID,
 		ProjectName: item.ProjectName,
 		Key:         item.Key,

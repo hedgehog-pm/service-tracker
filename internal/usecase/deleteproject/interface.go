@@ -1,12 +1,14 @@
 package deleteproject
 
-import (
-	"context"
-)
+import "context"
 
 type projectRepository interface {
 	LockProject(ctx context.Context, projectID int) error
 	DeleteProject(ctx context.Context, projectID int) error
+}
+
+type taskRepository interface {
+	DeleteProjectWatchers(ctx context.Context, projectID int) error
 }
 
 type commentRepository interface {

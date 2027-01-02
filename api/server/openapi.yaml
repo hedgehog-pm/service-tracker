@@ -26,10 +26,14 @@ paths:
     $ref: ./modules.yaml#/x-paths/collection
   /projects/{project_id}/modules/{module_id}:
     $ref: ./modules.yaml#/x-paths/item
+  /tasks:
+    $ref: ./task-directory.yaml#/x-paths/collection
   /projects/{project_id}/tasks:
     $ref: ./tasks.yaml#/x-paths/collection
   /projects/{project_id}/tasks/{task_id}:
     $ref: ./tasks.yaml#/x-paths/item
+  /projects/{project_id}/tasks/{task_id}/watch:
+    $ref: ./task-directory.yaml#/x-paths/watch
   /projects/{project_id}/tasks/{task_id}/attachments:
     $ref: ./task-attachments.yaml#/x-paths/collection
   /projects/{project_id}/tasks/{task_id}/attachments/{attachment_id}:

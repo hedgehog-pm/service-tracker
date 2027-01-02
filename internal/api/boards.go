@@ -195,6 +195,7 @@ func (h *BoardHandler) ListBoardColumnTasks(
 		Offset:    *request.Params.Offset,
 		Filters: listboardcolumntasks.Filters{
 			Query:      lo.FromPtr(request.Params.Q),
+			AssigneeID: request.Params.AssigneeID,
 			StatusID:   request.Params.Status,
 			ModuleID:   request.Params.Module,
 			PriorityID: request.Params.Priority,

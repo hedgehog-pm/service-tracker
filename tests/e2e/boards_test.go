@@ -1,7 +1,10 @@
 package e2e
 
 import (
+	"net/http"
 	"testing"
+
+	"github.com/stretchr/testify/require"
 
 	generated "github.com/hedgehog-pm/service-tracker/internal/generated/api"
 )
@@ -66,6 +69,29 @@ func TestBoardTaskFlow(t *testing.T) {
 	})
 	inProgress.ExpectTasks(t, b)
 	done.ExpectTasks(t, a)
+
+	t.Run("assignee", func(t *testing.T) {
+		project.Members().Add(t, 2)
+
+		project.AddTask(t, TaskSpec{Title: "Lab A"})
+		project.AddTask(t, TaskSpec{Title: "Report", AssigneeIDs: []int{2}})
+		project.AddTask(t, TaskSpec{Title: "Lab B", AssigneeIDs: []int{2}})
+
+		shared := project.AddTask(t, TaskSpec{Title: "Lab C", AssigneeIDs: []int{1, 2}})
+		project.AddTask(t, TaskSpec{Title: "Lab D", AssigneeIDs: []int{2}})
+
+		response, err := open.Tasks(t.Context(), generated.ListBoardColumnTasksParams{
+			AssigneeID: new(2),
+			Q:          new("Lab"),
+			Limit:      new(1),
+			Offset:     new(1),
+		})
+		page := requireResponse(t, http.StatusOK, response, err)
+
+		require.Len(t, page.Items, 1)
+		require.Equal(t, shared.ID, page.Items[0].ID)
+		require.Equal(t, []int{1, 2}, page.Items[0].AssigneeIDs)
+	})
 }
 
 func TestProjectGetsBoardForWorkflowScheme(t *testing.T) {

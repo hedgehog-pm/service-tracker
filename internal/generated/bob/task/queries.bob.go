@@ -2118,3 +2118,548 @@ func (o deleteWorkspaceAssignees) subExpr(from, to int) bob.Expression {
 func (o deleteWorkspaceAssignees) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
 	return o.subExpr(0, len(deleteWorkspaceAssigneesSQL)).WriteSQL(ctx, w, d, start)
 }
+
+var listTaskDirectorySQL = formattedQueries_queries[5842:7290]
+
+type ListTaskDirectoryQuery = orm.ModQuery[*dialect.SelectQuery, listTaskDirectory, ListTaskDirectoryRow, []ListTaskDirectoryRow, listTaskDirectoryTransformer]
+
+func ListTaskDirectory(UserID int, ProjectIds []int, Scope string, WorkspaceID *int, AssigneeID *int, StatusID *int, Search string, Offset int, Limit int) *ListTaskDirectoryQuery {
+	var expressionTypArgs listTaskDirectory
+
+	expressionTypArgs.UserID = psql.Arg(UserID)
+	expressionTypArgs.ProjectIds = psql.Arg(ProjectIds)
+	expressionTypArgs.Scope = psql.Arg(Scope)
+	expressionTypArgs.WorkspaceID = psql.Arg(WorkspaceID)
+	expressionTypArgs.AssigneeID = psql.Arg(AssigneeID)
+	expressionTypArgs.StatusID = psql.Arg(StatusID)
+	expressionTypArgs.Search = psql.Arg(Search)
+	expressionTypArgs.Offset = psql.Arg(Offset)
+	expressionTypArgs.Limit = psql.Arg(Limit)
+
+	return &ListTaskDirectoryQuery{
+		Query: orm.Query[listTaskDirectory, ListTaskDirectoryRow, []ListTaskDirectoryRow, listTaskDirectoryTransformer]{
+			ExecQuery: orm.ExecQuery[listTaskDirectory]{
+				BaseQuery: bob.BaseQuery[listTaskDirectory]{
+					Expression: expressionTypArgs,
+					Dialect:    dialect.Dialect,
+					QueryType:  bob.QueryTypeSelect,
+				},
+			},
+			Scanner: func(context.Context, []string) (func(*scan.Row) (any, error), func(any) (ListTaskDirectoryRow, error)) {
+				return func(row *scan.Row) (any, error) {
+						var t ListTaskDirectoryRow
+						row.ScheduleScanByIndex(0, &t.ID)
+						row.ScheduleScanByIndex(1, &t.ProjectID)
+						row.ScheduleScanByIndex(2, &t.ProjectName)
+						row.ScheduleScanByIndex(3, &t.TaskKey)
+						row.ScheduleScanByIndex(4, &t.Title)
+						row.ScheduleScanByIndex(5, &t.CreatedBy)
+						row.ScheduleScanByIndex(6, &t.AssigneeIds)
+						row.ScheduleScanByIndex(7, &t.DueDate)
+						row.ScheduleScanByIndex(8, &t.StatusID)
+						row.ScheduleScanByIndex(9, &t.StatusName)
+						row.ScheduleScanByIndex(10, &t.StatusCategory)
+						row.ScheduleScanByIndex(11, &t.PriorityID)
+						row.ScheduleScanByIndex(12, &t.PriorityName)
+						row.ScheduleScanByIndex(13, &t.PriorityPosition)
+						row.ScheduleScanByIndex(14, &t.Watching)
+						return &t, nil
+					}, func(v any) (ListTaskDirectoryRow, error) {
+						return *v.(*ListTaskDirectoryRow), nil
+					}
+			},
+		},
+		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
+			q.AppendSelect(expressionTypArgs.subExpr(9, 455))
+			q.SetTable(expressionTypArgs.subExpr(461, 681))
+			q.AppendWhere(expressionTypArgs.subExpr(688, 1362))
+			q.AppendOrder(expressionTypArgs.subExpr(1372, 1429))
+			q.SetOffset(expressionTypArgs.subExpr(1437, 1439))
+			q.SetLimit(expressionTypArgs.subExpr(1446, 1448))
+		}),
+		Build: psql.Select,
+	}
+}
+
+type ListTaskDirectoryRow = struct {
+	ID               int                 `db:"id"`
+	ProjectID        int                 `db:"project_id"`
+	ProjectName      string              `db:"project_name"`
+	TaskKey          string              `db:"task_key"`
+	Title            string              `db:"title"`
+	CreatedBy        sql.Null[int]       `db:"created_by"`
+	AssigneeIds      []int               `db:"assignee_ids"`
+	DueDate          sql.Null[time.Time] `db:"due_date"`
+	StatusID         int                 `db:"status_id"`
+	StatusName       string              `db:"status_name"`
+	StatusCategory   string              `db:"status_category"`
+	PriorityID       int                 `db:"priority_id"`
+	PriorityName     string              `db:"priority_name"`
+	PriorityPosition int                 `db:"priority_position"`
+	Watching         bool                `db:"watching"`
+}
+
+type listTaskDirectoryTransformer = bob.SliceTransformer[ListTaskDirectoryRow, []ListTaskDirectoryRow]
+
+type listTaskDirectory struct {
+	UserID      bob.Expression
+	ProjectIds  bob.Expression
+	Scope       bob.Expression
+	WorkspaceID bob.Expression
+	AssigneeID  bob.Expression
+	StatusID    bob.Expression
+	Search      bob.Expression
+	Offset      bob.Expression
+	Limit       bob.Expression
+}
+
+func (o listTaskDirectory) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      679,
+			Stop:       681,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "projectIds",
+			Start:      707,
+			Stop:       709,
+			Expression: o.ProjectIds,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "scope",
+			Start:      729,
+			Stop:       731,
+			Expression: o.Scope,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      835,
+			Stop:       837,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      878,
+			Stop:       880,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "workspaceID",
+			Start:      981,
+			Stop:       983,
+			Expression: o.WorkspaceID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "workspaceID",
+			Start:      1017,
+			Stop:       1019,
+			Expression: o.WorkspaceID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "assigneeID",
+			Start:      1028,
+			Stop:       1030,
+			Expression: o.AssigneeID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "assigneeID",
+			Start:      1124,
+			Stop:       1126,
+			Expression: o.AssigneeID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "statusID",
+			Start:      1139,
+			Stop:       1141,
+			Expression: o.StatusID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "statusID",
+			Start:      1172,
+			Stop:       1174,
+			Expression: o.StatusID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "search",
+			Start:      1188,
+			Stop:       1190,
+			Expression: o.Search,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "search",
+			Start:      1238,
+			Stop:       1240,
+			Expression: o.Search,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "search",
+			Start:      1306,
+			Stop:       1308,
+			Expression: o.Search,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "search",
+			Start:      1350,
+			Stop:       1352,
+			Expression: o.Search,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "offset",
+			Start:      1437,
+			Stop:       1439,
+			Expression: o.Offset,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "limit",
+			Start:      1446,
+			Stop:       1448,
+			Expression: o.Limit,
+		}) {
+			return
+		}
+	}
+}
+
+func (o listTaskDirectory) raw(from, to int) string {
+	return listTaskDirectorySQL[from:to]
+}
+
+func (o listTaskDirectory) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(listTaskDirectorySQL, from, to, o.args())
+}
+
+func (o listTaskDirectory) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(listTaskDirectorySQL)).WriteSQL(ctx, w, d, start)
+}
+
+var watchTaskSQL = formattedQueries_queries[7306:7535]
+
+type WatchTaskQuery = orm.ModQuery[*dialect.SelectQuery, watchTask, int, []int, watchTaskTransformer]
+
+func WatchTask(ProjectID int, TaskID int, UserID int) *WatchTaskQuery {
+	var expressionTypArgs watchTask
+
+	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
+	expressionTypArgs.TaskID = psql.Arg(TaskID)
+	expressionTypArgs.UserID = psql.Arg(UserID)
+
+	return &WatchTaskQuery{
+		Query: orm.Query[watchTask, int, []int, watchTaskTransformer]{
+			ExecQuery: orm.ExecQuery[watchTask]{
+				BaseQuery: bob.BaseQuery[watchTask]{
+					Expression: expressionTypArgs,
+					Dialect:    dialect.Dialect,
+					QueryType:  bob.QueryTypeSelect,
+				},
+			},
+			Scanner: scan.ColumnMapper[int]("id"),
+		},
+		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
+			q.AppendCTE(expressionTypArgs.subExpr(5, 73))
+			q.AppendCTE(expressionTypArgs.subExpr(75, 209))
+			q.AppendSelect(expressionTypArgs.subExpr(217, 219))
+			q.SetTable(expressionTypArgs.subExpr(225, 229))
+		}),
+		Build: psql.Select,
+	}
+}
+
+type WatchTaskRow = struct {
+	ID int `db:"id"`
+}
+
+type watchTaskTransformer = bob.SliceTransformer[int, []int]
+
+type watchTask struct {
+	ProjectID bob.Expression
+	TaskID    bob.Expression
+	UserID    bob.Expression
+}
+
+func (o watchTask) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "projectID",
+			Start:      57,
+			Stop:       59,
+			Expression: o.ProjectID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "taskID",
+			Start:      69,
+			Stop:       71,
+			Expression: o.TaskID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      146,
+			Stop:       148,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o watchTask) raw(from, to int) string {
+	return watchTaskSQL[from:to]
+}
+
+func (o watchTask) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(watchTaskSQL, from, to, o.args())
+}
+
+func (o watchTask) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(watchTaskSQL)).WriteSQL(ctx, w, d, start)
+}
+
+var unwatchTaskSQL = formattedQueries_queries[7553:7746]
+
+type UnwatchTaskQuery = orm.ModQuery[*dialect.SelectQuery, unwatchTask, int, []int, unwatchTaskTransformer]
+
+func UnwatchTask(ProjectID int, TaskID int, UserID int) *UnwatchTaskQuery {
+	var expressionTypArgs unwatchTask
+
+	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
+	expressionTypArgs.TaskID = psql.Arg(TaskID)
+	expressionTypArgs.UserID = psql.Arg(UserID)
+
+	return &UnwatchTaskQuery{
+		Query: orm.Query[unwatchTask, int, []int, unwatchTaskTransformer]{
+			ExecQuery: orm.ExecQuery[unwatchTask]{
+				BaseQuery: bob.BaseQuery[unwatchTask]{
+					Expression: expressionTypArgs,
+					Dialect:    dialect.Dialect,
+					QueryType:  bob.QueryTypeSelect,
+				},
+			},
+			Scanner: scan.ColumnMapper[int]("id"),
+		},
+		Mod: bob.ModFunc[*dialect.SelectQuery](func(q *dialect.SelectQuery) {
+			q.AppendCTE(expressionTypArgs.subExpr(5, 73))
+			q.AppendCTE(expressionTypArgs.subExpr(75, 173))
+			q.AppendSelect(expressionTypArgs.subExpr(181, 183))
+			q.SetTable(expressionTypArgs.subExpr(189, 193))
+		}),
+		Build: psql.Select,
+	}
+}
+
+type UnwatchTaskRow = struct {
+	ID int `db:"id"`
+}
+
+type unwatchTaskTransformer = bob.SliceTransformer[int, []int]
+
+type unwatchTask struct {
+	ProjectID bob.Expression
+	TaskID    bob.Expression
+	UserID    bob.Expression
+}
+
+func (o unwatchTask) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "projectID",
+			Start:      57,
+			Stop:       59,
+			Expression: o.ProjectID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "taskID",
+			Start:      69,
+			Stop:       71,
+			Expression: o.TaskID,
+		}) {
+			return
+		}
+
+		if !yield(orm.ArgWithPosition{
+			Name:       "userID",
+			Start:      169,
+			Stop:       171,
+			Expression: o.UserID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o unwatchTask) raw(from, to int) string {
+	return unwatchTaskSQL[from:to]
+}
+
+func (o unwatchTask) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(unwatchTaskSQL, from, to, o.args())
+}
+
+func (o unwatchTask) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(unwatchTaskSQL)).WriteSQL(ctx, w, d, start)
+}
+
+var deleteTaskWatchersSQL = formattedQueries_queries[7771:7815]
+
+type DeleteTaskWatchersQuery = orm.ModExecQuery[*dialect.DeleteQuery, deleteTaskWatchers]
+
+func DeleteTaskWatchers(TaskID int) *DeleteTaskWatchersQuery {
+	var expressionTypArgs deleteTaskWatchers
+
+	expressionTypArgs.TaskID = psql.Arg(TaskID)
+
+	return &DeleteTaskWatchersQuery{
+		ExecQuery: orm.ExecQuery[deleteTaskWatchers]{
+			BaseQuery: bob.BaseQuery[deleteTaskWatchers]{
+				Expression: expressionTypArgs,
+				Dialect:    dialect.Dialect,
+				QueryType:  bob.QueryTypeDelete,
+			},
+		},
+		Mod: bob.ModFunc[*dialect.DeleteQuery](func(q *dialect.DeleteQuery) {
+			q.Table.Expression = expressionTypArgs.subExpr(12, 25)
+			q.AppendWhere(expressionTypArgs.subExpr(32, 44))
+		}),
+		Build: psql.Delete,
+	}
+}
+
+type deleteTaskWatchers struct {
+	TaskID bob.Expression
+}
+
+func (o deleteTaskWatchers) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "taskID",
+			Start:      42,
+			Stop:       44,
+			Expression: o.TaskID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o deleteTaskWatchers) raw(from, to int) string {
+	return deleteTaskWatchersSQL[from:to]
+}
+
+func (o deleteTaskWatchers) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(deleteTaskWatchersSQL, from, to, o.args())
+}
+
+func (o deleteTaskWatchers) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(deleteTaskWatchersSQL)).WriteSQL(ctx, w, d, start)
+}
+
+var deleteProjectWatchersSQL = formattedQueries_queries[7843:7930]
+
+type DeleteProjectWatchersQuery = orm.ModExecQuery[*dialect.DeleteQuery, deleteProjectWatchers]
+
+func DeleteProjectWatchers(ProjectID int) *DeleteProjectWatchersQuery {
+	var expressionTypArgs deleteProjectWatchers
+
+	expressionTypArgs.ProjectID = psql.Arg(ProjectID)
+
+	return &DeleteProjectWatchersQuery{
+		ExecQuery: orm.ExecQuery[deleteProjectWatchers]{
+			BaseQuery: bob.BaseQuery[deleteProjectWatchers]{
+				Expression: expressionTypArgs,
+				Dialect:    dialect.Dialect,
+				QueryType:  bob.QueryTypeDelete,
+			},
+		},
+		Mod: bob.ModFunc[*dialect.DeleteQuery](func(q *dialect.DeleteQuery) {
+			q.Table.Expression = expressionTypArgs.subExpr(12, 25)
+			q.AppendWhere(expressionTypArgs.subExpr(32, 87))
+		}),
+		Build: psql.Delete,
+	}
+}
+
+type deleteProjectWatchers struct {
+	ProjectID bob.Expression
+}
+
+func (o deleteProjectWatchers) args() iter.Seq[orm.ArgWithPosition] {
+	return func(yield func(arg orm.ArgWithPosition) bool) {
+		if !yield(orm.ArgWithPosition{
+			Name:       "projectID",
+			Start:      84,
+			Stop:       86,
+			Expression: o.ProjectID,
+		}) {
+			return
+		}
+	}
+}
+
+func (o deleteProjectWatchers) raw(from, to int) string {
+	return deleteProjectWatchersSQL[from:to]
+}
+
+func (o deleteProjectWatchers) subExpr(from, to int) bob.Expression {
+	return orm.ArgsToExpression(deleteProjectWatchersSQL, from, to, o.args())
+}
+
+func (o deleteProjectWatchers) WriteSQL(ctx context.Context, w io.StringWriter, d bob.Dialect, start int) ([]any, error) {
+	return o.subExpr(0, len(deleteProjectWatchersSQL)).WriteSQL(ctx, w, d, start)
+}

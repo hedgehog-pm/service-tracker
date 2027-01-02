@@ -1,0 +1,143 @@
+components:
+  schemas:
+    TaskDirectoryItem:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - project_id
+      - project_name
+      - key
+      - title
+      - created_by
+      - assignee_ids
+      - due_date
+      - status
+      - priority
+      - watching
+      properties:
+        id:
+          type: integer
+        project_id:
+          type: integer
+        project_name:
+          type: string
+        key:
+          type: string
+        title:
+          type: string
+        created_by:
+          type: integer
+          nullable: true
+        assignee_ids:
+          type: array
+          x-go-name: AssigneeIDs
+          items:
+            type: integer
+        due_date:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: ./statuses.yaml#/components/schemas/Status
+        priority:
+          $ref: ./priorities.yaml#/components/schemas/Priority
+        watching:
+          type: boolean
+    TaskDirectory:
+      type: object
+      additionalProperties: false
+      required: [items, limit, offset]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskDirectoryItem'
+        limit:
+          type: integer
+        offset:
+          type: integer
+x-paths:
+  collection:
+    get:
+      operationId: listTaskDirectory
+      tags: [tasks]
+      summary: Получить задачи из доступных проектов
+      parameters:
+      - name: scope
+        in: query
+        schema:
+          type: string
+          enum: [assigned, created, watching, all]
+          default: assigned
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: workspace_id
+        in: query
+        schema:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+      - name: assignee_id
+        in: query
+        schema:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+      - name: status_id
+        in: query
+        schema:
+          type: integer
+          format: int32
+          x-go-type: int
+          minimum: 1
+      - $ref: ./common.yaml#/components/parameters/Limit
+      - $ref: ./common.yaml#/components/parameters/Offset
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskDirectory'
+        '400':
+          $ref: ./common.yaml#/components/responses/BadRequest
+        '500':
+          $ref: ./common.yaml#/components/responses/InternalError
+  watch:
+    put:
+      operationId: watchTask
+      tags: [tasks]
+      summary: Наблюдать за задачей
+      parameters:
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
+      responses:
+        '204':
+          description: ''
+        '400':
+          $ref: ./common.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ./common.yaml#/components/responses/NotFound
+        '500':
+          $ref: ./common.yaml#/components/responses/InternalError
+    delete:
+      operationId: unwatchTask
+      tags: [tasks]
+      summary: Перестать наблюдать за задачей
+      parameters:
+      - $ref: ./common.yaml#/components/parameters/ProjectID
+      - $ref: ./common.yaml#/components/parameters/TaskID
+      responses:
+        '204':
+          description: ''
+        '400':
+          $ref: ./common.yaml#/components/responses/BadRequest
+        '404':
+          $ref: ./common.yaml#/components/responses/NotFound
+        '500':
+          $ref: ./common.yaml#/components/responses/InternalError
